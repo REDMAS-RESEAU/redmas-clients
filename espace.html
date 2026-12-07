@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Espace - REDMAS CLIENTS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f2f5f9;color:#102b4e}
+header{background:#102b4e;color:white;padding:18px;border-bottom:5px solid #f58220;display:flex;justify-content:space-between;align-items:center}
+button{background:#f58220;color:white;border:0;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
+main{max-width:700px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 4px 15px #102b4e10}
+.card h2{font-size:16px;margin-bottom:12px;border-bottom:1px solid #e5e7eb;padding-bottom:8px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e5e7eb;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>REDMAS CLIENTS</h1>
+    <p id="sousTitre">Chargement...</p>
+  </div>
+  <button id="btnLogout" type="button">Déconnexion</button>
+</header>
+
+<main id="contenu" style="display:none">
+  <section class="card">
+    <h2>Infos client & équipement</h2>
+    <div class="row"><span>Nom</span><strong id="nom">-</strong></div>
+    <div class="row"><span>Matricule</span><strong id="mat">-</strong></div>
+    <div class="row"><span>Équipement</span><strong id="equip">-</strong></div>
+    <div class="row"><span>Montant total</span><strong id="total">0 FCFA</strong></div>
+    <div class="row"><span>Déjà payé</span><strong id="paye">0 FCFA</strong></div>
+    <div class="row"><span>Reste à payer</span><strong id="reste">0 FCFA</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Paiements</h2>
+    <table>
+      <thead>
+        <tr><th>Semaine</th><th>Date</th><th>Montant</th><th>Statut</th></tr>
+      </thead>
+      <tbody id="listePaiements"></tbody>
+    </table>
+  </section>
+</main>
+
+<script type="module">
+import { auth, signOut, onAuthStateChanged, db, doc, getDoc } from "./firebase.js";
+
+const contenu = document.getElementById("contenu");
+const sousTitre = document.getElementById("sousTitre");
+const btnLogout = document.getElementById("btnLogout");
+
+btnLogout.addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.href = "index.html";
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  const matricule = user.email.split("@")[0].toUpperCase();
+  const snap = await getDoc(doc(db, "clients", matricule));
+
+  if (!snap.exists()) {
+    sousTitre.textContent = "Dossier non trouvé";
+    return;
+  }
+
+  const d = snap.data();
+  const paiements = Array.isArray(d.paiements) ? d.paiements : [];
+  const total = Number(d.montantTotal) || 0;
+  const paye = paiements.reduce((s, item) => s + (Number(item.montant) || 0), 0);
+  const reste = Math.max(0, total - paye);
+
+  sousTitre.textContent = `Matricule : ${matricule}`;
+  document.getElementById("nom").textContent = d.nomComplet || "-";
+  document.getElementById("mat").textContent = matricule;
+  document.getElementById("equip").textContent = d.equipement || "-";
+  document.getElementById("total").textContent = `${total.toLocaleString("fr-FR")} FCFA`;
+  document.getElementById("paye").textContent = `${paye.toLocaleString("fr-FR")} FCFA`;
+  document.getElementById("reste").textContent = `${reste.toLocaleString("fr-FR")} FCFA`;
+
+  const tbody = document.getElementById("listePaiements");
+  tbody.innerHTML = "";
+  paiements.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>Sem. ${p.semaine ?? i + 1}</td>
+      <td>${p.date || "-"}</td>
+      <td>${(Number(p.montant) || 0).toLocaleString("fr-FR")} FCFA</td>
+      <td>${p.statut || "Payé"}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  contenu.style.display = "block";
+});
+</script>
+</body>
+</html>
