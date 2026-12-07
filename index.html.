@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b4e">
+  <title>REDMAS CLIENTS</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f2f5f9;
+      color: #102b4e;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #102b4e;
+      color: white;
+      padding: 22px 16px;
+      text-align: center;
+      border-bottom: 5px solid #f58220;
+    }
+
+    header h1 {
+      font-size: 27px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin-top: 7px;
+      font-size: 13px;
+      color: #e9edf4;
+    }
+
+    main {
+      width: 100%;
+      max-width: 440px;
+      margin: 45px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .welcome {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .welcome h2 {
+      font-size: 23px;
+      margin-bottom: 9px;
+    }
+
+    .welcome p {
+      color: #65758b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .login-card {
+      background: white;
+      padding: 27px 22px;
+      border-radius: 14px;
+      box-shadow: 0 5px 25px rgba(16,43,78,0.08);
+    }
+
+    .login-card h3 {
+      font-size: 20px;
+      margin-bottom: 23px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #d5dce6;
+      border-radius: 8px;
+      margin-bottom: 19px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    input:focus {
+      border-color: #f58220;
+      box-shadow: 0 0 0 2px rgba(245,130,32,0.12);
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #f58220;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    .help {
+      text-align: center;
+      margin-top: 19px;
+      font-size: 13px;
+      color: #65758b;
+      line-height: 1.6;
+    }
+
+    .notice {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #fff3e7;
+      color: #87501c;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    footer {
+      background: #102b4e;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    footer span {
+      color: #f58220;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>REDMAS CLIENTS</h1>
+    <p>Votre espace personnel REDMAS</p>
+  </header>
+
+  <main>
+
+    <section class="welcome">
+      <h2>Bienvenue chez REDMAS</h2>
+      <p>
+        Retrouvez prochainement toutes vos informations,
+        vos équipements et le suivi de vos paiements
+        depuis votre espace personnel.
+      </p>
+    </section>
+
+    <section class="login-card">
+      <h3>Connexion client</h3>
+
+      <form id="loginForm">
+
+        <label for="matricule">Numéro matricule</label>
+        <input
+          type="text"
+          id="matricule"
+          placeholder="Exemple : REDMAS-0001"
+          autocomplete="username"
+          required
+        >
+
+        <label for="codeSecret">Code secret</label>
+        <input
+          type="password"
+          id="codeSecret"
+          placeholder="Entrez votre code secret"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit">
+          Accéder à mon espace
+        </button>
+
+      </form>
+
+      <div class="notice">
+        Votre accès sera activé après l'enregistrement
+        de votre dossier par l'administration REDMAS.
+      </div>
+
+      <p class="help">
+        Vous avez un problème de connexion ?<br>
+        Contactez l'administration REDMAS.
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    REDMAS CLIENTS © 2026<br>
+    <span>La solution pour l'emploi et l'autonomie</span>
+  </footer>
+
+  <script>
+    document.getElementById("loginForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+        alert("Le système de connexion sécurisée sera activé après sa configuration.");
+      });
+  </script>
+
+</body>
+</html>
