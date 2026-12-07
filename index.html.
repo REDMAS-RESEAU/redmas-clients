@@ -100,7 +100,49 @@ form.addEventListener("submit", async (event) => {
     button.disabled = false;
   }
 });
+<script type="module">
+import {
+  auth,
+  signInWithEmailAndPassword,
+  signOut,
+  db,
+  doc,
+  getDoc
+} from "./firebase.js";
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const matricule = document.getElementById("matricule").value.trim().toUpperCase();
+  const code = document.getElementById("codeSecret").value;
+
+  message.textContent = "Vérification en cours...";
+  button.disabled = true;
+
+  try {
+    const emailClient = `${matricule.toLowerCase()}@clients.redmas.com`;
+    const res = await signInWithEmailAndPassword(auth, emailClient, code);
+
+    const snap = await getDoc(doc(db, "clients", matricule));
+    if (!snap.exists() || snap.data().actif === false) {
+      await signOut(auth);
+      message.textContent = "Accès refusé ou dossier introuvable.";
+      return;
+    }
+
+    window.location.href = "espace.html";
+  } catch (error) {
+    message.textContent = "Matricule ou code secret incorrect.";
+  } finally {
+    button.disabled = false;
+  }
+});
 </script>
+
 
 </body>
 </html>
