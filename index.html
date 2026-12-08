@@ -97,6 +97,25 @@ return (err?.code ? "[" + err.code + "] " : "") + (err?.message || "Connexion im
 }
 }
 
+async function fetchClientDocWithRetry(user, matricule, retries = 2){
+let lastError;
+for(let attempt = 0; attempt <= retries; attempt++){
+try{
+if(attempt > 0 && user && typeof user.getIdToken === "function"){
+await user.getIdToken(true);
+}
+return await getDoc(doc(db, "clients", matricule));
+}catch(err){
+lastError = err;
+if(err?.code !== "permission-denied" || attempt === retries){
+throw err;
+}
+await new Promise(resolve => setTimeout(resolve, 500));
+}
+}
+throw lastError;
+}
+
 form.addEventListener("submit", async e => {
 e.preventDefault();
 const matricule = matriculeInput.value.trim().toUpperCase();
@@ -124,9 +143,9 @@ await signOut(auth);
 }
 
 const email = matricule.toLowerCase() + "@clients.redmas.app";
-await signInWithEmailAndPassword(auth, email, code);
+const credential = await signInWithEmailAndPassword(auth, email, code);
 
-const snap = await getDoc(doc(db, "clients", matricule));
+const snap = await fetchClientDocWithRetry(credential.user, matricule);
 if(!snap.exists()){
 throw new Error("Dossier client introuvable.");
 }
