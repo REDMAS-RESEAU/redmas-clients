@@ -1,158 +1,254 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mon Espace - REDMAS CLIENTS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b4e">
+<title>Mon espace REDMAS</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f2f5f9;color:#102b4e}
-header{background:#102b4e;color:white;padding:18px;border-bottom:5px solid #f58220;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:20px}
-header p{font-size:13px;margin-top:4px;opacity:0.9}
-button{background:#f58220;color:white;border:0;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
-button:hover{opacity:0.92}
-main{max-width:700px;margin:25px auto;padding:0 15px}
-.card{background:white;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 4px 15px #102b4e10}
-.card h2{font-size:16px;margin-bottom:12px;border-bottom:1px solid #e5e7eb;padding-bottom:8px}
-.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e5e7eb;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left}
-.empty{text-align:center;color:#65758b;padding:14px 8px}
+body{background:#f2f5f9;color:#102b4e;min-height:100vh}
+header{background:#102b4e;color:white;padding:22px 15px;border-bottom:5px solid #f58220}
+.header{max-width:850px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:23px}
+header p{font-size:13px;margin-top:5px}
+button{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer}
+.logout{background:#f58220;color:white}
+main{max-width:850px;margin:25px auto;padding:0 14px 35px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 4px 18px #102b4e12}
+h2{font-size:18px;margin-bottom:15px}
+.welcome{line-height:1.6}
+.welcome p{font-size:14px;color:#64748b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#fff3e7;border-left:4px solid #f58220;padding:16px;border-radius:8px}
+.stat small{display:block;color:#64748b;margin-bottom:8px}
+.stat strong{font-size:19px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.info div{padding:10px;background:#f8fafc;border-radius:7px}
+.info small{display:block;color:#64748b;margin-bottom:5px}
+.info strong{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 9px;border-bottom:1px solid #e5eaf0;text-align:left;white-space:nowrap}
+th{background:#f2f5f9}
+.paid{color:#15803d;font-weight:bold}
+.pending{color:#b45309;font-weight:bold}
+.status{font-weight:bold}
+#message{padding:20px;text-align:center;line-height:1.6}
+.hidden{display:none}
+footer{text-align:center;background:#102b4e;color:white;padding:18px;font-size:12px}
+footer span{color:#f58220;font-weight:bold}
+@media(max-width:480px){.info{grid-template-columns:1fr}}
 </style>
 </head>
+
 <body>
+
 <header>
-  <div>
-    <h1>REDMAS CLIENTS</h1>
-    <p id="sousTitre">Chargement...</p>
-  </div>
-  <button id="btnLogout" type="button">Déconnexion</button>
+<div class="header">
+<div>
+<h1>REDMAS CLIENTS</h1>
+<p>Votre espace personnel</p>
+</div>
+<button id="logoutButton" class="logout hidden">Déconnexion</button>
+</div>
 </header>
 
-<main id="contenu" style="display:none">
-  <section class="card">
-    <h2>Infos client & équipement</h2>
-    <div class="row"><span>Nom</span><strong id="nom">-</strong></div>
-    <div class="row"><span>Matricule</span><strong id="mat">-</strong></div>
-    <div class="row"><span>Équipement</span><strong id="equip">-</strong></div>
-    <div class="row"><span>Montant total</span><strong id="total">0 FCFA</strong></div>
-    <div class="row"><span>Déjà payé</span><strong id="paye">0 FCFA</strong></div>
-    <div class="row"><span>Reste à payer</span><strong id="reste">0 FCFA</strong></div>
-  </section>
+<main>
 
-  <section class="card">
-    <h2>Paiements</h2>
-    <table>
-      <thead>
-        <tr><th>Semaine</th><th>Date</th><th>Montant</th><th>Statut</th></tr>
-      </thead>
-      <tbody id="listePaiements"></tbody>
-    </table>
-  </section>
+<div id="message" class="card">Vérification de votre connexion...</div>
+
+<div id="clientContent" class="hidden">
+
+<section class="card welcome">
+<h2>Bienvenue dans votre espace REDMAS</h2>
+<p>Retrouvez ici les informations de votre dossier, votre équipement et le suivi de vos paiements.</p>
+</section>
+
+<section class="card">
+<h2>Mes informations</h2>
+<div class="info">
+<div><small>Matricule</small><strong id="matricule">-</strong></div>
+<div><small>Nom complet</small><strong id="nom">-</strong></div>
+<div><small>Équipement</small><strong id="equipement">-</strong></div>
+<div><small>Statut du dossier</small><strong id="statutCompte" class="status">-</strong></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Situation de mon contrat</h2>
+<div class="grid">
+<div class="stat"><small>Montant total</small><strong id="total">0 FCFA</strong></div>
+<div class="stat"><small>Total payé</small><strong id="paye">0 FCFA</strong></div>
+<div class="stat"><small>Reste à payer</small><strong id="reste">0 FCFA</strong></div>
+<div class="stat"><small>Paiement hebdomadaire</small><strong id="hebdo">0 FCFA</strong></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Historique de mes paiements</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Semaine</th>
+<th>Date</th>
+<th>Montant</th>
+<th>Statut</th>
+</tr>
+</thead>
+<tbody id="paymentRows">
+<tr><td colspan="4">Chargement...</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+</div>
 </main>
 
+<footer>
+REDMAS CLIENTS © 2026<br>
+<span>La solution pour l'emploi et l'autonomie</span>
+</footer>
+
 <script type="module">
-import { db, doc, getDoc } from "./firebase.js";
+import {
+auth,
+db,
+signOut,
+onAuthStateChanged,
+doc,
+getDoc
+} from "./firebase.js";
 
-const contenu = document.getElementById("contenu");
-const sousTitre = document.getElementById("sousTitre");
-const btnLogout = document.getElementById("btnLogout");
+const $ = id => document.getElementById(id);
 
-function afficherDossier(matricule, d) {
-  const paiements = Array.isArray(d.paiements) ? d.paiements : [];
-  const total = Number(d.montantTotal) || 0;
-  const paye = paiements.reduce((s, item) => s + (Number(item.montant) || 0), 0);
-  const reste = Math.max(0, total - paye);
-
-  sousTitre.textContent = `Matricule : ${matricule}`;
-  document.getElementById("nom").textContent = d.nomComplet || "-";
-  document.getElementById("mat").textContent = matricule;
-  document.getElementById("equip").textContent = d.equipement || "-";
-  document.getElementById("total").textContent = `${total.toLocaleString("fr-FR")} FCFA`;
-  document.getElementById("paye").textContent = `${paye.toLocaleString("fr-FR")} FCFA`;
-  document.getElementById("reste").textContent = `${reste.toLocaleString("fr-FR")} FCFA`;
-
-  const tbody = document.getElementById("listePaiements");
-  tbody.innerHTML = "";
-
-  if (paiements.length === 0) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 4;
-    td.className = "empty";
-    td.textContent = "Aucun paiement enregistré pour le moment.";
-    tr.appendChild(td);
-    tbody.appendChild(tr);
-  } else {
-    paiements.forEach((p, i) => {
-      const tr = document.createElement("tr");
-
-      const tdSem = document.createElement("td");
-      tdSem.textContent = `Sem. ${p.semaine ?? i + 1}`;
-
-      const tdDate = document.createElement("td");
-      tdDate.textContent = p.date || "-";
-
-      const tdMontant = document.createElement("td");
-      tdMontant.textContent = `${(Number(p.montant) || 0).toLocaleString("fr-FR")} FCFA`;
-
-      const tdStatut = document.createElement("td");
-      tdStatut.textContent = p.statut || "Payé";
-
-      tr.append(tdSem, tdDate, tdMontant, tdStatut);
-      tbody.appendChild(tr);
-    });
-  }
-
-  contenu.style.display = "block";
+function formatFCFA(value){
+return (Number(value)||0).toLocaleString("fr-FR")+" FCFA";
 }
 
-btnLogout.addEventListener("click", () => {
-  sessionStorage.removeItem("redmasClientMatricule");
-  sessionStorage.removeItem("redmasClientData");
-  window.location.href = "./index.html";
+function showError(text){
+$("message").classList.remove("hidden");
+$("message").textContent=text;
+$("message").style.color="#b91c1c";
+$("clientContent").classList.add("hidden");
+}
+
+function showContent(){
+$("message").classList.add("hidden");
+$("clientContent").classList.remove("hidden");
+$("logoutButton").classList.remove("hidden");
+}
+
+async function loadClient(user){
+try{
+const email=String(user.email||"").toLowerCase();
+
+if(!email.endsWith("@clients.redmas.app")){
+throw Error("Ce compte n'est pas un compte client REDMAS.");
+}
+
+const matricule=email.replace("@clients.redmas.app","").toUpperCase();
+
+const snap=await getDoc(doc(db,"clients",matricule));
+
+if(!snap.exists()){
+throw Error("Votre dossier client est introuvable.");
+}
+
+const data=snap.data();
+
+if(data.actif===false){
+throw Error("Votre compte est actuellement suspendu.");
+}
+
+const payments=Array.isArray(data.paiements)?data.paiements:[];
+
+const total=Number(data.montantTotal)||0;
+const hebdo=Number(data.montantHebdo)||0;
+
+const paid=payments.reduce((sum,p)=>{
+return sum+(p.statut==="Payé"?(Number(p.montant)||0):0);
+},0);
+
+const remaining=Math.max(0,total-paid);
+
+$("matricule").textContent=matricule;
+$("nom").textContent=data.nomComplet||"Non renseigné";
+$("equipement").textContent=data.equipement||"Non renseigné";
+$("statutCompte").textContent="Actif";
+
+$("total").textContent=formatFCFA(total);
+$("paye").textContent=formatFCFA(paid);
+$("reste").textContent=formatFCFA(remaining);
+$("hebdo").textContent=formatFCFA(hebdo);
+
+const rows=$("paymentRows");
+rows.innerHTML="";
+
+if(payments.length===0){
+rows.innerHTML='<tr><td colspan="4">Aucun paiement enregistré pour le moment.</td></tr>';
+}else{
+payments.slice().reverse().forEach(payment=>{
+const tr=document.createElement("tr");
+
+const values=[
+payment.semaine||"-",
+payment.date||"-",
+formatFCFA(payment.montant),
+payment.statut||"En attente"
+];
+
+values.forEach((value,index)=>{
+const td=document.createElement("td");
+td.textContent=value;
+
+if(index===3){
+td.className=payment.statut==="Payé"?"paid":"pending";
+}
+
+tr.appendChild(td);
 });
 
-async function initialiserEspace() {
-  const matriculeStocke = (sessionStorage.getItem("redmasClientMatricule") || "").trim().toUpperCase();
-  const dataStockee = sessionStorage.getItem("redmasClientData");
-
-  if (!matriculeStocke) {
-    window.location.href = "./index.html";
-    return;
-  }
-
-  if (dataStockee) {
-    try {
-      const parsed = JSON.parse(dataStockee);
-      afficherDossier(matriculeStocke, parsed);
-    } catch (_) {
-      // Si le JSON en cache est corrompu, on relit Firestore
-    }
-  }
-
-  try {
-    const snap = await getDoc(doc(db, "clients", matriculeStocke));
-    if (!snap.exists()) {
-      if (!dataStockee) {
-        sousTitre.textContent = `Dossier non trouvé (${matriculeStocke})`;
-      }
-      return;
-    }
-
-    const freshData = snap.data() || {};
-    sessionStorage.setItem("redmasClientData", JSON.stringify(freshData));
-    afficherDossier(matriculeStocke, freshData);
-  } catch (err) {
-    console.error("Erreur mise à jour dossier :", err);
-    if (!dataStockee) {
-      sousTitre.textContent = "Erreur lors du chargement du dossier.";
-    }
-  }
+rows.appendChild(tr);
+});
 }
 
-initialiserEspace();
+sessionStorage.setItem("redmasClientMatricule",matricule);
+showContent();
+
+}catch(error){
+console.error("Erreur espace client :",error);
+showError(error.message||"Impossible de charger votre dossier.");
+}
+}
+
+onAuthStateChanged(auth,async user=>{
+if(!user){
+showError("Vous devez vous connecter pour accéder à votre espace.");
+setTimeout(()=>{
+window.location.href="index.html";
+},1800);
+return;
+}
+
+await loadClient(user);
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+try{
+await signOut(auth);
+sessionStorage.removeItem("redmasClientMatricule");
+sessionStorage.removeItem("redmasClientData");
+window.location.href="index.html";
+}catch(error){
+showError("Déconnexion impossible. Réessayez.");
+}
+});
 </script>
+
 </body>
 </html>
