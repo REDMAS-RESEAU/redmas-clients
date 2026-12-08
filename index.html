@@ -1,177 +1,736 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102b4e">
-<title>REDMAS CLIENTS</title>
+<title>REDMAS | Plateforme officielle</title>
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f2f5f9;color:#102b4e;min-height:100vh;display:flex;flex-direction:column}
-header{background:#102b4e;color:white;text-align:center;padding:25px 15px;border-bottom:5px solid #f58220}
-header h1{font-size:27px}
-header p{font-size:13px;margin-top:7px}
-main{max-width:430px;width:100%;margin:45px auto;padding:15px;flex:1}
-.welcome{text-align:center;margin-bottom:25px}
-.welcome h2{margin-bottom:10px}
-.welcome p{font-size:14px;color:#65758b;line-height:1.6}
-.card{background:white;padding:25px 20px;border-radius:14px;box-shadow:0 5px 25px #102b4e12}
-.card h3{text-align:center;margin-bottom:23px}
-label{display:block;font-weight:bold;font-size:14px;margin-bottom:8px}
-input{width:100%;padding:14px;border:1px solid #d5dce6;border-radius:8px;margin-bottom:18px;font-size:16px}
-input:focus{outline:2px solid #f58220;border-color:#f58220}
-button{width:100%;padding:15px;background:#f58220;color:white;border:0;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer}
-button:hover:not(:disabled){opacity:0.93}
-button:disabled{opacity:.6;cursor:not-allowed}
-#message{text-align:center;font-size:13px;margin-top:15px;line-height:1.5;color:#102b4e}
-#message.error{color:#b91c1c;font-weight:bold}
-#message.success{color:#15803d;font-weight:bold}
-.notice{margin-top:20px;padding:12px;background:#fff3e7;color:#87501c;border-radius:8px;font-size:12px;line-height:1.5}
-footer{text-align:center;background:#102b4e;color:white;padding:20px;font-size:12px;margin-top:40px}
-footer span{color:#f58220;font-weight:bold}
+:root {
+  --navy:#102b4e;
+  --navy2:#183d68;
+  --orange:#f58220;
+  --light:#f3f6fa;
+  --white:#ffffff;
+  --text:#24364b;
+  --muted:#718096;
+  --green:#16865b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+  line-height:1.6;
+}
+a{text-decoration:none;color:inherit}
+button{font:inherit;cursor:pointer}
+.container{width:min(1160px,92%);margin:auto}
+
+/* NAVIGATION */
+header{
+  background:var(--navy);
+  color:white;
+  position:sticky;
+  top:0;
+  z-index:100;
+  box-shadow:0 4px 20px #071b3030;
+}
+.nav{
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo-icon{
+  width:43px;height:43px;
+  background:var(--orange);
+  color:white;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  font-size:21px;
+  font-weight:bold;
+}
+.logo strong{font-size:23px;letter-spacing:1px}
+.logo small{display:block;color:#d3dfec;font-size:10px;letter-spacing:2px}
+.nav-links{display:flex;align-items:center;gap:23px}
+.nav-links a{font-size:13px;color:#e5edf7}
+.nav-links a:hover{color:#ffad60}
+.btn{
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  padding:12px 20px;
+  border-radius:9px;
+  border:0;
+  font-weight:bold;
+  font-size:13px;
+  transition:.2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-orange{background:var(--orange);color:white}
+.btn-white{background:white;color:var(--navy)}
+.btn-outline{border:1px solid #ffffff80;color:white}
+.menu-btn{
+  display:none;background:none;border:0;
+  color:white;font-size:26px;
+}
+
+/* HERO */
+.hero{
+  background:linear-gradient(120deg,#102b4e,#1c4978);
+  color:white;
+  padding:85px 0 95px;
+  position:relative;
+  overflow:hidden;
+}
+.hero:after{
+  content:"";
+  position:absolute;
+  width:420px;height:420px;
+  border:70px solid #ffffff09;
+  border-radius:50%;
+  right:-100px;top:-120px;
+}
+.hero-content{
+  position:relative;z-index:2;
+  max-width:720px;
+}
+.tag{
+  display:inline-block;
+  padding:7px 13px;
+  background:#ffffff15;
+  border:1px solid #ffffff30;
+  color:#ffd0a5;
+  border-radius:30px;
+  font-size:12px;
+  margin-bottom:22px;
+}
+.hero h1{
+  font-size:clamp(34px,6vw,57px);
+  line-height:1.13;
+  margin-bottom:22px;
+}
+.hero h1 span{color:#ff9a45}
+.hero p{
+  max-width:650px;
+  color:#dce7f3;
+  font-size:16px;
+  margin-bottom:28px;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{margin-top:25px;color:#b9cbe0;font-size:12px}
+
+/* STATS */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-top:-38px;
+  position:relative;z-index:5;
+}
+.stat{
+  background:white;
+  padding:22px;
+  border-radius:13px;
+  box-shadow:0 8px 28px #102b4e12;
+  text-align:center;
+}
+.stat strong{display:block;color:var(--navy);font-size:19px}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* SECTIONS */
+section{padding:75px 0}
+.section-head{text-align:center;margin-bottom:38px}
+.section-head small{
+  color:var(--orange);
+  font-weight:bold;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+.section-head h2{
+  color:var(--navy);
+  font-size:clamp(25px,4vw,35px);
+  margin:8px 0;
+}
+.section-head p{color:var(--muted);font-size:14px;max-width:650px;margin:auto}
+
+/* ABOUT */
+.about-grid{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:35px;
+  align-items:center;
+}
+.about-text h2{font-size:30px;color:var(--navy);margin-bottom:16px}
+.about-text p{color:#58697d;font-size:14px;margin-bottom:15px}
+.about-box{
+  background:var(--navy);
+  color:white;
+  border-radius:18px;
+  padding:32px;
+  position:relative;
+  overflow:hidden;
+}
+.about-box:after{
+  content:"REDMAS";
+  position:absolute;
+  font-size:54px;
+  font-weight:bold;
+  color:#ffffff08;
+  right:5px;bottom:0;
+}
+.about-box h3{color:#ffad60;margin-bottom:13px}
+.about-box p{color:#e1eaf4;font-size:14px}
+
+/* SERVICES */
+.services{background:white}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+.card{
+  background:white;
+  border:1px solid #e8edf3;
+  padding:25px;
+  border-radius:15px;
+  transition:.25s;
+}
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 12px 28px #102b4e12;
+}
+.card-icon{
+  width:49px;height:49px;
+  border-radius:13px;
+  background:#fff0e4;
+  color:var(--orange);
+  display:grid;place-items:center;
+  font-size:23px;
+  margin-bottom:17px;
+}
+.card h3{color:var(--navy);font-size:17px;margin-bottom:9px}
+.card p{font-size:13px;color:var(--muted)}
+
+/* EQUIPMENT */
+.equipment-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+}
+.equipment{
+  background:white;
+  border-radius:14px;
+  padding:22px 15px;
+  text-align:center;
+  border:1px solid #e8edf3;
+}
+.equipment .symbol{font-size:37px;margin-bottom:12px}
+.equipment h3{font-size:14px;color:var(--navy)}
+.equipment p{font-size:11px;color:var(--muted);margin-top:7px}
+
+/* PROGRAMMES */
+.programs{background:#eaf0f7}
+.programs .card{border:0}
+.programs .card-icon{background:#edf2f9;color:var(--navy)}
+.programs .highlight .card-icon{
+  background:#fff0e4;color:var(--orange)
+}
+
+/* HOW */
+.steps{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+}
+.step{text-align:center;padding:15px}
+.step-number{
+  margin:auto auto 15px;
+  width:43px;height:43px;
+  background:var(--navy);
+  color:white;
+  border-radius:50%;
+  display:grid;place-items:center;
+  font-weight:bold;
+}
+.step h3{font-size:14px;color:var(--navy);margin-bottom:7px}
+.step p{font-size:12px;color:var(--muted)}
+
+/* CONTACT */
+.contact{
+  background:var(--navy);
+  color:white;
+}
+.contact .section-head h2{color:white}
+.contact .section-head p{color:#cbd8e7}
+.contact-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+}
+.contact-card{
+  padding:27px;
+  background:#ffffff0d;
+  border:1px solid #ffffff20;
+  border-radius:15px;
+}
+.contact-card h3{color:#ffad60;margin-bottom:13px}
+.contact-card p{font-size:13px;color:#dce6f1;margin:8px 0}
+.contact-card a{color:white}
+.contact-card a:hover{color:#ffad60}
+
+/* CTA */
+.cta{
+  background:white;
+  text-align:center;
+}
+.cta-box{
+  background:linear-gradient(120deg,#102b4e,#204e7d);
+  color:white;
+  padding:42px 25px;
+  border-radius:19px;
+}
+.cta-box h2{font-size:27px;margin-bottom:10px}
+.cta-box p{color:#d7e3ef;font-size:14px;margin-bottom:23px}
+
+/* FOOTER */
+footer{background:#091d35;color:#c6d2df;padding:35px 0}
+.footer-content{
+  display:flex;justify-content:space-between;
+  gap:20px;flex-wrap:wrap;
+}
+footer strong{color:white}
+footer p{font-size:12px;margin-top:7px}
+.footer-links{display:flex;gap:17px;flex-wrap:wrap}
+.footer-links a{font-size:12px}
+.copyright{
+  border-top:1px solid #ffffff20;
+  margin-top:25px;padding-top:18px;
+  text-align:center;font-size:11px;color:#8fa4bb;
+}
+
+/* RESPONSIVE */
+@media(max-width:800px){
+  .menu-btn{display:block}
+  .nav-links{
+    display:none;
+    position:absolute;top:76px;left:0;right:0;
+    background:var(--navy);
+    padding:22px;
+    flex-direction:column;
+    align-items:stretch;
+    gap:17px;
+  }
+  .nav-links.open{display:flex}
+  .nav-links .btn{text-align:center}
+  .about-grid,.contact-grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .equipment-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+  .hero{padding:65px 0 75px}
+  .stats{gap:8px}
+  .stat{padding:15px 7px}
+  .stat strong{font-size:15px}
+  .stat span{font-size:10px}
+  section{padding:55px 0}
+  .cards{grid-template-columns:1fr}
+  .hero-actions .btn{width:100%}
+  .about-box{padding:24px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>REDMAS CLIENTS</h1>
-<p>Votre espace personnel REDMAS</p>
+  <div class="container nav">
+    <a href="#" class="logo">
+      <div class="logo-icon">R</div>
+      <div>
+        <strong>REDMAS</strong>
+        <small>CLIENTS & SERVICES</small>
+      </div>
+    </a>
+
+    <button class="menu-btn" onclick="toggleMenu()" aria-label="Ouvrir le menu">☰</button>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#accueil" onclick="closeMenu()">Accueil</a>
+      <a href="#apropos" onclick="closeMenu()">À propos</a>
+      <a href="#services" onclick="closeMenu()">Nos services</a>
+      <a href="#programmes" onclick="closeMenu()">Programmes</a>
+      <a href="#contact" onclick="closeMenu()">Contact</a>
+      <a href="client.html" class="btn btn-orange">Espace client →</a>
+    </nav>
+  </div>
 </header>
+
 <main>
-<section class="welcome">
-<h2>Bienvenue chez REDMAS</h2>
-<p>Consultez vos informations, vos équipements et le suivi de vos paiements depuis votre espace personnel.</p>
+
+<!-- ACCUEIL -->
+<div class="hero" id="accueil">
+  <div class="container">
+    <div class="hero-content">
+      <span class="tag">BIENVENUE SUR LA PLATEFORME OFFICIELLE</span>
+      <h1>Votre ambition mérite les <span>bons équipements.</span></h1>
+      <p>
+        REDMAS facilite l'accès aux équipements de travail
+        pour les personnes qui souhaitent développer une activité,
+        renforcer leurs revenus et construire leur autonomie.
+      </p>
+      <div class="hero-actions">
+        <a href="#services" class="btn btn-orange">Découvrir nos services →</a>
+        <a href="client.html" class="btn btn-outline">Accéder à mon espace</a>
+      </div>
+      <div class="hero-note">
+        REDMAS – La solution pour l'emploi et l'autonomie.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPÈRES -->
+<div class="container">
+  <div class="stats">
+    <div class="stat">
+      <strong>Équipements</strong>
+      <span>Faciliter l'accès au matériel professionnel</span>
+    </div>
+    <div class="stat">
+      <strong>Autonomie</strong>
+      <span>Encourager les activités génératrices de revenus</span>
+    </div>
+    <div class="stat">
+      <strong>Accompagnement</strong>
+      <span>Une approche économique et sociale</span>
+    </div>
+  </div>
+</div>
+
+<!-- PRESENTATION -->
+<section id="apropos">
+  <div class="container about-grid">
+    <div class="about-text">
+      <span style="color:#f58220;font-weight:bold;font-size:12px">
+        QUI SOMMES-NOUS ?
+      </span>
+      <h2>REDMAS, une initiative tournée vers l'autonomie.</h2>
+      <p>
+        REDMAS est une initiative à vocation économique et sociale
+        qui cherche à faciliter l'accès aux équipements de travail
+        pour les personnes qui souhaitent développer une activité,
+        mais ne disposent pas immédiatement du capital nécessaire
+        pour acheter leur matériel.
+      </p>
+      <p>
+        Notre démarche vise à contribuer à l'amélioration des
+        conditions de vie en facilitant l'accès aux moyens de travail,
+        aux biens et aux services essentiels.
+      </p>
+      <p>
+        Nous souhaitons encourager l'initiative individuelle,
+        l'autonomie économique et le développement des activités.
+      </p>
+    </div>
+
+    <div class="about-box">
+      <h3>Notre vision</h3>
+      <p>
+        Un environnement dans lequel le manque de capital initial
+        ne constitue pas systématiquement un obstacle au démarrage
+        d'une activité professionnelle.
+      </p>
+      <br>
+      <h3>Notre mission</h3>
+      <p>
+        Faciliter l'accès à des équipements utiles, fiables et adaptés
+        aux besoins des personnes qui souhaitent entreprendre.
+      </p>
+      <br>
+      <h3>Notre engagement</h3>
+      <p>
+        Promouvoir l'autonomie, le travail et l'amélioration
+        des conditions de vie.
+      </p>
+    </div>
+  </div>
 </section>
-<section class="card">
-<h3>Connexion client</h3>
-<form id="loginForm" novalidate>
-<label for="matricule">Numéro matricule</label>
-<input id="matricule" type="text" placeholder="Ex : RDM2026001" required autocomplete="username">
-<label for="codeSecret">Code secret</label>
-<input id="codeSecret" type="password" placeholder="Votre code secret" required autocomplete="current-password">
-<button id="loginButton" type="submit">Accéder à mon espace</button>
-</form>
-<div id="message" role="status" aria-live="polite"></div>
-<div class="notice">L'accès est réservé aux clients enregistrés et autorisés par l'administration REDMAS.</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-head">
+      <small>CE QUE NOUS FAISONS</small>
+      <h2>Nos domaines d'intervention</h2>
+      <p>
+        Des solutions orientées vers l'accès aux équipements,
+        le développement des activités et l'autonomie.
+      </p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">⚙</div>
+        <h3>Accès aux équipements</h3>
+        <p>
+          Des possibilités d'accès à du matériel professionnel
+          selon les équipements disponibles et les conditions
+          contractuelles de REDMAS.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <h3>Développement d'activités</h3>
+        <p>
+          Encourager les personnes à lancer ou développer
+          leurs activités grâce à des équipements adaptés.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🤝</div>
+        <h3>Partenariats</h3>
+        <p>
+          Développer des relations avec des partenaires
+          souhaitant soutenir les initiatives économiques
+          et sociales.
+        </p>
+      </div>
+    </div>
+  </div>
 </section>
+
+<!-- EQUIPEMENTS -->
+<section id="equipements">
+  <div class="container">
+    <div class="section-head">
+      <small>MATÉRIEL PROFESSIONNEL</small>
+      <h2>Les équipements concernés</h2>
+      <p>
+        Découvrez quelques catégories de matériels pouvant
+        accompagner le développement de vos activités.
+        La disponibilité est à confirmer auprès de REDMAS.
+      </p>
+    </div>
+
+    <div class="equipment-grid">
+      <div class="equipment">
+        <div class="symbol">🧵</div>
+        <h3>Machines à coudre</h3>
+        <p>Pour les activités de couture.</p>
+      </div>
+      <div class="equipment">
+        <div class="symbol">⚙️</div>
+        <h3>Moulins à condiments</h3>
+        <p>Pour les activités de transformation alimentaire.</p>
+      </div>
+      <div class="equipment">
+        <div class="symbol">🛺</div>
+        <h3>Bajaj</h3>
+        <p>Pour les activités de transport.</p>
+      </div>
+      <div class="equipment">
+        <div class="symbol">🔧</div>
+        <h3>Autres équipements</h3>
+        <p>Selon les besoins et les possibilités de REDMAS.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMMES -->
+<section class="programs" id="programmes">
+  <div class="container">
+    <div class="section-head">
+      <small>NOS PROGRAMMES</small>
+      <h2>La famille REDMAS</h2>
+      <p>
+        Des initiatives complémentaires pour renforcer
+        les relations, la participation et les opportunités.
+      </p>
+    </div>
+
+    <div class="cards">
+      <div class="card highlight">
+        <div class="card-icon">🎁</div>
+        <h3>REDMAS Fidélité</h3>
+        <p>
+          Un programme destiné à valoriser les clients
+          et à entretenir une relation durable avec REDMAS.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🤝</div>
+        <h3>REDMAS Parrainage</h3>
+        <p>
+          Permettre aux personnes de faire connaître REDMAS
+          et de bénéficier des récompenses prévues
+          par le programme.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🌟</div>
+        <h3>REDMAS Ambassadeur</h3>
+        <p>
+          Un programme de participation et de représentation
+          de REDMAS, avec inscription et formation
+          selon les conditions établies.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMENT DEVENIR CLIENT -->
+<section id="devenir-client">
+  <div class="container">
+    <div class="section-head">
+      <small>REJOINDRE REDMAS</small>
+      <h2>Comment devenir client ?</h2>
+      <p>
+        Une démarche organisée pour étudier votre besoin
+        et définir les conditions d'accès à un équipement.
+      </p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Prise de contact</h3>
+        <p>Présentez votre besoin à notre équipe.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Étude du dossier</h3>
+        <p>Votre demande est examinée selon nos critères.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Accord et contrat</h3>
+        <p>Les conditions sont présentées avant engagement.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">4</div>
+        <h3>Accès à l'équipement</h3>
+        <p>La remise intervient suivant les conditions convenues.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESPACE PRIVE -->
+<section style="background:#fff">
+  <div class="container">
+    <div class="section-head">
+      <small>ESPACE SÉCURISÉ</small>
+      <h2>Votre espace personnel REDMAS</h2>
+      <p>
+        Les informations personnelles et les opérations
+        réservées aux utilisateurs autorisés sont accessibles
+        depuis un espace sécurisé.
+      </p>
+      <br>
+      <a href="client.html" class="btn btn-orange">
+        Accéder à mon espace client →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="section-head">
+      <small>RESTONS EN CONTACT</small>
+      <h2>REDMAS est à votre écoute</h2>
+      <p>
+        Pour toute demande d'information, de partenariat
+        ou d'accès à nos services, contactez-nous.
+      </p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h3>📍 Bureau d'Ifangni</h3>
+        <p><strong>Nouveau marché d'Ifangni</strong></p>
+        <p>Vers Ita Soumba – Boutique Afa Ridwane</p>
+        <p>Jours d'accueil : lundi, jeudi et vendredi.</p>
+      </div>
+
+      <div class="contact-card">
+        <h3>☎ Nos contacts</h3>
+        <p><a href="tel:0169108343">01 69 10 83 43</a></p>
+        <p><a href="tel:0196159768">01 96 15 97 68</a></p>
+        <p><a href="tel:0197074361">01 97 07 43 61</a></p>
+        <p><a href="tel:0154260050">01 54 26 00 50</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTENAIRES -->
+<section class="cta">
+  <div class="container">
+    <div class="cta-box">
+      <h2>Ensemble, construisons des opportunités.</h2>
+      <p>
+        Vous souhaitez découvrir REDMAS, devenir partenaire
+        ou obtenir des informations sur nos activités ?
+        Notre équipe est à votre écoute.
+      </p>
+      <a href="#contact" class="btn btn-orange">Nous contacter</a>
+    </div>
+  </div>
+</section>
+
 </main>
-<footer>REDMAS CLIENTS © 2026<br><span>La solution pour l'emploi et l'autonomie</span></footer>
 
-<script type="module">
-import {auth,db,signInWithEmailAndPassword,signOut,doc,getDoc} from "./firebase.js";
+<footer>
+  <div class="container">
+    <div class="footer-content">
+      <div>
+        <strong style="font-size:23px">REDMAS</strong>
+        <p>La solution pour l'emploi et l'autonomie.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#apropos">À propos</a>
+        <a href="#services">Services</a>
+        <a href="#programmes">Programmes</a>
+        <a href="#contact">Contact</a>
+        <a href="client.html">Espace client</a>
+      </div>
+    </div>
+    <div class="copyright">
+      © 2026 REDMAS – Tous droits réservés.
+      Plateforme officielle.
+    </div>
+  </div>
+</footer>
 
-const form = document.getElementById("loginForm");
-const matriculeInput = document.getElementById("matricule");
-const codeInput = document.getElementById("codeSecret");
-const message = document.getElementById("message");
-const button = document.getElementById("loginButton");
-
-function setMessage(text, type = "neutral"){
-message.textContent = text;
-message.classList.remove("error", "success");
-if(type === "error") message.classList.add("error");
-if(type === "success") message.classList.add("success");
+<script>
+function toggleMenu(){
+  document.getElementById("navLinks").classList.toggle("open");
 }
-
-function clearSession(){
-sessionStorage.removeItem("redmasClientMatricule");
-sessionStorage.removeItem("redmasClientData");
+function closeMenu(){
+  document.getElementById("navLinks").classList.remove("open");
 }
-
-function getAuthErrorMessage(err){
-switch(err?.code){
-case "auth/invalid-credential":
-case "auth/user-not-found":
-case "auth/wrong-password":
-case "auth/invalid-email":
-return "Matricule ou code secret incorrect.";
-case "auth/unauthorized-domain":
-return "Domaine non autorisé dans Firebase (ajoutez redmas-reseau.github.io).";
-case "auth/too-many-requests":
-return "Trop de tentatives. Veuillez patienter avant de réessayer.";
-case "auth/network-request-failed":
-return "Problème de connexion internet. Vérifiez votre réseau.";
-case "permission-denied":
-return "Accès refusé par les règles Firestore. Vérifiez les règles publiées.";
-default:
-return (err?.code ? "[" + err.code + "] " : "") + (err?.message || "Connexion impossible.");
-}
-}
-
-async function fetchClientDocWithRetry(user, matricule, retries = 2){
-let lastError;
-for(let attempt = 0; attempt <= retries; attempt++){
-try{
-if(attempt > 0 && user && typeof user.getIdToken === "function"){
-await user.getIdToken(true);
-}
-return await getDoc(doc(db, "clients", matricule));
-}catch(err){
-lastError = err;
-if(err?.code !== "permission-denied" || attempt === retries){
-throw err;
-}
-await new Promise(resolve => setTimeout(resolve, 500));
-}
-}
-throw lastError;
-}
-
-form.addEventListener("submit", async e => {
-e.preventDefault();
-const matricule = matriculeInput.value.trim().toUpperCase();
-const code = codeInput.value;
-
-if(!matricule){
-setMessage("Veuillez saisir votre numéro matricule.", "error");
-matriculeInput.focus();
-return;
-}
-
-if(!code){
-setMessage("Veuillez saisir votre code secret.", "error");
-codeInput.focus();
-return;
-}
-
-button.disabled = true;
-button.textContent = "Vérification...";
-setMessage("Connexion en cours...", "neutral");
-
-try{
-if(auth.currentUser){
-await signOut(auth);
-}
-
-const email = matricule.toLowerCase() + "@clients.redmas.app";
-const credential = await signInWithEmailAndPassword(auth, email, code);
-
-const snap = await fetchClientDocWithRetry(credential.user, matricule);
-if(!snap.exists()){
-throw new Error("Dossier client introuvable.");
-}
-
-const data = snap.data();
-if(data.actif === false){
-throw new Error("Votre compte client est suspendu.");
-}
-
-sessionStorage.setItem("redmasClientMatricule", matricule);
-sessionStorage.setItem("redmasClientData", JSON.stringify(data));
-
-setMessage("Connexion réussie. Redirection...", "success");
-window.location.href = "espace-client.html";
-}catch(err){
-console.error("Erreur connexion client :", err);
-clearSession();
-if(auth.currentUser){
-try{ await signOut(auth); }catch(_){}
-}
-setMessage(getAuthErrorMessage(err), "error");
-}finally{
-button.disabled = false;
-button.textContent = "Accéder à mon espace";
-}
-});
 </script>
+
 </body>
 </html>
