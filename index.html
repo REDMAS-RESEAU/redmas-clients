@@ -1,11 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102b4e">
 <title>REDMAS CLIENTS</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#f2f5f9;color:#102b4e;min-height:100vh}
@@ -28,134 +28,70 @@ footer{text-align:center;background:#102b4e;color:white;padding:20px;font-size:1
 footer span{color:#f58220;font-weight:bold}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>REDMAS CLIENTS</h1>
 <p>Votre espace personnel REDMAS</p>
 </header>
-
 <main>
 <section class="welcome">
 <h2>Bienvenue chez REDMAS</h2>
 <p>Consultez vos informations, vos équipements et le suivi de vos paiements depuis votre espace personnel.</p>
 </section>
-
 <section class="card">
 <h3>Connexion client</h3>
-
 <form id="loginForm">
 <label for="matricule">Numéro matricule</label>
 <input id="matricule" type="text" placeholder="Ex : RDM2026001" required autocomplete="username">
-
 <label for="codeSecret">Code secret</label>
 <input id="codeSecret" type="password" placeholder="Votre code secret" required autocomplete="current-password">
-
 <button id="loginButton" type="submit">Accéder à mon espace</button>
 </form>
-
 <div id="message" role="status" aria-live="polite"></div>
-
-<div class="notice">
-L'accès est réservé aux clients enregistrés et autorisés par l'administration REDMAS.
-</div>
+<div class="notice">L'accès est réservé aux clients enregistrés et autorisés par l'administration REDMAS.</div>
 </section>
 </main>
-
-<footer>
-REDMAS CLIENTS © 2026<br>
-<span>La solution pour l'emploi et l'autonomie</span>
-</footer>
+<footer>REDMAS CLIENTS © 2026<br><span>La solution pour l'emploi et l'autonomie</span></footer>
 
 <script type="module">
-import { db, doc, getDoc } from "./firebase.js";
+import {auth,db,signInWithEmailAndPassword,signOut,doc,getDoc} from "./firebase.js";
 
-const form = document.getElementById("loginForm");
-const matriculeInput = document.getElementById("matricule");
-const codeSecretInput = document.getElementById("codeSecret");
-const messageEl = document.getElementById("message");
-const buttonEl = document.getElementById("loginButton");
+const form=document.getElementById("loginForm");
+const message=document.getElementById("message");
+const button=document.getElementById("loginButton");
 
-if (form) {
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+form.addEventListener("submit",async e=>{
+e.preventDefault();
+const matricule=document.getElementById("matricule").value.trim().toUpperCase();
+const code=document.getElementById("codeSecret").value;
+button.disabled=true;
+button.textContent="Vérification...";
+message.style.color="#102b4e";
+message.textContent="Connexion en cours...";
 
-    const matricule = matriculeInput ? matriculeInput.value.trim().toUpperCase() : "";
-    const codeSecret = codeSecretInput ? codeSecretInput.value.trim() : "";
-
-    if (messageEl) {
-      messageEl.style.color = "#102b4e";
-      messageEl.textContent = "";
-    }
-
-    if (!matricule || !codeSecret) {
-      if (messageEl) {
-        messageEl.style.color = "#b91c1c";
-        messageEl.textContent = "Veuillez saisir votre numéro matricule et votre code secret.";
-      }
-      return;
-    }
-
-    if (buttonEl) {
-      buttonEl.disabled = true;
-      buttonEl.textContent = "Vérification...";
-    }
-
-    try {
-      const snap = await getDoc(doc(db, "clients", matricule));
-
-      if (!snap.exists()) {
-        if (messageEl) {
-          messageEl.style.color = "#b91c1c";
-          messageEl.textContent = "Numéro matricule introuvable.";
-        }
-        return;
-      }
-
-      const data = snap.data() || {};
-
-      if (data.actif === false) {
-        if (messageEl) {
-          messageEl.style.color = "#b91c1c";
-          messageEl.textContent = "Ce compte client n'est pas actif.";
-        }
-        return;
-      }
-
-      const storedCode = String(data.codeSecret ?? "").trim();
-      if (!storedCode || storedCode !== codeSecret) {
-        if (messageEl) {
-          messageEl.style.color = "#b91c1c";
-          messageEl.textContent = "Code secret incorrect.";
-        }
-        return;
-      }
-
-      sessionStorage.setItem("redmasClientMatricule", matricule);
-      sessionStorage.setItem("redmasClientData", JSON.stringify(data));
-
-      if (messageEl) {
-        messageEl.style.color = "#15803d";
-        messageEl.textContent = "Connexion réussie. Redirection...";
-      }
-
-      window.location.href = "espace-client.html";
-    } catch (error) {
-      console.error("Erreur connexion REDMAS :", error);
-      if (messageEl) {
-        messageEl.style.color = "#b91c1c";
-        messageEl.textContent = "Erreur de connexion au serveur. Réessayez.";
-      }
-    } finally {
-      if (buttonEl) {
-        buttonEl.disabled = false;
-        buttonEl.textContent = "Accéder à mon espace";
-      }
-    }
-  });
+try{
+if(auth.currentUser)await signOut(auth);
+const email=matricule.toLowerCase()+"@clients.redmas.app";
+await signInWithEmailAndPassword(auth,email,code);
+const snap=await getDoc(doc(db,"clients",matricule));
+if(!snap.exists())throw Error("Dossier client introuvable.");
+const data=snap.data();
+if(data.actif===false)throw Error("Votre compte client est suspendu.");
+sessionStorage.setItem("redmasClientMatricule",matricule);
+sessionStorage.setItem("redmasClientData",JSON.stringify(data));
+message.style.color="#15803d";
+message.textContent="Connexion réussie. Redirection...";
+window.location.href="espace-client.html";
+}catch(err){
+console.error(err);
+if(auth.currentUser)await signOut(auth);
+message.style.color="#b91c1c";
+message.textContent=err.code==="auth/invalid-credential"||err.code==="auth/user-not-found"?"Matricule ou code secret incorrect.":err.message||"Connexion impossible.";
+}finally{
+button.disabled=false;
+button.textContent="Accéder à mon espace";
 }
+});
 </script>
-
 </body>
 </html>
