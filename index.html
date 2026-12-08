@@ -57,9 +57,6 @@ footer span{color:#f58220;font-weight:bold}
 <footer>REDMAS CLIENTS © 2026<br><span>La solution pour l'emploi et l'autonomie</span></footer>
 
 <script type="module">
-import { renderRedmasBranding } from "./redmas-layout.js";
-renderRedmasBranding({ showPhotos: true, showLegalBanner: true });
-                      
 import {auth,db,signInWithEmailAndPassword,signOut,doc,getDoc} from "./firebase.js";
 
 const form = document.getElementById("loginForm");
