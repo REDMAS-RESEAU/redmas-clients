@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b4e">
+<title>REDMAS ADMIN — Gestion clients</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f2f5f9;color:#102b4e;min-height:100vh}
+header{background:#102b4e;color:white;padding:20px 15px;border-bottom:5px solid #f58220}
+.header-inner{max-width:1020px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px}
+header p{font-size:13px;color:#dbe4f0;margin-top:4px}
+.btn-secondary{background:#ffffff22;color:white;border:1px solid #ffffff55;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer}
+main{max-width:1020px;margin:25px auto;padding:0 15px 40px}
+.card{background:white;padding:22px 20px;border-radius:14px;box-shadow:0 5px 25px #102b4e12;margin-bottom:22px}
+.card h2{font-size:18px;margin-bottom:16px;color:#102b4e}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
+input,select{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:8px;margin-bottom:14px;font-size:15px;background:white}
+button.primary{width:100%;padding:13px;background:#f58220;color:white;border:0;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer}
+button.primary:disabled{opacity:.6}
+.msg{margin-top:10px;font-size:13px;line-height:1.5;min-height:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:10px 8px;border-bottom:1px solid #e6ecf2;text-align:left;white-space:nowrap}
+th{background:#f8fafc;color:#475569;font-weight:bold}
+.actions-cell{display:flex;gap:6px}
+.btn-mini{padding:6px 10px;background:#102b4e;color:white;border:0;border-radius:6px;font-size:12px;cursor:pointer}
+.btn-danger{padding:6px 10px;background:#b91c1c;color:white;border:0;border-radius:6px;font-size:12px;cursor:pointer}
+.badge-ok{color:#15803d;font-weight:bold}
+.badge-off{color:#b91c1c;font-weight:bold}
+.hidden{display:none}
+footer{text-align:center;background:#102b4e;color:white;padding:18px;font-size:12px;margin-top:30px}
+footer span{color:#f58220;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>REDMAS ADMIN</h1>
+      <p>Administration des dossiers clients et paiements</p>
+    </div>
+    <button id="lockBtn" class="btn-secondary hidden" type="button">Verrouiller</button>
+  </div>
+</header>
+
+<main>
+  <!-- ÉCRAN DE CONNEXION ADMIN -->
+  <section id="authSection" class="card" style="max-width:430px;margin:35px auto;">
+    <h2>Accès administrateur</h2>
+    <form id="adminAuthForm">
+      <label for="adminCodeInput">Code d'accès administrateur</label>
+      <input id="adminCodeInput" type="password" placeholder="Entrez le code admin" required autocomplete="current-password">
+      <button class="primary" type="submit">Ouvrir l'administration</button>
+    </form>
+    <div id="authMessage" class="msg"></div>
+  </section>
+
+  <!-- ESPACE ADMIN -->
+  <div id="adminPanel" class="hidden">
+    <div class="grid-2">
+      <!-- CRÉER / METTRE À JOUR UN CLIENT -->
+      <section class="card">
+        <h2>Créer / Mettre à jour un client</h2>
+        <form id="clientForm">
+          <label for="clientMatricule">Matricule client</label>
+          <input id="clientMatricule" type="text" placeholder="Ex : RDM2026001" required>
+
+          <label for="clientNom">Nom complet</label>
+          <input id="clientNom" type="text" placeholder="Ex : Jean Dupont" required>
+
+          <label for="clientEquipement">Équipement</label>
+          <input id="clientEquipement" type="text" placeholder="Ex : Congélateur" required>
+
+          <label for="clientMontantTotal">Montant total (FCFA)</label>
+          <input id="clientMontantTotal" type="number" min="0" step="1" placeholder="Ex : 150000" required>
+
+          <label for="clientMontantHebdo">Montant hebdomadaire (FCFA)</label>
+          <input id="clientMontantHebdo" type="number" min="0" step="1" placeholder="Ex : 5000">
+
+          <label for="clientCodeSecret">Code secret client</label>
+          <input id="clientCodeSecret" type="text" placeholder="Ex : 1234" required>
+
+          <label for="clientActif">Statut du compte</label>
+          <select id="clientActif">
+            <option value="true">Actif (true)</option>
+            <option value="false">Suspendu (false)</option>
+          </select>
+
+          <button id="saveClientBtn" class="primary" type="submit">Enregistrer le client</button>
+        </form>
+        <div id="clientMessage" class="msg"></div>
+      </section>
+
+      <!-- AJOUTER UN PAIEMENT -->
+      <section class="card">
+        <h2>Ajouter un paiement</h2>
+        <form id="paymentForm">
+          <label for="payMatricule">Matricule client</label>
+          <input id="payMatricule" type="text" placeholder="Ex : RDM2026001" required>
+
+          <label for="paySemaine">Semaine</label>
+          <input id="paySemaine" type="text" placeholder="Ex : Semaine 1 ou 1" required>
+
+          <label for="payDate">Date</label>
+          <input id="payDate" type="date" required>
+
+          <label for="payMontant">Montant versé (FCFA)</label>
+          <input id="payMontant" type="number" min="1" step="1" placeholder="Ex : 5000" required>
+
+          <label for="payStatut">Statut</label>
+          <select id="payStatut">
+            <option value="Payé">Payé</option>
+            <option value="En attente">En attente</option>
+          </select>
+
+          <button id="addPaymentBtn" class="primary" type="submit">Ajouter le paiement</button>
+        </form>
+        <div id="paymentMessage" class="msg"></div>
+      </section>
+    </div>
+
+    <!-- LISTE DES CLIENTS -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin-bottom:0;">Liste des clients</h2>
+        <button id="refreshBtn" class="btn-mini" type="button">Actualiser</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Matricule</th>
+              <th>Nom</th>
+              <th>Équipement</th>
+              <th>Hebdo</th>
+              <th>Total</th>
+              <th>Payé</th>
+              <th>Reste</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="clientsTableBody">
+            <tr><td colspan="9">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  REDMAS CLIENTS © 2026<br>
+  <span>La solution pour l'emploi et l'autonomie</span>
+</footer>
+
+<script type="module">
+import { db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, arrayUnion } from "./firebase.js";
+
+const ADMIN_CODE = "REDMAS-ADMIN-2026";
+const SESSION_KEY = "redmasAdminUnlocked";
+
+const authSection = document.getElementById("authSection");
+const adminPanel = document.getElementById("adminPanel");
+const lockBtn = document.getElementById("lockBtn");
+const adminAuthForm = document.getElementById("adminAuthForm");
+const adminCodeInput = document.getElementById("adminCodeInput");
+const authMessage = document.getElementById("authMessage");
+
+const clientForm = document.getElementById("clientForm");
+const clientMessage = document.getElementById("clientMessage");
+const saveClientBtn = document.getElementById("saveClientBtn");
+
+const paymentForm = document.getElementById("paymentForm");
+const paymentMessage = document.getElementById("paymentMessage");
+const addPaymentBtn = document.getElementById("addPaymentBtn");
+
+const clientsTableBody = document.getElementById("clientsTableBody");
+const refreshBtn = document.getElementById("refreshBtn");
+
+function formatFCFA(val) {
+  const n = Number(val) || 0;
+  return n.toLocaleString("fr-FR") + " FCFA";
+}
+
+function setUnlocked(unlocked) {
+  if (unlocked) {
+    sessionStorage.setItem(SESSION_KEY, "1");
+    authSection.classList.add("hidden");
+    adminPanel.classList.remove("hidden");
+    lockBtn.classList.remove("hidden");
+    loadClients();
+  } else {
+    sessionStorage.removeItem(SESSION_KEY);
+    adminPanel.classList.add("hidden");
+    lockBtn.classList.add("hidden");
+    authSection.classList.remove("hidden");
+    adminCodeInput.value = "";
+  }
+}
+
+adminAuthForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const entered = adminCodeInput.value.trim();
+  if (entered === ADMIN_CODE) {
+    authMessage.textContent = "";
+    setUnlocked(true);
+  } else {
+    authMessage.style.color = "#b91c1c";
+    authMessage.textContent = "Code administrateur incorrect.";
+  }
+});
+
+lockBtn.addEventListener("click", () => setUnlocked(false));
+
+function computeTotals(data) {
+  const total = Number(data.montantTotal) || 0;
+  const hebdo = Number(data.montantHebdo) || 0;
+  const paiements = Array.isArray(data.paiements) ? data.paiements : [];
+  const paye = paiements.reduce((sum, p) => sum + (Number(p.montant) || 0), 0);
+  const reste = Math.max(0, total - paye);
+  return { total, hebdo, paye, reste };
+}
+
+async function loadClients() {
+  clientsTableBody.innerHTML = '<tr><td colspan="9">Chargement...</td></tr>';
+  try {
+    const snap = await getDocs(collection(db, "clients"));
+    if (snap.empty) {
+      clientsTableBody.innerHTML = '<tr><td colspan="9">Aucun client enregistré.</td></tr>';
+      return;
+    }
+
+    const rows = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data() || {};
+      const id = docSnap.id;
+      const { total, hebdo, paye, reste } = computeTotals(d);
+      const isActif = d.actif !== false;
+
+      rows.push(`
+        <tr>
+          <td><strong>${id}</strong></td>
+          <td>${d.nomComplet || "-"}</td>
+          <td>${d.equipement || "-"}</td>
+          <td>${formatFCFA(hebdo)}</td>
+          <td>${formatFCFA(total)}</td>
+          <td>${formatFCFA(paye)}</td>
+          <td><strong>${formatFCFA(reste)}</strong></td>
+          <td><span class="${isActif ? "badge-ok" : "badge-off"}">${isActif ? "Actif" : "Suspendu"}</span></td>
+          <td class="actions-cell">
+            <button class="btn-mini" type="button" data-select="${id}">Sélectionner</button>
+            <button class="btn-danger" type="button" data-delete="${id}">Supprimer</button>
+          </td>
+        </tr>
+      `);
+    });
+
+    clientsTableBody.innerHTML = rows.join("");
+
+    clientsTableBody.querySelectorAll("[data-select]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const matricule = btn.getAttribute("data-select");
+        const dSnap = await getDoc(doc(db, "clients", matricule));
+        if (!dSnap.exists()) return;
+        const data = dSnap.data() || {};
+        const hebdoVal = Number(data.montantHebdo) || 0;
+
+        document.getElementById("clientMatricule").value = matricule;
+        document.getElementById("clientNom").value = data.nomComplet || "";
+        document.getElementById("clientEquipement").value = data.equipement || "";
+        document.getElementById("clientMontantTotal").value = Number(data.montantTotal) || 0;
+        document.getElementById("clientMontantHebdo").value = hebdoVal;
+        document.getElementById("clientCodeSecret").value = data.codeSecret || "";
+        document.getElementById("clientActif").value = String(data.actif !== false);
+
+        document.getElementById("payMatricule").value = matricule;
+        if (hebdoVal > 0 && !document.getElementById("payMontant").value) {
+          document.getElementById("payMontant").value = hebdoVal;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    clientsTableBody.querySelectorAll("[data-delete]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const matricule = btn.getAttribute("data-delete");
+        const ok = window.confirm(`Supprimer définitivement le dossier client ${matricule} ?`);
+        if (!ok) return;
+
+        btn.disabled = true;
+        btn.textContent = "...";
+        try {
+          await deleteDoc(doc(db, "clients", matricule));
+          await loadClients();
+        } catch (err) {
+          console.error("Erreur suppression client :", err);
+          alert("Erreur lors de la suppression du client.");
+          btn.disabled = false;
+          btn.textContent = "Supprimer";
+        }
+      });
+    });
+  } catch (err) {
+    console.error("Erreur chargement clients :", err);
+    clientsTableBody.innerHTML = '<tr><td colspan="9">Erreur de chargement Firestore.</td></tr>';
+  }
+}
+
+refreshBtn.addEventListener("click", loadClients);
+
+clientForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clientMessage.textContent = "";
+
+  const matricule = document.getElementById("clientMatricule").value.trim().toUpperCase();
+  const nomComplet = document.getElementById("clientNom").value.trim();
+  const equipement = document.getElementById("clientEquipement").value.trim();
+  const montantTotal = Number(document.getElementById("clientMontantTotal").value) || 0;
+  const montantHebdo = Number(document.getElementById("clientMontantHebdo").value) || 0;
+  const codeSecret = document.getElementById("clientCodeSecret").value.trim();
+  const actif = document.getElementById("clientActif").value === "true";
+
+  if (!matricule || !nomComplet || !equipement || !codeSecret) {
+    clientMessage.style.color = "#b91c1c";
+    clientMessage.textContent = "Veuillez remplir tous les champs obligatoires.";
+    return;
+  }
+
+  saveClientBtn.disabled = true;
+  saveClientBtn.textContent = "Enregistrement...";
+
+  try {
+    const ref = doc(db, "clients", matricule);
+    const existing = await getDoc(ref);
+    const existingPaiements = existing.exists() && Array.isArray(existing.data().paiements)
+      ? existing.data().paiements
+      : [];
+
+    await setDoc(ref, {
+      nomComplet,
+      equipement,
+      montantTotal,
+      montantHebdo,
+      codeSecret,
+      actif,
+      paiements: existingPaiements
+    }, { merge: true });
+
+    clientMessage.style.color = "#15803d";
+    clientMessage.textContent = `Client ${matricule} enregistré avec succès.`;
+    document.getElementById("payMatricule").value = matricule;
+    if (montantHebdo > 0) {
+      document.getElementById("payMontant").value = montantHebdo;
+    }
+    await loadClients();
+  } catch (err) {
+    console.error("Erreur enregistrement client :", err);
+    clientMessage.style.color = "#b91c1c";
+    clientMessage.textContent = "Erreur lors de l'enregistrement sur Firestore.";
+  } finally {
+    saveClientBtn.disabled = false;
+    saveClientBtn.textContent = "Enregistrer le client";
+  }
+});
+
+paymentForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  paymentMessage.textContent = "";
+
+  const matricule = document.getElementById("payMatricule").value.trim().toUpperCase();
+  const semaine = document.getElementById("paySemaine").value.trim();
+  const dateVal = document.getElementById("payDate").value;
+  const montant = Number(document.getElementById("payMontant").value) || 0;
+  const statut = document.getElementById("payStatut").value;
+
+  if (!matricule || !semaine || !dateVal || montant <= 0) {
+    paymentMessage.style.color = "#b91c1c";
+    paymentMessage.textContent = "Vérifiez le matricule, la semaine, la date et le montant.";
+    return;
+  }
+
+  const parts = dateVal.split("-");
+  const dateFormatted = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateVal;
+
+  addPaymentBtn.disabled = true;
+  addPaymentBtn.textContent = "Ajout en cours...";
+
+  try {
+    const ref = doc(db, "clients", matricule);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      paymentMessage.style.color = "#b91c1c";
+      paymentMessage.textContent = `Aucun client trouvé avec le matricule ${matricule}.`;
+      return;
+    }
+
+    await updateDoc(ref, {
+      paiements: arrayUnion({
+        semaine,
+        date: dateFormatted,
+        montant,
+        statut
+      })
+    });
+
+    paymentMessage.style.color = "#15803d";
+    paymentMessage.textContent = `Paiement de ${formatFCFA(montant)} ajouté pour ${matricule}.`;
+    document.getElementById("payMontant").value = "";
+    await loadClients();
+  } catch (err) {
+    console.error("Erreur ajout paiement :", err);
+    paymentMessage.style.color = "#b91c1c";
+    paymentMessage.textContent = "Erreur lors de l'ajout du paiement.";
+  } finally {
+    addPaymentBtn.disabled = false;
+    addPaymentBtn.textContent = "Ajouter le paiement";
+  }
+});
+
+if (sessionStorage.getItem(SESSION_KEY) === "1") {
+  setUnlocked(true);
+}
+</script>
+
+</body>
+</html>
