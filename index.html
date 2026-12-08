@@ -84,12 +84,16 @@ case "auth/user-not-found":
 case "auth/wrong-password":
 case "auth/invalid-email":
 return "Matricule ou code secret incorrect.";
+case "auth/unauthorized-domain":
+return "Domaine non autorisé dans Firebase (ajoutez redmas-reseau.github.io).";
 case "auth/too-many-requests":
 return "Trop de tentatives. Veuillez patienter avant de réessayer.";
 case "auth/network-request-failed":
 return "Problème de connexion internet. Vérifiez votre réseau.";
+case "permission-denied":
+return "Accès refusé par les règles Firestore. Vérifiez les règles publiées.";
 default:
-return err?.message || "Connexion impossible.";
+return (err?.code ? "[" + err.code + "] " : "") + (err?.message || "Connexion impossible.");
 }
 }
 
@@ -141,9 +145,7 @@ window.location.href = "espace-client.html";
 console.error("Erreur connexion client :", err);
 clearSession();
 if(auth.currentUser){
-try{
-await signOut(auth);
-}catch(_){}
+try{ await signOut(auth); }catch(_){}
 }
 setMessage(getAuthErrorMessage(err), "error");
 }finally{
