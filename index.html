@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -70,125 +69,93 @@ REDMAS CLIENTS © 2026<br>
 </footer>
 
 <script type="module">
-import {
-  auth,
-  signInWithEmailAndPassword,
-  signOut,
-  db,
-  doc,
-  getDoc
-} from "./firebase.js";
+import { db, doc, getDoc } from "./firebase.js";
 
 const form = document.getElementById("loginForm");
-const message = document.getElementById("message");
-const button = document.getElementById("loginButton");
+const matriculeInput = document.getElementById("matricule");
+const codeSecretInput = document.getElementById("codeSecret");
+const messageEl = document.getElementById("message");
+const buttonEl = document.getElementById("loginButton");
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+if (form) {
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  const matricule = document.getElementById("matricule").value.trim().toUpperCase();
-  const code = document.getElementById("codeSecret").value;
+    const matricule = matriculeInput ? matriculeInput.value.trim().toUpperCase() : "";
+    const codeSecret = codeSecretInput ? codeSecretInput.value.trim() : "";
 
-  message.textContent = "Vérification en cours...";
-  button.disabled = true;
+    if (messageEl) {
+      messageEl.style.color = "#102b4e";
+      messageEl.textContent = "";
+    }
 
-  try {
-    message.textContent = "Le système de connexion est en cours de configuration. Aucun compte client n'est encore activé.";
-  } catch (error) {
-    message.textContent = "Une erreur est survenue. Veuillez contacter REDMAS.";
-  } finally {
-    button.disabled = false;
-  }
-});
-<script type="module">
-  import { db, doc, getDoc } from "./firebase.js";
-
-  const form = document.getElementById("login-form");
-  const matriculeInput = document.getElementById("matricule");
-  const codeSecretInput = document.getElementById("code-secret");
-  const messageEl = document.getElementById("message");
-  const buttonEl = document.getElementById("submit-btn");
-
-  if (form) {
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const matricule = matriculeInput ? matriculeInput.value.trim().toUpperCase() : "";
-      const codeSecret = codeSecretInput ? codeSecretInput.value.trim() : "";
-
+    if (!matricule || !codeSecret) {
       if (messageEl) {
-        messageEl.style.color = "#333333";
-        messageEl.textContent = "";
+        messageEl.style.color = "#b91c1c";
+        messageEl.textContent = "Veuillez saisir votre numéro matricule et votre code secret.";
       }
+      return;
+    }
 
-      if (!matricule || !codeSecret) {
+    if (buttonEl) {
+      buttonEl.disabled = true;
+      buttonEl.textContent = "Vérification...";
+    }
+
+    try {
+      const snap = await getDoc(doc(db, "clients", matricule));
+
+      if (!snap.exists()) {
         if (messageEl) {
           messageEl.style.color = "#b91c1c";
-          messageEl.textContent = "Veuillez saisir votre numéro matricule et votre code secret.";
+          messageEl.textContent = "Numéro matricule introuvable.";
         }
         return;
       }
 
-      if (buttonEl) {
-        buttonEl.disabled = true;
-        buttonEl.textContent = "Vérification...";
-      }
+      const data = snap.data() || {};
 
-      try {
-        // Remplacez "clients" par le nom exact de votre collection Firestore si différent
-        const docRef = doc(db, "clients", matricule);
-        const snap = await getDoc(docRef);
-
-        if (!snap.exists()) {
-          if (messageEl) {
-            messageEl.style.color = "#b91c1c";
-            messageEl.textContent = "Numéro matricule introuvable.";
-          }
-          return;
-        }
-
-        const data = snap.data() || {};
-
-        if (data.actif === false) {
-          if (messageEl) {
-            messageEl.style.color = "#b91c1c";
-            messageEl.textContent = "Ce compte client n'est pas actif.";
-          }
-          return;
-        }
-
-        // Vérifie le champ codeSecret enregistré dans Firestore (en string)
-        const storedCode = String(data.codeSecret ?? "").trim();
-        if (!storedCode || storedCode !== codeSecret) {
-          if (messageEl) {
-            messageEl.style.color = "#b91c1c";
-            messageEl.textContent = "Code secret incorrect.";
-          }
-          return;
-        }
-
-        sessionStorage.setItem("redmasClientMatricule", matricule);
-        sessionStorage.setItem("redmasClientData", JSON.stringify(data));
-
-        if (messageEl) {
-          messageEl.style.color = "#15803d";
-          messageEl.textContent = "Connexion réussie. Redirection...";
-        }
-
-        // Adaptez l'URL selon votre page espace client
-        window.location.href = "./espace-client.html";
-      } catch (error) {
-        console.error("Erreur connexion REDMAS :", error);
+      if (data.actif === false) {
         if (messageEl) {
           messageEl.style.color = "#b91c1c";
-          messageEl.textContent = "Erreur de connexion au serveur. Réessayez.";
+          messageEl.textContent = "Ce compte client n'est pas actif.";
         }
-      } finally {
-        if (buttonEl) {
-          buttonEl.disabled = false;
-          buttonEl.textContent = "Accéder à mon espace";
-        }
+        return;
       }
-    });
-  }
+
+      const storedCode = String(data.codeSecret ?? "").trim();
+      if (!storedCode || storedCode !== codeSecret) {
+        if (messageEl) {
+          messageEl.style.color = "#b91c1c";
+          messageEl.textContent = "Code secret incorrect.";
+        }
+        return;
+      }
+
+      sessionStorage.setItem("redmasClientMatricule", matricule);
+      sessionStorage.setItem("redmasClientData", JSON.stringify(data));
+
+      if (messageEl) {
+        messageEl.style.color = "#15803d";
+        messageEl.textContent = "Connexion réussie. Redirection...";
+      }
+
+      window.location.href = "./espace-client.html";
+    } catch (error) {
+      console.error("Erreur connexion REDMAS :", error);
+      if (messageEl) {
+        messageEl.style.color = "#b91c1c";
+        messageEl.textContent = "Erreur de connexion au serveur. Réessayez.";
+      }
+    } finally {
+      if (buttonEl) {
+        buttonEl.disabled = false;
+        buttonEl.textContent = "Accéder à mon espace";
+      }
+    }
+  });
+}
 </script>
+
+</body>
+</html>
