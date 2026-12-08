@@ -3,576 +3,318 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102b4e">
-<title>REDMAS ADMIN — Gestion clients</title>
-
+<title>REDMAS ADMIN</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f2f5f9;color:#102b4e;min-height:100vh}
-header{background:#102b4e;color:white;padding:20px 15px;border-bottom:5px solid #f58220}
-.header-inner{max-width:1020px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{font-size:22px}
-header p{font-size:13px;color:#dbe4f0;margin-top:4px}
-button{cursor:pointer}
-.btn-secondary{background:#ffffff22;color:white;border:1px solid #ffffff55;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:bold}
-main{max-width:1020px;margin:25px auto;padding:0 15px 40px}
-.card{background:white;padding:22px 20px;border-radius:14px;box-shadow:0 5px 25px #102b4e12;margin-bottom:22px}
-.card h2{font-size:18px;margin-bottom:16px}
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
-input,select{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:8px;margin-bottom:14px;font-size:15px;background:white}
-button.primary{width:100%;padding:13px;background:#f58220;color:white;border:0;border-radius:8px;font-weight:bold;font-size:15px}
-button:disabled{opacity:.6}
-.msg{margin-top:10px;font-size:13px;line-height:1.5;min-height:20px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-th,td{padding:10px 8px;border-bottom:1px solid #e6ecf2;text-align:left;white-space:nowrap}
-th{background:#f8fafc;color:#475569}
-.actions-cell{display:flex;gap:6px}
-.btn-mini{padding:6px 10px;background:#102b4e;color:white;border:0;border-radius:6px;font-size:12px}
-.btn-danger{padding:6px 10px;background:#b91c1c;color:white;border:0;border-radius:6px;font-size:12px}
-.badge-ok{color:#15803d;font-weight:bold}
-.badge-off{color:#b91c1c;font-weight:bold}
+body{background:#f2f5f9;color:#102b4e}
+header{background:#102b4e;color:white;padding:20px;border-bottom:5px solid #f58220}
+.header{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+main{max-width:1000px;margin:25px auto;padding:0 14px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 18px #102b4e12}
+h2{font-size:18px;margin-bottom:16px}
+label{display:block;font-weight:bold;font-size:13px;margin:10px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;font-size:15px}
+button{padding:12px;border:0;border-radius:7px;background:#f58220;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.primary{width:100%;margin-top:15px}
+.secondary{background:#102b4e}
+.danger{background:#b91c1c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
 .hidden{display:none}
-footer{text-align:center;background:#102b4e;color:white;padding:18px;font-size:12px;margin-top:30px}
-footer span{color:#f58220;font-weight:bold}
+.msg{font-size:13px;margin-top:12px;line-height:1.5}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap}
+th{background:#f2f5f9}
+.actions{display:flex;gap:5px}
+.actions button{font-size:12px;padding:7px}
+footer{text-align:center;background:#102b4e;color:white;padding:18px;font-size:12px}
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="header-inner">
-    <div>
-      <h1>REDMAS ADMIN</h1>
-      <p>Administration des dossiers clients et paiements</p>
-    </div>
-    <button id="lockBtn" class="btn-secondary hidden" type="button">
-      Déconnexion
-    </button>
-  </div>
+<div class="header">
+<div><h1>REDMAS ADMIN</h1><p>Gestion des clients et paiements</p></div>
+<button id="logout" class="secondary hidden">Déconnexion</button>
+</div>
 </header>
 
 <main>
+<section id="loginBox" class="card" style="max-width:430px;margin:35px auto">
+<h2>Connexion administrateur</h2>
+<form id="loginForm">
+<label>Adresse e-mail</label>
+<input id="email" type="email" required autocomplete="username">
+<label>Mot de passe</label>
+<input id="password" type="password" required autocomplete="current-password">
+<button class="primary" id="loginButton">Se connecter</button>
+</form>
+<div id="loginMessage" class="msg"></div>
+</section>
 
-  <section id="authSection" class="card" style="max-width:430px;margin:35px auto;">
-    <h2>Accès administrateur</h2>
+<div id="panel" class="hidden">
 
-    <form id="adminAuthForm">
-      <label for="adminEmail">Adresse e-mail</label>
-      <input id="adminEmail" type="email" placeholder="Votre adresse e-mail" required autocomplete="username">
+<div class="grid">
+<section class="card">
+<h2>Créer ou modifier un client</h2>
+<form id="clientForm">
+<label>Matricule</label>
+<input id="matricule" required placeholder="RDM2026001">
+<label>Nom complet</label>
+<input id="nom" required>
+<label>Équipement</label>
+<input id="equipement" required>
+<label>Montant total (FCFA)</label>
+<input id="total" type="number" min="0" required>
+<label>Montant hebdomadaire (FCFA)</label>
+<input id="hebdo" type="number" min="0">
+<label>Code secret du client (6 caractères minimum)</label>
+<input id="code" type="password" minlength="6" required>
+<label>Statut</label>
+<select id="actif">
+<option value="true">Actif</option>
+<option value="false">Suspendu</option>
+</select>
+<button class="primary" id="saveClient">Enregistrer le client</button>
+</form>
+<div id="clientMessage" class="msg"></div>
+</section>
 
-      <label for="adminPassword">Mot de passe</label>
-      <input id="adminPassword" type="password" placeholder="Votre mot de passe" required autocomplete="current-password">
+<section class="card">
+<h2>Ajouter un paiement</h2>
+<form id="paymentForm">
+<label>Matricule client</label>
+<input id="payMatricule" required>
+<label>Semaine</label>
+<input id="semaine" required placeholder="Semaine 1">
+<label>Date</label>
+<input id="date" type="date" required>
+<label>Montant versé (FCFA)</label>
+<input id="montant" type="number" min="1" required>
+<label>Statut</label>
+<select id="statut">
+<option value="Payé">Payé</option>
+<option value="En attente">En attente</option>
+</select>
+<button class="primary">Enregistrer le paiement</button>
+</form>
+<div id="paymentMessage" class="msg"></div>
+</section>
+</div>
 
-      <button id="loginBtn" class="primary" type="submit">
-        Ouvrir l'administration
-      </button>
-    </form>
-
-    <div id="authMessage" class="msg"></div>
-  </section>
-
-  <div id="adminPanel" class="hidden">
-
-    <div class="grid-2">
-
-      <section class="card">
-        <h2>Créer / Mettre à jour un client</h2>
-
-        <form id="clientForm">
-          <label for="clientMatricule">Matricule client</label>
-          <input id="clientMatricule" type="text" placeholder="Ex : RDM2026001" required>
-
-          <label for="clientNom">Nom complet</label>
-          <input id="clientNom" type="text" required>
-
-          <label for="clientEquipement">Équipement</label>
-          <input id="clientEquipement" type="text" required>
-
-          <label for="clientMontantTotal">Montant total (FCFA)</label>
-          <input id="clientMontantTotal" type="number" min="0" required>
-
-          <label for="clientMontantHebdo">Montant hebdomadaire (FCFA)</label>
-          <input id="clientMontantHebdo" type="number" min="0">
-
-          <label for="clientCodeSecret">Code secret client</label>
-          <input id="clientCodeSecret" type="password" placeholder="Code secret" required>
-
-          <label for="clientActif">Statut du compte</label>
-          <select id="clientActif">
-            <option value="true">Actif</option>
-            <option value="false">Suspendu</option>
-          </select>
-
-          <button id="saveClientBtn" class="primary" type="submit">
-            Enregistrer le client
-          </button>
-        </form>
-
-        <div id="clientMessage" class="msg"></div>
-      </section>
-
-      <section class="card">
-        <h2>Ajouter un paiement</h2>
-
-        <form id="paymentForm">
-          <label for="payMatricule">Matricule client</label>
-          <input id="payMatricule" type="text" required>
-
-          <label for="paySemaine">Semaine</label>
-          <input id="paySemaine" type="text" placeholder="Semaine 1" required>
-
-          <label for="payDate">Date</label>
-          <input id="payDate" type="date" required>
-
-          <label for="payMontant">Montant versé (FCFA)</label>
-          <input id="payMontant" type="number" min="1" required>
-
-          <label for="payStatut">Statut</label>
-          <select id="payStatut">
-            <option value="Payé">Payé</option>
-            <option value="En attente">En attente</option>
-          </select>
-
-          <button id="addPaymentBtn" class="primary" type="submit">
-            Ajouter le paiement
-          </button>
-        </form>
-
-        <div id="paymentMessage" class="msg"></div>
-      </section>
-
-    </div>
-
-    <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <h2 style="margin:0">Liste des clients</h2>
-        <button id="refreshBtn" class="btn-mini" type="button">Actualiser</button>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Matricule</th>
-              <th>Nom</th>
-              <th>Équipement</th>
-              <th>Hebdo</th>
-              <th>Total</th>
-              <th>Payé</th>
-              <th>Reste</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="clientsTableBody">
-            <tr><td colspan="9">Chargement...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-  </div>
+<section class="card">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:15px">
+<h2 style="margin:0">Liste des clients</h2>
+<button id="refresh" class="secondary">Actualiser</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Matricule</th><th>Nom</th><th>Équipement</th>
+<th>Total</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Actions</th>
+</tr></thead>
+<tbody id="clientRows"><tr><td colspan="8">Chargement...</td></tr></tbody>
+</table>
+</div>
+</section>
+</div>
 </main>
 
-<footer>
-  REDMAS CLIENTS © 2026<br>
-  <span>La solution pour l'emploi et l'autonomie</span>
-</footer>
+<footer>REDMAS CLIENTS © 2026<br>La solution pour l'emploi et l'autonomie</footer>
 
 <script type="module">
-
 import {
-  auth,
-  db,
-  signInWithEmailAndPassword,
-  signOut,
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  collection,
-  getDocs,
-  arrayUnion
+auth,db,signInWithEmailAndPassword,signOut,
+doc,getDoc,setDoc,updateDoc,deleteDoc,
+collection,getDocs,arrayUnion
 } from "./firebase.js";
 
-// UID du véritable administrateur principal
-const ADMIN_UID = "DnYLPOi8nwOkR5gvdjxpxY3XWRj1";
+const ADMIN_UID="DnYLPOi8nwOkR5gvdjxpxY3XWRj1";
+const API_KEY="AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8";
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-
-const authSection = $("authSection");
-const adminPanel = $("adminPanel");
-const lockBtn = $("lockBtn");
-const adminAuthForm = $("adminAuthForm");
-const authMessage = $("authMessage");
-
-const clientForm = $("clientForm");
-const paymentForm = $("paymentForm");
-const clientsTableBody = $("clientsTableBody");
-
-function formatFCFA(value) {
-  return (Number(value) || 0).toLocaleString("fr-FR") + " FCFA";
+function message(id,text,ok=false){
+$(id).textContent=text;
+$(id).style.color=ok?"#15803d":"#b91c1c";
 }
 
-function showMessage(element, message, success = false) {
-  element.style.color = success ? "#15803d" : "#b91c1c";
-  element.textContent = message;
+function emailClient(matricule){
+return matricule.toLowerCase()+"@clients.redmas.app";
 }
 
-function showAdmin() {
-  authSection.classList.add("hidden");
-  adminPanel.classList.remove("hidden");
-  lockBtn.classList.remove("hidden");
-  loadClients();
+async function verifyAdmin(user){
+if(!user || user.uid!==ADMIN_UID) throw Error("Compte non autorisé.");
+const p=await getDoc(doc(db,"utilisateurs",user.uid));
+if(!p.exists() || p.data().role!=="admin" || p.data().actif!==true)
+throw Error("Profil administrateur non autorisé.");
 }
 
-function showLogin() {
-  authSection.classList.remove("hidden");
-  adminPanel.classList.add("hidden");
-  lockBtn.classList.add("hidden");
+function showPanel(){
+$("loginBox").classList.add("hidden");
+$("panel").classList.remove("hidden");
+$("logout").classList.remove("hidden");
+loadClients();
 }
 
-async function verifyAdmin(user) {
-  if (!user || user.uid !== ADMIN_UID) {
-    throw new Error("Ce compte n'est pas autorisé à administrer REDMAS.");
-  }
-
-  const profile = await getDoc(doc(db, "utilisateurs", user.uid));
-
-  if (!profile.exists()) {
-    throw new Error("Profil administrateur introuvable.");
-  }
-
-  const data = profile.data();
-
-  if (data.role !== "admin" || data.actif !== true) {
-    throw new Error("Profil administrateur inactif ou non autorisé.");
-  }
-
-  return true;
+function showLogin(){
+$("loginBox").classList.remove("hidden");
+$("panel").classList.add("hidden");
+$("logout").classList.add("hidden");
 }
 
-// CONNEXION ADMINISTRATEUR
-adminAuthForm.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const email = $("adminEmail").value.trim();
-  const password = $("adminPassword").value;
-
-  const button = $("loginBtn");
-  button.disabled = true;
-  button.textContent = "Connexion...";
-
-  authMessage.textContent = "";
-
-  try {
-    const result = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    await verifyAdmin(result.user);
-
-    showMessage(authMessage, "Connexion réussie.", true);
-    showAdmin();
-
-  } catch (error) {
-    console.error(error);
-
-    try {
-      if (auth.currentUser) {
-        await signOut(auth);
-      }
-    } catch (_) {}
-
-    showLogin();
-
-    showMessage(
-      authMessage,
-      error.code === "auth/invalid-credential"
-        ? "Adresse e-mail ou mot de passe incorrect."
-        : error.message || "Connexion impossible."
-    );
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Ouvrir l'administration";
-  }
+$("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+$("loginButton").disabled=true;
+message("loginMessage","Connexion en cours...");
+try{
+const result=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+await verifyAdmin(result.user);
+showPanel();
+message("loginMessage","Connexion réussie.",true);
+}catch(err){
+console.error(err);
+if(auth.currentUser) await signOut(auth);
+message("loginMessage",err.message||"Connexion impossible.");
+}finally{$("loginButton").disabled=false;}
 });
 
-// DÉCONNEXION
-lockBtn.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    showLogin();
-  } catch (error) {
-    alert("Erreur lors de la déconnexion.");
-  }
+$("logout").addEventListener("click",async()=>{
+await signOut(auth);
+showLogin();
 });
 
-// CALCUL DES TOTAUX
-function computeTotals(data) {
-  const total = Number(data.montantTotal) || 0;
-  const hebdo = Number(data.montantHebdo) || 0;
+auth.onAuthStateChanged(async user=>{
+if(!user){showLogin();return;}
+try{await verifyAdmin(user);showPanel();}
+catch(err){await signOut(auth);showLogin();message("loginMessage",err.message);}
+});
 
-  const paiements = Array.isArray(data.paiements)
-    ? data.paiements
-    : [];
-
-  const paye = paiements.reduce(
-    (sum, payment) =>
-      sum + (
-        payment.statut === "Payé"
-          ? Number(payment.montant) || 0
-          : 0
-      ),
-    0
-  );
-
-  return {
-    total,
-    hebdo,
-    paye,
-    reste: Math.max(0, total - paye)
-  };
+// Création du compte Firebase du client
+async function createClientAccount(matricule,code){
+const response=await fetch(
+"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+API_KEY,
+{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+email:emailClient(matricule),
+password:code,
+returnSecureToken:true
+})
+});
+const result=await response.json();
+if(!response.ok && result.error?.message!=="EMAIL_EXISTS"){
+throw Error(result.error?.message||"Création du compte client impossible.");
+}
 }
 
-// CHARGEMENT DES CLIENTS
-async function loadClients() {
-  clientsTableBody.innerHTML =
-    '<tr><td colspan="9">Chargement...</td></tr>';
-
-  try {
-    const snap = await getDocs(collection(db, "clients"));
-
-    if (snap.empty) {
-      clientsTableBody.innerHTML =
-        '<tr><td colspan="9">Aucun client enregistré.</td></tr>';
-      return;
-    }
-
-    clientsTableBody.innerHTML = "";
-
-    snap.forEach(docSnap => {
-      const data = docSnap.data() || {};
-      const id = docSnap.id;
-
-      const totals = computeTotals(data);
-      const active = data.actif !== false;
-
-      const tr = document.createElement("tr");
-
-      const values = [
-        id,
-        data.nomComplet || "-",
-        data.equipement || "-",
-        formatFCFA(totals.hebdo),
-        formatFCFA(totals.total),
-        formatFCFA(totals.paye),
-        formatFCFA(totals.reste)
-      ];
-
-      values.forEach(value => {
-        const td = document.createElement("td");
-        td.textContent = value;
-        tr.appendChild(td);
-      });
-
-      const status = document.createElement("td");
-      status.textContent = active ? "Actif" : "Suspendu";
-      status.className = active ? "badge-ok" : "badge-off";
-      tr.appendChild(status);
-
-      const actions = document.createElement("td");
-      actions.className = "actions-cell";
-
-      const selectButton = document.createElement("button");
-      selectButton.className = "btn-mini";
-      selectButton.textContent = "Sélectionner";
-      selectButton.type = "button";
-
-      selectButton.addEventListener("click", () => {
-        $("clientMatricule").value = id;
-        $("clientNom").value = data.nomComplet || "";
-        $("clientEquipement").value = data.equipement || "";
-        $("clientMontantTotal").value = totals.total;
-        $("clientMontantHebdo").value = totals.hebdo;
-        $("clientCodeSecret").value = data.codeSecret || "";
-        $("clientActif").value = String(active);
-
-        $("payMatricule").value = id;
-
-        if (totals.hebdo > 0) {
-          $("payMontant").value = totals.hebdo;
-        }
-
-        window.scrollTo({top: 0, behavior: "smooth"});
-      });
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "btn-danger";
-      deleteButton.textContent = "Supprimer";
-      deleteButton.type = "button";
-
-      deleteButton.addEventListener("click", async () => {
-        if (!confirm("Supprimer définitivement le dossier " + id + " ?")) {
-          return;
-        }
-
-        try {
-          await deleteDoc(doc(db, "clients", id));
-          await loadClients();
-        } catch (error) {
-          alert("Suppression impossible. Vérifiez les règles Firestore.");
-          console.error(error);
-        }
-      });
-
-      actions.append(selectButton, deleteButton);
-      tr.appendChild(actions);
-      clientsTableBody.appendChild(tr);
-    });
-
-  } catch (error) {
-    console.error(error);
-
-    clientsTableBody.innerHTML =
-      '<tr><td colspan="9">Erreur Firestore : vérifiez les règles de sécurité.</td></tr>';
-  }
+function totals(data){
+const payments=Array.isArray(data.paiements)?data.paiements:[];
+const paid=payments.reduce((s,p)=>s+(p.statut==="Payé"?(Number(p.montant)||0):0),0);
+const total=Number(data.montantTotal)||0;
+return {paid,remaining:Math.max(0,total-paid)};
 }
 
-$("refreshBtn").addEventListener("click", loadClients);
+async function loadClients(){
+$("clientRows").innerHTML='<tr><td colspan="8">Chargement...</td></tr>';
+try{
+const snap=await getDocs(collection(db,"clients"));
+$("clientRows").innerHTML="";
+if(snap.empty){$("clientRows").innerHTML='<tr><td colspan="8">Aucun client.</td></tr>';return;}
+snap.forEach(s=>{
+const d=s.data(),t=totals(d),tr=document.createElement("tr");
+const vals=[s.id,d.nomComplet||"",d.equipement||"",Number(d.montantTotal)||0,t.paid,t.remaining,d.actif===false?"Suspendu":"Actif"];
+vals.forEach((v,i)=>{
+const td=document.createElement("td");
+td.textContent=i>=3?Number(v).toLocaleString("fr-FR")+" FCFA":v;
+if(i===6)td.textContent=v;
+tr.appendChild(td);
+});
+const actions=document.createElement("td");
+actions.className="actions";
+const edit=document.createElement("button");
+edit.className="secondary";edit.textContent="Modifier";
+edit.onclick=()=>{
+$("matricule").value=s.id;
+$("nom").value=d.nomComplet||"";
+$("equipement").value=d.equipement||"";
+$("total").value=d.montantTotal||0;
+$("hebdo").value=d.montantHebdo||0;
+$("code").value="";
+$("actif").value=String(d.actif!==false);
+$("payMatricule").value=s.id;
+window.scrollTo({top:0,behavior:"smooth"});
+};
+const del=document.createElement("button");
+del.className="danger";del.textContent="Supprimer";
+del.onclick=async()=>{
+if(!confirm("Supprimer le dossier "+s.id+" ?"))return;
+try{await deleteDoc(doc(db,"clients",s.id));loadClients();}
+catch(e){alert("Suppression impossible : "+e.message);}
+};
+actions.append(edit,del);tr.appendChild(actions);$("clientRows").appendChild(tr);
+});
+}catch(e){
+console.error(e);
+$("clientRows").innerHTML='<tr><td colspan="8">Erreur de chargement : '+e.message+'</td></tr>';
+}
+}
 
-// CRÉER OU MODIFIER UN CLIENT
-clientForm.addEventListener("submit", async event => {
-  event.preventDefault();
+$("refresh").addEventListener("click",loadClients);
 
-  const button = $("saveClientBtn");
-  button.disabled = true;
-  button.textContent = "Enregistrement...";
-
-  try {
-    const matricule = $("clientMatricule").value.trim().toUpperCase();
-
-    const existingRef = doc(db, "clients", matricule);
-    const existing = await getDoc(existingRef);
-
-    const previousPayments = existing.exists()
-      ? existing.data().paiements || []
-      : [];
-
-    await setDoc(existingRef, {
-      nomComplet: $("clientNom").value.trim(),
-      equipement: $("clientEquipement").value.trim(),
-      montantTotal: Number($("clientMontantTotal").value) || 0,
-      montantHebdo: Number($("clientMontantHebdo").value) || 0,
-      codeSecret: $("clientCodeSecret").value.trim(),
-      actif: $("clientActif").value === "true",
-      paiements: previousPayments
-    });
-
-    showMessage(
-      $("clientMessage"),
-      "Client " + matricule + " enregistré.",
-      true
-    );
-
-    $("payMatricule").value = matricule;
-
-    await loadClients();
-
-  } catch (error) {
-    console.error(error);
-    showMessage(
-      $("clientMessage"),
-      "Enregistrement impossible. Vérifiez les règles Firestore."
-    );
-  } finally {
-    button.disabled = false;
-    button.textContent = "Enregistrer le client";
-  }
+$("clientForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const matricule=$("matricule").value.trim().toUpperCase();
+const code=$("code").value;
+$("saveClient").disabled=true;
+try{
+if(code.length<6)throw Error("Le code secret doit contenir au moins 6 caractères.");
+await createClientAccount(matricule,code);
+const ref=doc(db,"clients",matricule);
+const old=await getDoc(ref);
+const data={
+nomComplet:$("nom").value.trim(),
+equipement:$("equipement").value.trim(),
+montantTotal:Number($("total").value)||0,
+montantHebdo:Number($("hebdo").value)||0,
+actif:$("actif").value==="true",
+paiements:old.exists()?(old.data().paiements||[]):[]
+};
+await setDoc(ref,data);
+message("clientMessage","Dossier enregistré et accès client créé. Identifiant : "+emailClient(matricule),true);
+$("code").value="";
+$("payMatricule").value=matricule;
+await loadClients();
+}catch(err){
+console.error(err);
+message("clientMessage","Erreur : "+err.message);
+}finally{$("saveClient").disabled=false;}
 });
 
-// AJOUTER UN PAIEMENT
-paymentForm.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const button = $("addPaymentBtn");
-  button.disabled = true;
-  button.textContent = "Ajout en cours...";
-
-  try {
-    const matricule = $("payMatricule").value.trim().toUpperCase();
-    const ref = doc(db, "clients", matricule);
-    const snap = await getDoc(ref);
-
-    if (!snap.exists()) {
-      showMessage(
-        $("paymentMessage"),
-        "Client introuvable : " + matricule
-      );
-      return;
-    }
-
-    const dateParts = $("payDate").value.split("-");
-    const dateFormatted =
-      dateParts.length === 3
-        ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`
-        : $("payDate").value;
-
-    const montant = Number($("payMontant").value);
-
-    await updateDoc(ref, {
-      paiements: arrayUnion({
-        semaine: $("paySemaine").value.trim(),
-        date: dateFormatted,
-        montant,
-        statut: $("payStatut").value
-      })
-    });
-
-    showMessage(
-      $("paymentMessage"),
-      "Paiement de " + formatFCFA(montant) + " enregistré.",
-      true
-    );
-
-    $("payMontant").value = "";
-    await loadClients();
-
-  } catch (error) {
-    console.error(error);
-    showMessage(
-      $("paymentMessage"),
-      "Paiement impossible. Vérifiez les règles Firestore."
-    );
-  } finally {
-    button.disabled = false;
-    button.textContent = "Ajouter le paiement";
-  }
+$("paymentForm").addEventListener("submit",async e=>{
+e.preventDefault();
+try{
+const id=$("payMatricule").value.trim().toUpperCase();
+const ref=doc(db,"clients",id);
+const snap=await getDoc(ref);
+if(!snap.exists())throw Error("Client introuvable.");
+const date=$("date").value.split("-");
+const formatted=date.length===3?date[2]+"/"+date[1]+"/"+date[0]:$("date").value;
+await updateDoc(ref,{
+paiements:arrayUnion({
+semaine:$("semaine").value.trim(),
+date:formatted,
+montant:Number($("montant").value),
+statut:$("statut").value
+})
 });
-
-// RESTAURER L'ÉTAT DE CONNEXION
-auth.onAuthStateChanged(async user => {
-  if (!user) {
-    showLogin();
-    return;
-  }
-
-  try {
-    await verifyAdmin(user);
-    showAdmin();
-  } catch (error) {
-    console.error(error);
-    await signOut(auth);
-    showLogin();
-    showMessage(authMessage, error.message);
-  }
+message("paymentMessage","Paiement enregistré.",true);
+$("montant").value="";
+await loadClients();
+}catch(err){console.error(err);message("paymentMessage","Erreur : "+err.message);}
 });
 
 </script>
