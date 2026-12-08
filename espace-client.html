@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,14 +8,15 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f2f5f9;color:#102b4e;min-height:100vh}
+body{background:#f2f5f9;color:#102b4e;min-height:100vh;display:flex;flex-direction:column}
 header{background:#102b4e;color:white;padding:22px 15px;border-bottom:5px solid #f58220}
 .header{max-width:850px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{font-size:23px}
 header p{font-size:13px;margin-top:5px}
 button{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer}
+button:hover{opacity:0.92}
 .logout{background:#f58220;color:white}
-main{max-width:850px;margin:25px auto;padding:0 14px 35px}
+main{max-width:850px;width:100%;margin:25px auto;padding:0 14px 35px;flex:1}
 .card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 4px 18px #102b4e12}
 h2{font-size:18px;margin-bottom:15px}
 .welcome{line-height:1.6}
@@ -35,8 +35,9 @@ th,td{padding:11px 9px;border-bottom:1px solid #e5eaf0;text-align:left;white-spa
 th{background:#f2f5f9}
 .paid{color:#15803d;font-weight:bold}
 .pending{color:#b45309;font-weight:bold}
-.status{font-weight:bold}
-#message{padding:20px;text-align:center;line-height:1.6}
+.status{font-weight:bold;color:#15803d}
+#message{padding:20px;text-align:center;line-height:1.6;color:#102b4e}
+#message.error{color:#b91c1c;font-weight:bold}
 .hidden{display:none}
 footer{text-align:center;background:#102b4e;color:white;padding:18px;font-size:12px}
 footer span{color:#f58220;font-weight:bold}
@@ -52,7 +53,7 @@ footer span{color:#f58220;font-weight:bold}
 <h1>REDMAS CLIENTS</h1>
 <p>Votre espace personnel</p>
 </div>
-<button id="logoutButton" class="logout hidden">Déconnexion</button>
+<button id="logoutButton" type="button" class="logout hidden">Déconnexion</button>
 </div>
 </header>
 
@@ -125,89 +126,105 @@ getDoc
 } from "./firebase.js";
 
 const $ = id => document.getElementById(id);
+let isSigningOut = false;
 
 function formatFCFA(value){
-return (Number(value)||0).toLocaleString("fr-FR")+" FCFA";
+return (Number(value) || 0).toLocaleString("fr-FR") + " FCFA";
 }
 
-function showError(text){
-$("message").classList.remove("hidden");
-$("message").textContent=text;
-$("message").style.color="#b91c1c";
+function showMessage(text, isError = false){
+const msgEl = $("message");
+msgEl.classList.remove("hidden");
+msgEl.classList.toggle("error", isError);
+msgEl.textContent = text;
 $("clientContent").classList.add("hidden");
 }
 
 function showContent(){
 $("message").classList.add("hidden");
+$("message").classList.remove("error");
 $("clientContent").classList.remove("hidden");
 $("logoutButton").classList.remove("hidden");
 }
 
+function clearClientSession(){
+sessionStorage.removeItem("redmasClientMatricule");
+sessionStorage.removeItem("redmasClientData");
+}
+
 async function loadClient(user){
 try{
-const email=String(user.email||"").toLowerCase();
+const email = String(user.email || "").trim().toLowerCase();
 
 if(!email.endsWith("@clients.redmas.app")){
-throw Error("Ce compte n'est pas un compte client REDMAS.");
+throw new Error("Ce compte n'est pas un compte client REDMAS.");
 }
 
-const matricule=email.replace("@clients.redmas.app","").toUpperCase();
+const matricule = email.slice(0, -"@clients.redmas.app".length).toUpperCase();
 
-const snap=await getDoc(doc(db,"clients",matricule));
+if(!matricule){
+throw new Error("Matricule client invalide.");
+}
+
+const snap = await getDoc(doc(db, "clients", matricule));
 
 if(!snap.exists()){
-throw Error("Votre dossier client est introuvable.");
+throw new Error("Votre dossier client est introuvable.");
 }
 
-const data=snap.data();
+const data = snap.data();
 
-if(data.actif===false){
-throw Error("Votre compte est actuellement suspendu.");
+if(data.actif === false){
+throw new Error("Votre compte est actuellement suspendu.");
 }
 
-const payments=Array.isArray(data.paiements)?data.paiements:[];
+const payments = Array.isArray(data.paiements)
+? data.paiements.filter(p => p && typeof p === "object")
+: [];
 
-const total=Number(data.montantTotal)||0;
-const hebdo=Number(data.montantHebdo)||0;
+const total = Number(data.montantTotal) || 0;
+const hebdo = Number(data.montantHebdo) || 0;
 
-const paid=payments.reduce((sum,p)=>{
-return sum+(p.statut==="Payé"?(Number(p.montant)||0):0);
-},0);
+const paid = payments.reduce((sum, p) => {
+const isPaid = p.statut === "Payé";
+return sum + (isPaid ? (Number(p.montant) || 0) : 0);
+}, 0);
 
-const remaining=Math.max(0,total-paid);
+const remaining = Math.max(0, total - paid);
 
-$("matricule").textContent=matricule;
-$("nom").textContent=data.nomComplet||"Non renseigné";
-$("equipement").textContent=data.equipement||"Non renseigné";
-$("statutCompte").textContent="Actif";
+$("matricule").textContent = matricule;
+$("nom").textContent = data.nomComplet || "Non renseigné";
+$("equipement").textContent = data.equipement || "Non renseigné";
+$("statutCompte").textContent = "Actif";
 
-$("total").textContent=formatFCFA(total);
-$("paye").textContent=formatFCFA(paid);
-$("reste").textContent=formatFCFA(remaining);
-$("hebdo").textContent=formatFCFA(hebdo);
+$("total").textContent = formatFCFA(total);
+$("paye").textContent = formatFCFA(paid);
+$("reste").textContent = formatFCFA(remaining);
+$("hebdo").textContent = formatFCFA(hebdo);
 
-const rows=$("paymentRows");
-rows.innerHTML="";
+const rows = $("paymentRows");
+rows.innerHTML = "";
 
-if(payments.length===0){
-rows.innerHTML='<tr><td colspan="4">Aucun paiement enregistré pour le moment.</td></tr>';
+if(payments.length === 0){
+rows.innerHTML = '<tr><td colspan="4">Aucun paiement enregistré pour le moment.</td></tr>';
 }else{
-payments.slice().reverse().forEach(payment=>{
-const tr=document.createElement("tr");
+payments.slice().reverse().forEach(payment => {
+const tr = document.createElement("tr");
+const statutText = payment.statut || "En attente";
 
-const values=[
-payment.semaine||"-",
-payment.date||"-",
+const values = [
+payment.semaine || "-",
+payment.date || "-",
 formatFCFA(payment.montant),
-payment.statut||"En attente"
+statutText
 ];
 
-values.forEach((value,index)=>{
-const td=document.createElement("td");
-td.textContent=value;
+values.forEach((value, index) => {
+const td = document.createElement("td");
+td.textContent = value;
 
-if(index===3){
-td.className=payment.statut==="Payé"?"paid":"pending";
+if(index === 3){
+td.className = statutText === "Payé" ? "paid" : "pending";
 }
 
 tr.appendChild(td);
@@ -217,35 +234,55 @@ rows.appendChild(tr);
 });
 }
 
-sessionStorage.setItem("redmasClientMatricule",matricule);
+sessionStorage.setItem("redmasClientMatricule", matricule);
 showContent();
 
 }catch(error){
-console.error("Erreur espace client :",error);
-showError(error.message||"Impossible de charger votre dossier.");
+console.error("Erreur espace client :", error);
+clearClientSession();
+$("logoutButton").classList.add("hidden");
+showMessage(error.message || "Impossible de charger votre dossier.", true);
+
+if(auth.currentUser && !isSigningOut){
+isSigningOut = true;
+try{
+await signOut(auth);
+}catch(_){
+// Ignore signOut cleanup error
+}finally{
+isSigningOut = false;
+}
+}
 }
 }
 
-onAuthStateChanged(auth,async user=>{
+onAuthStateChanged(auth, async user => {
+if(isSigningOut) return;
+
 if(!user){
-showError("Vous devez vous connecter pour accéder à votre espace.");
-setTimeout(()=>{
-window.location.href="index.html";
-},1800);
+clearClientSession();
+$("logoutButton").classList.add("hidden");
+showMessage("Vous devez vous connecter pour accéder à votre espace. Redirection...", false);
+setTimeout(() => {
+if(!auth.currentUser){
+window.location.href = "index.html";
+}
+}, 1500);
 return;
 }
 
 await loadClient(user);
 });
 
-$("logoutButton").addEventListener("click",async()=>{
+$("logoutButton").addEventListener("click", async () => {
 try{
+isSigningOut = true;
+clearClientSession();
 await signOut(auth);
-sessionStorage.removeItem("redmasClientMatricule");
-sessionStorage.removeItem("redmasClientData");
-window.location.href="index.html";
+window.location.href = "index.html";
 }catch(error){
-showError("Déconnexion impossible. Réessayez.");
+isSigningOut = false;
+showMessage("Déconnexion impossible. Réessayez.", true);
 }
 });
 </script>
