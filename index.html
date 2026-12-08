@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,11 +7,11 @@
 <title>REDMAS CLIENTS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f2f5f9;color:#102b4e;min-height:100vh}
+body{background:#f2f5f9;color:#102b4e;min-height:100vh;display:flex;flex-direction:column}
 header{background:#102b4e;color:white;text-align:center;padding:25px 15px;border-bottom:5px solid #f58220}
 header h1{font-size:27px}
 header p{font-size:13px;margin-top:7px}
-main{max-width:430px;margin:45px auto;padding:15px}
+main{max-width:430px;width:100%;margin:45px auto;padding:15px;flex:1}
 .welcome{text-align:center;margin-bottom:25px}
 .welcome h2{margin-bottom:10px}
 .welcome p{font-size:14px;color:#65758b;line-height:1.6}
@@ -20,9 +19,13 @@ main{max-width:430px;margin:45px auto;padding:15px}
 .card h3{text-align:center;margin-bottom:23px}
 label{display:block;font-weight:bold;font-size:14px;margin-bottom:8px}
 input{width:100%;padding:14px;border:1px solid #d5dce6;border-radius:8px;margin-bottom:18px;font-size:16px}
+input:focus{outline:2px solid #f58220;border-color:#f58220}
 button{width:100%;padding:15px;background:#f58220;color:white;border:0;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer}
-button:disabled{opacity:.6}
-#message{text-align:center;font-size:13px;margin-top:15px;line-height:1.5}
+button:hover:not(:disabled){opacity:0.93}
+button:disabled{opacity:.6;cursor:not-allowed}
+#message{text-align:center;font-size:13px;margin-top:15px;line-height:1.5;color:#102b4e}
+#message.error{color:#b91c1c;font-weight:bold}
+#message.success{color:#15803d;font-weight:bold}
 .notice{margin-top:20px;padding:12px;background:#fff3e7;color:#87501c;border-radius:8px;font-size:12px;line-height:1.5}
 footer{text-align:center;background:#102b4e;color:white;padding:20px;font-size:12px;margin-top:40px}
 footer span{color:#f58220;font-weight:bold}
@@ -40,7 +43,7 @@ footer span{color:#f58220;font-weight:bold}
 </section>
 <section class="card">
 <h3>Connexion client</h3>
-<form id="loginForm">
+<form id="loginForm" novalidate>
 <label for="matricule">Numéro matricule</label>
 <input id="matricule" type="text" placeholder="Ex : RDM2026001" required autocomplete="username">
 <label for="codeSecret">Code secret</label>
@@ -56,40 +59,96 @@ footer span{color:#f58220;font-weight:bold}
 <script type="module">
 import {auth,db,signInWithEmailAndPassword,signOut,doc,getDoc} from "./firebase.js";
 
-const form=document.getElementById("loginForm");
-const message=document.getElementById("message");
-const button=document.getElementById("loginButton");
+const form = document.getElementById("loginForm");
+const matriculeInput = document.getElementById("matricule");
+const codeInput = document.getElementById("codeSecret");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
 
-form.addEventListener("submit",async e=>{
+function setMessage(text, type = "neutral"){
+message.textContent = text;
+message.classList.remove("error", "success");
+if(type === "error") message.classList.add("error");
+if(type === "success") message.classList.add("success");
+}
+
+function clearSession(){
+sessionStorage.removeItem("redmasClientMatricule");
+sessionStorage.removeItem("redmasClientData");
+}
+
+function getAuthErrorMessage(err){
+switch(err?.code){
+case "auth/invalid-credential":
+case "auth/user-not-found":
+case "auth/wrong-password":
+case "auth/invalid-email":
+return "Matricule ou code secret incorrect.";
+case "auth/too-many-requests":
+return "Trop de tentatives. Veuillez patienter avant de réessayer.";
+case "auth/network-request-failed":
+return "Problème de connexion internet. Vérifiez votre réseau.";
+default:
+return err?.message || "Connexion impossible.";
+}
+}
+
+form.addEventListener("submit", async e => {
 e.preventDefault();
-const matricule=document.getElementById("matricule").value.trim().toUpperCase();
-const code=document.getElementById("codeSecret").value;
-button.disabled=true;
-button.textContent="Vérification...";
-message.style.color="#102b4e";
-message.textContent="Connexion en cours...";
+const matricule = matriculeInput.value.trim().toUpperCase();
+const code = codeInput.value;
+
+if(!matricule){
+setMessage("Veuillez saisir votre numéro matricule.", "error");
+matriculeInput.focus();
+return;
+}
+
+if(!code){
+setMessage("Veuillez saisir votre code secret.", "error");
+codeInput.focus();
+return;
+}
+
+button.disabled = true;
+button.textContent = "Vérification...";
+setMessage("Connexion en cours...", "neutral");
 
 try{
-if(auth.currentUser)await signOut(auth);
-const email=matricule.toLowerCase()+"@clients.redmas.app";
-await signInWithEmailAndPassword(auth,email,code);
-const snap=await getDoc(doc(db,"clients",matricule));
-if(!snap.exists())throw Error("Dossier client introuvable.");
-const data=snap.data();
-if(data.actif===false)throw Error("Votre compte client est suspendu.");
-sessionStorage.setItem("redmasClientMatricule",matricule);
-sessionStorage.setItem("redmasClientData",JSON.stringify(data));
-message.style.color="#15803d";
-message.textContent="Connexion réussie. Redirection...";
-window.location.href="espace-client.html";
+if(auth.currentUser){
+await signOut(auth);
+}
+
+const email = matricule.toLowerCase() + "@clients.redmas.app";
+await signInWithEmailAndPassword(auth, email, code);
+
+const snap = await getDoc(doc(db, "clients", matricule));
+if(!snap.exists()){
+throw new Error("Dossier client introuvable.");
+}
+
+const data = snap.data();
+if(data.actif === false){
+throw new Error("Votre compte client est suspendu.");
+}
+
+sessionStorage.setItem("redmasClientMatricule", matricule);
+sessionStorage.setItem("redmasClientData", JSON.stringify(data));
+
+setMessage("Connexion réussie. Redirection...", "success");
+window.location.href = "espace-client.html";
 }catch(err){
-console.error(err);
-if(auth.currentUser)await signOut(auth);
-message.style.color="#b91c1c";
-message.textContent=err.code==="auth/invalid-credential"||err.code==="auth/user-not-found"?"Matricule ou code secret incorrect.":err.message||"Connexion impossible.";
+console.error("Erreur connexion client :", err);
+clearSession();
+if(auth.currentUser){
+try{
+await signOut(auth);
+}catch(_){}
+}
+setMessage(getAuthErrorMessage(err), "error");
 }finally{
-button.disabled=false;
-button.textContent="Accéder à mon espace";
+button.disabled = false;
+button.textContent = "Accéder à mon espace";
 }
 });
 </script>
