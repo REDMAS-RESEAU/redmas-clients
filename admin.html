@@ -401,13 +401,14 @@ const DEFAULT_DB = {
 function loadDB() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
-    return { ...DEFAULT_DB };
+    const initial = structuredClone ? structuredClone(DEFAULT_DB) : JSON.parse(JSON.stringify(DEFAULT_DB));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+    return initial;
   }
   try {
     return JSON.parse(raw);
   } catch {
-    return { ...DEFAULT_DB };
+    return JSON.parse(JSON.stringify(DEFAULT_DB));
   }
 }
 
@@ -432,11 +433,13 @@ function addDaysISO(isoDate, days) {
   return base.toISOString().slice(0, 10);
 }
 
+let toastTimer;
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
 function recalcPlan() {
@@ -617,85 +620,4 @@ function renderAdmin() {
         </td>
         <td class="tabular">
           <strong>${formatFCFA(u.weeklyAmount)}</strong><br>
-          <span style="font-size:12px;color:#c2410c">Prochaine : ${formatDateFR(u.nextDate)}</span>
-        </td>
-        <td class="tabular"><strong>${formatFCFA(remain)}</strong></td>
-        <td>
-          <div class="row-actions">
-          function deleteDossier(code) {
-  if (!confirm("Supprimer le dossier " + code + " ?")) return;
-  const db = loadDB();
-  delete db[code];
-  saveDB(db);
-  renderAdmin();
-  showToast("Dossier supprimé");
-}
-
-function resetForm() {
-  document.getElementById("formTitle").textContent = "Configurer un dossier client";
-  document.getElementById("dossierForm").reset();
-  document.getElementById("durationWeeks").value = "32";
-  document.getElementById("totalAmount").value = "320000";
-  document.getElementById("weeklyAmount").value = "10000";
-  document.getElementById("paidWeeks").value = "0";
-  document.getElementById("nextDate").value = addDaysISO(new Date().toISOString().slice(0, 10), 7);
-  recalcPlan();
-}
-
-function renderAdmin() {
-  const db = loadDB();
-  const list = Object.values(db);
-
-  let totalEngaged = 0;
-  let totalPaid = 0;
-  let totalRemain = 0;
-
-  list.forEach(u => {
-    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
-    const remain = Math.max(0, u.totalAmount - paid);
-    totalEngaged += u.totalAmount;
-    totalPaid += paid;
-    totalRemain += remain;
-  });
-
-  document.getElementById("kpiClients").textContent = list.length;
-  document.getElementById("kpiTotal").textContent = formatFCFA(totalEngaged);
-  document.getElementById("kpiPaid").textContent = formatFCFA(totalPaid);
-  document.getElementById("kpiRemain").textContent = formatFCFA(totalRemain);
-
-  const tbody = document.getElementById("adminTableBody");
-  tbody.innerHTML = list.map(u => {
-    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
-    const remain = Math.max(0, u.totalAmount - paid);
-    return `
-      <tr>
-        <td>
-          <strong>${u.name}</strong><br>
-          <span style="font-size:12px;color:#64748b">${u.code} • ${u.equipment}</span>
-        </td>
-        <td>
-          <span class="plan-badge">${u.durationLabel || (u.totalWeeks + " semaines")}</span><br>
-          <span style="font-size:12px;color:#64748b">${u.paidWeeks} / ${u.totalWeeks} réglées</span>
-        </td>
-        <td class="tabular">
-          <strong>${formatFCFA(u.weeklyAmount)}</strong><br>
-          <span style="font-size:12px;color:#c2410c">Prochaine : ${formatDateFR(u.nextDate)}</span>
-        </td>
-        <td class="tabular"><strong>${formatFCFA(remain)}</strong></td>
-        <td>
-          <div class="row-actions">
-            <button class="btn btn-green" style="padding:6px 10px;font-size:12px" onclick="recordInstallment('${u.code}')" title="Valider 1 échéance">+1 Payé</button>
-            <button class="btn btn-light" style="padding:6px 10px;font-size:12px" onclick="editDossier('${u.code}')">Modifier</button>
-            <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="deleteDossier('${u.code}')">×</button>
-          </div>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
-
-resetForm();
-renderAdmin();
-</script>
-</body>
-</html>
+          <span style="font-size:12px;color:#c2410c">Prochaine : ${formatDateFR(u
