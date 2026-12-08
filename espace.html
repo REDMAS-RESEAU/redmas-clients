@@ -8,13 +8,17 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#f2f5f9;color:#102b4e}
 header{background:#102b4e;color:white;padding:18px;border-bottom:5px solid #f58220;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px}
+header p{font-size:13px;margin-top:4px;opacity:0.9}
 button{background:#f58220;color:white;border:0;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:hover{opacity:0.92}
 main{max-width:700px;margin:25px auto;padding:0 15px}
 .card{background:white;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 4px 15px #102b4e10}
 .card h2{font-size:16px;margin-bottom:12px;border-bottom:1px solid #e5e7eb;padding-bottom:8px}
 .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e5e7eb;font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left}
+.empty{text-align:center;color:#65758b;padding:14px 8px}
 </style>
 </head>
 <body>
@@ -49,32 +53,13 @@ th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left}
 </main>
 
 <script type="module">
-import { auth, signOut, onAuthStateChanged, db, doc, getDoc } from "./firebase.js";
+import { db, doc, getDoc } from "./firebase.js";
 
 const contenu = document.getElementById("contenu");
 const sousTitre = document.getElementById("sousTitre");
 const btnLogout = document.getElementById("btnLogout");
 
-btnLogout.addEventListener("click", async () => {
-  await signOut(auth);
-  window.location.href = "index.html";
-});
-
-onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    window.location.href = "index.html";
-    return;
-  }
-
-  const matricule = user.email.split("@")[0].toUpperCase();
-  const snap = await getDoc(doc(db, "clients", matricule));
-
-  if (!snap.exists()) {
-    sousTitre.textContent = "Dossier non trouvé";
-    return;
-  }
-
-  const d = snap.data();
+function afficherDossier(matricule, d) {
   const paiements = Array.isArray(d.paiements) ? d.paiements : [];
   const total = Number(d.montantTotal) || 0;
   const paye = paiements.reduce((s, item) => s + (Number(item.montant) || 0), 0);
@@ -90,19 +75,84 @@ onAuthStateChanged(auth, async (user) => {
 
   const tbody = document.getElementById("listePaiements");
   tbody.innerHTML = "";
-  paiements.forEach((p, i) => {
+
+  if (paiements.length === 0) {
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>Sem. ${p.semaine ?? i + 1}</td>
-      <td>${p.date || "-"}</td>
-      <td>${(Number(p.montant) || 0).toLocaleString("fr-FR")} FCFA</td>
-      <td>${p.statut || "Payé"}</td>
-    `;
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.className = "empty";
+    td.textContent = "Aucun paiement enregistré pour le moment.";
+    tr.appendChild(td);
     tbody.appendChild(tr);
-  });
+  } else {
+    paiements.forEach((p, i) => {
+      const tr = document.createElement("tr");
+
+      const tdSem = document.createElement("td");
+      tdSem.textContent = `Sem. ${p.semaine ?? i + 1}`;
+
+      const tdDate = document.createElement("td");
+      tdDate.textContent = p.date || "-";
+
+      const tdMontant = document.createElement("td");
+      tdMontant.textContent = `${(Number(p.montant) || 0).toLocaleString("fr-FR")} FCFA`;
+
+      const tdStatut = document.createElement("td");
+      tdStatut.textContent = p.statut || "Payé";
+
+      tr.append(tdSem, tdDate, tdMontant, tdStatut);
+      tbody.appendChild(tr);
+    });
+  }
 
   contenu.style.display = "block";
+}
+
+btnLogout.addEventListener("click", () => {
+  sessionStorage.removeItem("redmasClientMatricule");
+  sessionStorage.removeItem("redmasClientData");
+  window.location.href = "./index.html";
 });
+
+async function initialiserEspace() {
+  const matriculeStocke = (sessionStorage.getItem("redmasClientMatricule") || "").trim().toUpperCase();
+  const dataStockee = sessionStorage.getItem("redmasClientData");
+
+  if (!matriculeStocke) {
+    window.location.href = "./index.html";
+    return;
+  }
+
+  if (dataStockee) {
+    try {
+      const parsed = JSON.parse(dataStockee);
+      afficherDossier(matriculeStocke, parsed);
+    } catch (_) {
+      // Si le JSON en cache est corrompu, on relit Firestore
+    }
+  }
+
+  try {
+    const snap = await getDoc(doc(db, "clients", matriculeStocke));
+    if (!snap.exists()) {
+      if (!dataStockee) {
+        sousTitre.textContent = `Dossier non trouvé (${matriculeStocke})`;
+      }
+      return;
+    }
+
+    const freshData = snap.data() || {};
+    sessionStorage.setItem("redmasClientData", JSON.stringify(freshData));
+    afficherDossier(matriculeStocke, freshData);
+  } catch (err) {
+    console.error("Erreur mise à jour dossier :", err);
+    if (!dataStockee) {
+      sousTitre.textContent = "Erreur lors du chargement du dossier.";
+    }
+  }
+}
+
+initialiserEspace();
 </script>
 </body>
 </html>
