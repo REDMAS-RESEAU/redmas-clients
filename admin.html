@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,224 +13,184 @@
 
 <style>
 :root {
-  --navy: #0f233d;
-  --navy-light: #1e4370;
-  --orange: #f58220;
-  --orange-hover: #e06d0c;
-  --bg: #f8fafc;
-  --white: #ffffff;
-  --text: #1e293b;
-  --muted: #64748b;
-  --border: rgba(15, 35, 61, 0.09);
-  --green: #10b981;
-  --green-bg: rgba(16, 185, 129, 0.12);
-  --shadow-sm: 0 4px 12px rgba(15, 35, 61, 0.04);
-  --shadow-md: 0 12px 30px -8px rgba(15, 35, 61, 0.10);
+  --navy:#0f233d;
+  --navy-light:#1e4370;
+  --orange:#f58220;
+  --orange-hover:#e06d0c;
+  --bg:#f8fafc;
+  --white:#fff;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:rgba(15,35,61,.09);
+  --green:#10b981;
+  --shadow-sm:0 4px 12px rgba(15,35,61,.04);
+  --shadow-md:0 12px 30px -8px rgba(15,35,61,.10);
 }
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Plus Jakarta Sans',Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.55;
+}
+a{text-decoration:none;color:inherit}
+button,input,select{font:inherit}
+.container{width:min(1180px,92%);margin:auto}
+.tabular{font-variant-numeric:tabular-nums}
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.55;
+header{
+  background:var(--navy);
+  color:white;
+  position:sticky;
+  top:0;
+  z-index:40;
+  border-bottom:1px solid rgba(255,255,255,.08);
 }
-a { text-decoration: none; color: inherit; }
-button, input, select { font: inherit; }
-.container { width: min(1180px, 92%); margin: auto; }
-.tabular { font-variant-numeric: tabular-nums; }
+.topbar{
+  min-height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-badge{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,var(--orange),#ff9f43);
+  display:grid;place-items:center;
+  font-weight:800;font-size:18px;
+}
+.brand strong{font-size:18px;font-weight:800;display:block;line-height:1.1}
+.brand small{font-size:10px;color:#94a3b8;letter-spacing:1.6px;font-weight:600}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;padding:10px 16px;border-radius:10px;
+  border:0;font-weight:600;font-size:13px;
+  cursor:pointer;transition:.2s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-orange{background:var(--orange);color:white}
+.btn-orange:hover{background:var(--orange-hover)}
+.btn-ghost{background:rgba(255,255,255,.08);color:white;border:1px solid rgba(255,255,255,.16)}
+.btn-light{background:#f1f5f9;color:var(--navy);border:1px solid var(--border)}
+.btn-green{background:var(--green);color:white}
+.btn-danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
 
-header {
-  background: var(--navy);
-  color: var(--white);
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+main{padding:32px 0 64px}
+.page-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  flex-wrap:wrap;gap:16px;margin-bottom:24px;
 }
-.topbar {
-  min-height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.brand { display: flex; align-items: center; gap: 11px; }
-.brand-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, var(--orange), #ff9f43);
-  color: var(--white);
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 18px;
-}
-.brand strong { font-size: 18px; font-weight: 800; display: block; line-height: 1.1; }
-.brand small { font-size: 10px; color: #94a3b8; letter-spacing: 1.6px; font-weight: 600; }
+.page-head h1{font-size:26px;font-weight:800;color:var(--navy)}
+.page-head p{font-size:14px;color:var(--muted)}
 
-.top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  border: 0;
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
-  transition: 0.2s;
+.connection-status{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;padding:8px 12px;
+  border-radius:20px;background:#fff7ed;color:#9a3412;
+  margin-top:10px;
 }
-.btn:hover { transform: translateY(-1px); }
-.btn-orange { background: var(--orange); color: var(--white); }
-.btn-orange:hover { background: var(--orange-hover); }
-.btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.16); }
-.btn-light { background: #f1f5f9; color: var(--navy); border: 1px solid var(--border); }
-.btn-green { background: var(--green); color: var(--white); }
-.btn-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.connection-status::before{
+  content:"";width:8px;height:8px;border-radius:50%;background:#f59e0b;
+}
+.connection-status.online{background:#ecfdf5;color:#047857}
+.connection-status.online::before{background:#10b981}
+.connection-status.error{background:#fef2f2;color:#b91c1c}
+.connection-status.error::before{background:#ef4444}
 
-main { padding: 32px 0 64px; }
-.page-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
+.kpi-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:16px;margin-bottom:26px;
 }
-.page-head h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
-.page-head p { font-size: 14px; color: var(--muted); }
+.kpi{
+  background:white;border:1px solid var(--border);
+  border-radius:16px;padding:20px;box-shadow:var(--shadow-sm);
+}
+.kpi small{
+  font-size:11.5px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;
+}
+.kpi strong{
+  display:block;font-size:21px;font-weight:800;
+  color:var(--navy);margin-top:6px;
+}
+.admin-layout{
+  display:grid;grid-template-columns:1fr 1.25fr;
+  gap:24px;align-items:start;
+}
+.card{
+  background:white;border:1px solid var(--border);
+  border-radius:20px;padding:24px;box-shadow:var(--shadow-md);
+}
+.card h2{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+.field label{
+  display:block;font-size:12px;font-weight:700;
+  color:var(--navy);margin-bottom:6px;
+}
+.field input,.field select{
+  width:100%;padding:11px 13px;border-radius:10px;
+  border:1px solid #cbd5e1;font-size:14px;
+  color:var(--text);background:white;outline:none;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--navy);
+  box-shadow:0 0 0 3px rgba(15,35,61,.08);
+}
+.field input:read-only{background:#f1f5f9;color:#64748b}
+.summary-box{
+  margin-top:16px;padding:14px 16px;border-radius:12px;
+  background:#f8fafc;border:1px dashed #cbd5e1;
+  font-size:13px;display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.summary-box strong{color:var(--navy)}
+.form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{
+  text-align:left;font-size:11px;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--muted);
+  padding:0 10px 12px;border-bottom:1px solid var(--border);
+}
+td{
+  padding:13px 10px;font-size:13.5px;
+  border-bottom:1px solid #f1f5f9;vertical-align:middle;
+}
+.plan-badge{
+  background:#eff6ff;color:var(--navy);font-size:11.5px;
+  font-weight:700;padding:4px 9px;border-radius:8px;display:inline-block;
+}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty-state{text-align:center;color:var(--muted);padding:30px 12px}
+.toast{
+  position:fixed;bottom:20px;right:20px;
+  max-width:calc(100% - 40px);
+  background:var(--navy);color:white;padding:12px 18px;
+  border-radius:12px;font-size:13.5px;font-weight:600;
+  box-shadow:var(--shadow-md);opacity:0;
+  transform:translateY(10px);transition:.25s;z-index:100;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{background:#991b1b}
+.loading{text-align:center;color:var(--muted);padding:25px}
 
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 26px;
+@media(max-width:980px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .admin-layout{grid-template-columns:1fr}
 }
-.kpi {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-}
-.kpi small { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-.kpi strong { display: block; font-size: 21px; font-weight: 800; color: var(--navy); margin-top: 6px; }
-
-.admin-layout {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: 24px;
-  align-items: start;
-}
-
-.card {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-}
-.card h2 { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 18px; }
-
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.full { grid-column: 1 / -1; }
-.field label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--navy);
-  margin-bottom: 6px;
-}
-.field input, .field select {
-  width: 100%;
-  padding: 11px 13px;
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  font-size: 14px;
-  color: var(--text);
-  background: var(--white);
-  outline: none;
-}
-.field input:focus, .field select:focus {
-  border-color: var(--navy);
-  box-shadow: 0 0 0 3px rgba(15, 35, 61, 0.08);
-}
-
-.summary-box {
-  margin-top: 16px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.summary-box strong { color: var(--navy); }
-
-.form-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 640px; }
-th {
-  text-align: left;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--muted);
-  padding: 0 10px 12px;
-  border-bottom: 1px solid var(--border);
-}
-td {
-  padding: 13px 10px;
-  font-size: 13.5px;
-  border-bottom: 1px solid #f1f5f9;
-  vertical-align: middle;
-}
-.plan-badge {
-  background: #eff6ff;
-  color: var(--navy);
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 8px;
-  display: inline-block;
-}
-.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.toast {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  background: var(--navy);
-  color: var(--white);
-  padding: 12px 18px;
-  border-radius: 12px;
-  font-size: 13.5px;
-  font-weight: 600;
-  box-shadow: var(--shadow-md);
-  opacity: 0;
-  transform: translateY(10px);
-  transition: 0.25s;
-  z-index: 100;
-}
-.toast.show { opacity: 1; transform: translateY(0); }
-
-@media (max-width: 980px) {
-  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .admin-layout { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .kpi-grid, .form-grid { grid-template-columns: 1fr; }
+@media(max-width:560px){
+  .kpi-grid,.form-grid{grid-template-columns:1fr}
+  .card{padding:18px}
+  .page-head h1{font-size:22px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -249,15 +210,16 @@ td {
 </header>
 
 <main class="container">
+
   <div class="page-head">
     <div>
       <h1>Gestion des Échéances & Plans</h1>
-      <p>Configurez les durées (32 semaines, 40 semaines, 1 an, 1 an et demi) et les prochaines dates d'échéance.</p>
+      <p>Configurez les durées et les prochaines dates d'échéance.</p>
+      <div id="connectionStatus" class="connection-status">Connexion à Firestore en cours...</div>
     </div>
-    <button class="btn btn-light" onclick="resetForm()">+ Nouveau dossier</button>
+    <button type="button" class="btn btn-light" id="newButton">+ Nouveau dossier</button>
   </div>
 
-  <!-- INDICATEURS -->
   <div class="kpi-grid tabular">
     <div class="kpi">
       <small>Dossiers actifs</small>
@@ -278,65 +240,72 @@ td {
   </div>
 
   <div class="admin-layout">
-    <!-- FORMULAIRE ÉCHÉANCES & DURÉE -->
+
     <section class="card">
       <h2 id="formTitle">Configurer un dossier client</h2>
-      <form id="dossierForm" onsubmit="saveDossier(event)">
+
+      <form id="dossierForm">
         <div class="form-grid">
+
           <div class="field">
-            <label for="code">Code Client</label>
+            <label for="code">Code Client / Matricule</label>
             <input type="text" id="code" placeholder="Ex. RDM-105" required>
           </div>
+
           <div class="field">
-            <label for="pin">Code PIN Client</label>
-            <input type="text" id="pin" placeholder="Ex. 1234" required>
+            <label for="pin">Code secret du client</label>
+            <input type="text" id="pin" placeholder="Code de connexion" required>
           </div>
+
           <div class="field full">
             <label for="name">Nom complet du client</label>
             <input type="text" id="name" placeholder="Ex. Akossiwa Dossou" required>
           </div>
+
           <div class="field full">
             <label for="equipment">Équipement / Article</label>
-            <input type="text" id="equipment" placeholder="Ex. Machine à coudre industrielle / Bajaj / Moulin" required>
+            <input type="text" id="equipment" placeholder="Machine à coudre / Bajaj / Moulin" required>
           </div>
 
-          <!-- DURÉES CONFORMES REDMAS -->
           <div class="field full">
             <label for="durationWeeks">Durée du plan d'échéances</label>
-            <select id="durationWeeks" onchange="recalcPlan()">
-              <option value="32" data-label="32 semaines">32 semaines (8 mois)</option>
-              <option value="40" data-label="40 semaines">40 semaines (10 mois)</option>
-              <option value="52" data-label="1 an (52 semaines)">1 an (52 semaines)</option>
-              <option value="78" data-label="1 an et demi (78 semaines)">1 an et demi (78 semaines)</option>
+            <select id="durationWeeks">
+              <option value="32">32 semaines (8 mois)</option>
+              <option value="40">40 semaines (10 mois)</option>
+              <option value="52">1 an (52 semaines)</option>
+              <option value="78">1 an et demi (78 semaines)</option>
             </select>
           </div>
 
           <div class="field">
             <label for="totalAmount">Montant total (FCFA)</label>
-            <input type="number" id="totalAmount" min="1000" step="1" value="320000" oninput="recalcPlan()" required>
+            <input type="number" id="totalAmount" min="1000" step="1" value="320000" required>
           </div>
+
           <div class="field">
             <label for="weeklyAmount">Montant par échéance (FCFA)</label>
-            <input type="number" id="weeklyAmount" min="100" step="100" value="10000" oninput="recalcFromWeekly()" required>
+            <input type="number" id="weeklyAmount" min="1" step="1" value="10000" required>
           </div>
 
           <div class="field">
             <label for="paidWeeks">Échéances déjà réglées</label>
-            <input type="number" id="paidWeeks" min="0" value="0" oninput="recalcPlan()" required>
+            <input type="number" id="paidWeeks" min="0" value="0" required>
           </div>
+
           <div class="field">
             <label for="nextDate">Prochaine date d'échéance</label>
             <input type="date" id="nextDate" required>
           </div>
 
           <div class="field full">
-            <label for="paymentMode">Mode de paiement habituel / prochain</label>
+            <label for="paymentMode">Mode de paiement habituel</label>
             <select id="paymentMode">
               <option value="Mobile Money">Mobile Money</option>
               <option value="Espèces (Bureau d'Ifangni)">Espèces (Bureau d'Ifangni)</option>
               <option value="Virement / Transfert">Virement / Transfert</option>
             </select>
           </div>
+
         </div>
 
         <div class="summary-box tabular">
@@ -346,13 +315,14 @@ td {
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn btn-orange" style="flex:1">Enregistrer les échéances</button>
-          <button type="button" class="btn btn-light" onclick="resetForm()">Annuler</button>
+          <button type="submit" class="btn btn-orange" id="saveButton" style="flex:1">
+            Enregistrer les échéances
+          </button>
+          <button type="button" class="btn btn-light" id="cancelButton">Annuler</button>
         </div>
       </form>
     </section>
 
-    <!-- LISTE DES DOSSIERS -->
     <section class="card">
       <h2>Dossiers & Échéanciers enregistrés</h2>
       <div class="table-wrap">
@@ -366,294 +336,328 @@ td {
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody id="adminTableBody"></tbody>
+          <tbody id="adminTableBody">
+            <tr><td colspan="5" class="loading">Chargement des dossiers...</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
+
   </div>
 </main>
 
-<div id="toast" class="toast">Enregistré avec succès</div>
+<div id="toast" class="toast"></div>
 
-<script>
-const STORAGE_KEY = "REDMAS_CLIENTS_DB";
+<script type="module">
+import {
+  db,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  collection
+} from "./firebase.js";
 
-const DEFAULT_DB = {
-  "RDM-104": {
-    code: "RDM-104",
-    pin: "1234",
-    name: "Kossi Mensah",
-    equipment: "Congélateur Horizontal 300L",
-    totalWeeks: 32,
-    durationLabel: "32 semaines",
-    paidWeeks: 12,
-    weeklyAmount: 10000,
-    totalAmount: 320000,
-    nextDate: "2026-12-14",
-    paymentMode: "Mobile Money",
-    payments: [
-      { ref: "REC-2026-012", date: "07/12/2026", mode: "Mobile Money", amount: 10000 },
-      { ref: "REC-2026-011", date: "30/11/2026", mode: "Espèces (Bureau d'Ifangni)", amount: 10000 }
-    ]
-  }
-};
+import {
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-function loadDB() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) {
-    const initial = structuredClone ? structuredClone(DEFAULT_DB) : JSON.parse(JSON.stringify(DEFAULT_DB));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-    return initial;
-  }
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return JSON.parse(JSON.stringify(DEFAULT_DB));
-  }
+/*
+  REDMAS ADMIN
+  Les dossiers sont enregistrés dans :
+  collection : clients
+  identifiant du document : matricule du client
+*/
+
+const COLLECTION_NAME = "clients";
+
+let dossiers = {};
+let editingCode = null;
+let toastTimer = null;
+let firestoreReady = false;
+
+const $ = id => document.getElementById(id);
+
+function formatFCFA(value) {
+  const n = Number(value) || 0;
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
 }
 
-function saveDB(db) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+function formatDateFR(value) {
+  if (!value) return "Non définie";
+  const parts = String(value).split("-");
+  if (parts.length !== 3) return value;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-function formatFCFA(n) {
-  return Math.max(0, Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+function addDaysISO(dateValue, days) {
+  const date = dateValue
+    ? new Date(dateValue + "T12:00:00")
+    : new Date();
+
+  date.setDate(date.getDate() + days);
+
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+
+  return `${y}-${m}-${d}`;
 }
 
-function formatDateFR(isoDate) {
-  if (!isoDate) return "Non définie";
-  const [y, m, d] = isoDate.split("-");
-  if (!y || !m || !d) return isoDate;
-  return `${d}/${m}/${y}`;
+function todayISO() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
+  ].join("-");
 }
 
-function addDaysISO(isoDate, days) {
-  const base = isoDate ? new Date(isoDate + "T12:00:00") : new Date();
-  base.setDate(base.getDate() + days);
-  return base.toISOString().slice(0, 10);
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
-let toastTimer;
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
+function showToast(message, isError = false) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.toggle("error", isError);
+  toast.classList.add("show");
+
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3500);
+}
+
+function setConnectionStatus(message, state = "") {
+  const el = $("connectionStatus");
+  el.textContent = message;
+  el.className = "connection-status " + state;
+}
+
+function updateSummaryBox() {
+  const weeks = Number($("durationWeeks").value) || 32;
+  const total = Number($("totalAmount").value) || 0;
+  const weekly = Number($("weeklyAmount").value) || 0;
+  const paidWeeks = Math.min(
+    weeks,
+    Math.max(0, Number($("paidWeeks").value) || 0)
+  );
+
+  const paid = Math.min(total, paidWeeks * weekly);
+  const remain = Math.max(0, total - paid);
+
+  $("calcPaid").textContent = formatFCFA(paid);
+  $("calcRemain").textContent = formatFCFA(remain);
+  $("calcLeftWeeks").textContent = `${weeks - paidWeeks} / ${weeks}`;
 }
 
 function recalcPlan() {
-  const weeks = parseInt(document.getElementById("durationWeeks").value, 10) || 32;
-  const total = parseFloat(document.getElementById("totalAmount").value) || 0;
-  let paidWeeks = parseInt(document.getElementById("paidWeeks").value, 10) || 0;
-  if (paidWeeks > weeks) {
-    paidWeeks = weeks;
-    document.getElementById("paidWeeks").value = weeks;
+  const weeks = Number($("durationWeeks").value) || 32;
+  const total = Number($("totalAmount").value) || 0;
+  const paid = Number($("paidWeeks").value) || 0;
+
+  if (Number($("paidWeeks").value) > weeks) {
+    $("paidWeeks").value = weeks;
   }
-  const weekly = Math.round(total / weeks);
-  document.getElementById("weeklyAmount").value = weekly;
-  updateSummaryBox(weeks, total, paidWeeks, weekly);
+
+  if (total > 0) {
+    $("weeklyAmount").value = Math.round(total / weeks);
+  }
+
+  updateSummaryBox();
 }
 
 function recalcFromWeekly() {
-  const weeks = parseInt(document.getElementById("durationWeeks").value, 10) || 32;
-  const weekly = parseFloat(document.getElementById("weeklyAmount").value) || 0;
-  let paidWeeks = parseInt(document.getElementById("paidWeeks").value, 10) || 0;
-  if (paidWeeks > weeks) paidWeeks = weeks;
-  const total = weekly * weeks;
-  document.getElementById("totalAmount").value = total;
-  updateSummaryBox(weeks, total, paidWeeks, weekly);
+  const weeks = Number($("durationWeeks").value) || 32;
+  const weekly = Number($("weeklyAmount").value) || 0;
+
+  if (weekly > 0) {
+    $("totalAmount").value = weekly * weeks;
+  }
+
+  updateSummaryBox();
 }
 
-function updateSummaryBox(weeks, total, paidWeeks, weekly) {
-  const paid = Math.min(total, paidWeeks * weekly);
-  const remain = Math.max(0, total - paid);
-  const leftWeeks = Math.max(0, weeks - paidWeeks);
-  document.getElementById("calcPaid").textContent = formatFCFA(paid);
-  document.getElementById("calcRemain").textContent = formatFCFA(remain);
-  document.getElementById("calcLeftWeeks").textContent = leftWeeks + " / " + weeks;
+function getDurationLabel(weeks) {
+  if (weeks === 32) return "32 semaines";
+  if (weeks === 40) return "40 semaines";
+  if (weeks === 52) return "1 an (52 semaines)";
+  if (weeks === 78) return "1 an et demi (78 semaines)";
+  return weeks + " semaines";
 }
 
-function saveDossier(e) {
-  e.preventDefault();
-  const db = loadDB();
-  const code = document.getElementById("code").value.trim().toUpperCase();
-  const pin = document.getElementById("pin").value.trim();
-  const name = document.getElementById("name").value.trim();
-  const equipment = document.getElementById("equipment").value.trim();
-  const selectEl = document.getElementById("durationWeeks");
-  const totalWeeks = parseInt(selectEl.value, 10);
-  const durationLabel = selectEl.options[selectEl.selectedIndex].dataset.label;
-  const totalAmount = parseFloat(document.getElementById("totalAmount").value) || 0;
-  const weeklyAmount = parseFloat(document.getElementById("weeklyAmount").value) || 0;
-  const paidWeeks = Math.min(totalWeeks, parseInt(document.getElementById("paidWeeks").value, 10) || 0);
-  const nextDate = document.getElementById("nextDate").value;
-  const paymentMode = document.getElementById("paymentMode").value;
+/*
+  Prépare les échéances prévues pour l'espace client.
+  Les échéances déjà payées sont conservées.
+*/
+function buildSchedule(data, oldSchedule = []) {
+  const oldByWeek = {};
 
-  const existingPayments = db[code]?.payments || [];
+  (Array.isArray(oldSchedule) ? oldSchedule : []).forEach(item => {
+    if (item && item.semaine != null) {
+      oldByWeek[Number(item.semaine)] = item;
+    }
+  });
 
-  db[code] = {
-    code,
-    pin,
-    name,
-    equipment,
-    totalWeeks,
-    durationLabel,
-    paidWeeks,
-    weeklyAmount,
-    totalAmount,
-    nextDate,
-    paymentMode,
-    payments: existingPayments
-  };
+  const schedule = [];
+  const weeks = Number(data.totalWeeks);
+  const paidWeeks = Number(data.paidWeeks);
+  const total = Number(data.totalAmount);
+  const weekly = Number(data.weeklyAmount);
 
-  saveDB(db);
-  renderAdmin();
-  showToast("Dossier " + code + " enregistré");
+  for (let i = 1; i <= weeks; i++) {
+    const old = oldByWeek[i] || {};
+    const isPaid = i <= paidWeeks || old.statut === "payé" || old.statut === "paye";
+
+    let date = old.date || "";
+
+    if (!isPaid && data.nextDate) {
+      date = addDaysISO(data.nextDate, (i - paidWeeks - 1) * 7);
+    }
+
+    schedule.push({
+      semaine: i,
+      date: date,
+      montant: Math.min(weekly, Math.max(0, total - (i - 1) * weekly)),
+      statut: isPaid ? "payé" : "en attente"
+    });
+  }
+
+  return schedule;
 }
 
-function editDossier(code) {
-  const db = loadDB();
-  const u = db[code];
-  if (!u) return;
-
-  document.getElementById("formTitle").textContent = "Modifier " + u.code + " — " + u.name;
-  document.getElementById("code").value = u.code;
-  document.getElementById("pin").value = u.pin;
-  document.getElementById("name").value = u.name;
-  document.getElementById("equipment").value = u.equipment;
-  document.getElementById("durationWeeks").value = String(u.totalWeeks);
-  document.getElementById("totalAmount").value = u.totalAmount;
-  document.getElementById("weeklyAmount").value = u.weeklyAmount;
-  document.getElementById("paidWeeks").value = u.paidWeeks;
-  document.getElementById("nextDate").value = u.nextDate || "";
-  document.getElementById("paymentMode").value = u.paymentMode || "Mobile Money";
-
-  updateSummaryBox(u.totalWeeks, u.totalAmount, u.paidWeeks, u.weeklyAmount);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+function getPaidAmount(data) {
+  return Math.min(
+    Number(data.totalAmount) || 0,
+    (Number(data.paidWeeks) || 0) * (Number(data.weeklyAmount) || 0)
+  );
 }
 
-function recordInstallment(code) {
-  const db = loadDB();
-  const u = db[code];
-  if (!u) return;
-  if (u.paidWeeks >= u.totalWeeks) {
-    showToast("Toutes les échéances sont déjà réglées");
+function getRemainingAmount(data) {
+  return Math.max(
+    0,
+    (Number(data.totalAmount) || 0) - getPaidAmount(data)
+  );
+}
+
+/*
+  Lecture et synchronisation automatique avec Firestore.
+*/
+function startFirestoreListener() {
+  const clientsRef = collection(db, COLLECTION_NAME);
+
+  onSnapshot(
+    clientsRef,
+    snapshot => {
+      dossiers = {};
+
+      snapshot.forEach(documentSnapshot => {
+        const data = documentSnapshot.data();
+
+        dossiers[documentSnapshot.id] = {
+          ...data,
+          code: documentSnapshot.id,
+          pin: data.codeSecret || data.pin || "",
+          name: data.nomComplet || data.name || "",
+          equipment: data.equipement || data.equipment || "",
+          totalAmount: Number(data.montantTotal ?? data.totalAmount ?? 0),
+          totalWeeks: Number(data.totalWeeks ?? data.nombreEcheances ?? 32),
+          durationLabel: data.durationLabel || getDurationLabel(
+            Number(data.totalWeeks ?? data.nombreEcheances ?? 32)
+          ),
+          weeklyAmount: Number(data.weeklyAmount ?? data.montantHebdomadaire ?? 0),
+          paidWeeks: Number(data.paidWeeks ?? data.echeancesPayees ?? 0),
+          nextDate: data.nextDate || "",
+          paymentMode: data.paymentMode || "Mobile Money",
+          payments: Array.isArray(data.payments) ? data.payments : [],
+          paiements: Array.isArray(data.paiements) ? data.paiements : []
+        };
+      });
+
+      firestoreReady = true;
+      setConnectionStatus("Connecté à Firestore — dossiers synchronisés", "online");
+      renderAdmin();
+    },
+    error => {
+      console.error("Erreur Firestore :", error);
+      firestoreReady = false;
+      setConnectionStatus("Erreur de connexion à Firestore", "error");
+      $("adminTableBody").innerHTML =
+        `<tr><td colspan="5" class="empty-state">
+          Impossible de charger les dossiers. Vérifiez la connexion et les règles Firestore.
+        </td></tr>`;
+      showToast("Erreur de lecture Firestore : " + error.message, true);
+    }
+  );
+}
+
+/*
+  Enregistrement du dossier dans la collection clients.
+*/
+async function saveDossier(event) {
+  event.preventDefault();
+
+  if (!firestoreReady) {
+    showToast("Firestore n'est pas encore connecté. Réessayez dans un instant.", true);
     return;
   }
 
-  u.paidWeeks += 1;
-  const todayFR = new Date().toLocaleDateString("fr-FR");
-  const refNum = "REC-" + new Date().getFullYear() + "-" + String(u.paidWeeks).padStart(3, "0");
+  const code = $("code").value.trim().toUpperCase();
+  const pin = $("pin").value.trim();
+  const name = $("name").value.trim();
+  const equipment = $("equipment").value.trim();
 
-  u.payments = u.payments || [];
-  u.payments.unshift({
-    ref: refNum,
-    date: todayFR,
-    mode: u.paymentMode || "Mobile Money",
-    amount: u.weeklyAmount
-  });
+  const totalWeeks = Number($("durationWeeks").value);
+  const totalAmount = Number($("totalAmount").value);
+  const weeklyAmount = Number($("weeklyAmount").value);
+  const paidWeeks = Number($("paidWeeks").value);
+  const nextDate = $("nextDate").value;
+  const paymentMode = $("paymentMode").value;
 
-  if (u.nextDate) {
-    u.nextDate = addDaysISO(u.nextDate, 7);
+  if (!code || !pin || !name || !equipment || !nextDate) {
+    showToast("Veuillez remplir tous les champs obligatoires.", true);
+    return;
   }
 
-  saveDB(db);
-  renderAdmin();
-  showToast("Échéance #" + u.paidWeeks + " validée pour " + u.code);
-}
+  if (
+    !Number.isFinite(totalAmount) || totalAmount < 1000 ||
+    !Number.isFinite(weeklyAmount) || weeklyAmount <= 0 ||
+    !Number.isFinite(totalWeeks) || totalWeeks <= 0 ||
+    paidWeeks < 0 || paidWeeks > totalWeeks
+  ) {
+    showToast("Vérifiez les montants et le nombre d'échéances.", true);
+    return;
+  }
 
-function deleteDossier(code) {
-  if (!confirm("Supprimer le dossier " + code + " ?")) return;
-  const db = loadDB();
-  delete db[code];
-  saveDB(db);
-  renderAdmin();
-  showToast("Dossier supprimé");
-}
+  if (editingCode && code !== editingCode) {
+    showToast("Le matricule d'un dossier existant ne peut pas être changé ici.", true);
+    return;
+  }
 
-function resetForm() {
-  document.getElementById("formTitle").textContent = "Configurer un dossier client";
-  document.getElementById("dossierForm").reset();
-  document.getElementById("durationWeeks").value = "32";
-  document.getElementById("totalAmount").value = "320000";
-  document.getElementById("weeklyAmount").value = "10000";
-  document.getElementById("paidWeeks").value = "0";
-  document.getElementById("nextDate").value = addDaysISO(new Date().toISOString().slice(0, 10), 7);
-  recalcPlan();
-}
+  const saveButton = $("saveButton");
+  saveButton.disabled = true;
+  saveButton.textContent = "Enregistrement...";
 
-function renderAdmin() {
-  const db = loadDB();
-  const list = Object.values(db);
+  try {
+    const clientRef = doc(db, COLLECTION_NAME, code);
+    const existingSnapshot = await getDoc(clientRef);
+    const existing = existingSnapshot.exists() ? existingSnapshot.data() : {};
 
-  let totalEngaged = 0;
-  let totalPaid = 0;
-  let totalRemain = 0;
-
-  list.forEach(u => {
-    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
-    const remain = Math.max(0, u.totalAmount - paid);
-    totalEngaged += u.totalAmount;
-    totalPaid += paid;
-    totalRemain += remain;
-  });
-
-  document.getElementById("kpiClients").textContent = list.length;
-  document.getElementById("kpiTotal").textContent = formatFCFA(totalEngaged);
-  document.getElementById("kpiPaid").textContent = formatFCFA(totalPaid);
-  document.getElementById("kpiRemain").textContent = formatFCFA(totalRemain);
-
-  const tbody = document.getElementById("adminTableBody");
-  tbody.innerHTML = list.map(u => {
-    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
-    const remain = Math.max(0, u.totalAmount - paid);
-    return `
-      <tr>
-        <td>
-          <strong>${u.name}</strong><br>
-          <span style="font-size:12px;color:#64748b">${u.code} • ${u.equipment}</span>
-        </td>
-        <td>
-          <span class="plan-badge">${u.durationLabel || (u.totalWeeks + " semaines")}</span><br>
-          <span style="font-size:12px;color:#64748b">${u.paidWeeks} / ${u.totalWeeks} réglées</span>
-        </td>
-        <td class="tabular">
-          <strong>${formatFCFA(u.weeklyAmount)}</strong><br>
-          <span style="font-size:12px;color:#c2410c">Prochaine : ${formatDateFR(u
-  const tbody = document.getElementById("adminTableBody");
-  tbody.innerHTML = list.map(u => {
-    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
-    const remain = Math.max(0, u.totalAmount - paid);
-    return `
-      <tr>
-        <td>
-          <strong>${u.name}</strong><br>
-          <span style="font-size:12px;color:#64748b">${u.code} • ${u.equipment}</span>
-        </td>
-        <td>
-          <span class="plan-badge">${u.durationLabel || (u.totalWeeks + " semaines")}</span><br>
-          <span style="font-size:12px;color:#64748b">${u.paidWeeks} / ${u.totalWeeks} réglées</span>
-        </td>
-        <td class="tabular">
-          <strong>${formatFCFA(u.weeklyAmount)}</strong><br>
-          <span style="font-size:12px;color:#c2410c">Prochaine : ${formatDateFR(u.nextDate)}</span>
-        </td>
-        <td class="tabular"><strong>${formatFCFA(remain)}</strong></td>
-        <td>
-          <div class="row-actions">
-            <button class="btn btn-green" style="padding:6px 10px;font-size:12px" onclick="recordInstallment('${u.code}')" title="Valider 1 échéance">+1 Payé</button>
-            <button class="btn btn-light" style="padding:6px 10px;font-size:12px" onclick="editDossier('${u.code}')">Modifier</button>
-            <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="deleteDossier('${u.code}')">×</button>
-          </div>
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
-
+    const oldSchedule = Array.isArray(existing.paiements)
+      ? existing.paiements
+    /* Démarrage */
 resetForm();
-renderAdmin();
+startFirestoreListener();
+
 </script>
 </body>
 </html>
