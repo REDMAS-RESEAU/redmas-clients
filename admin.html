@@ -10,6 +10,7 @@
 body{background:#f2f5f9;color:#102b4e;min-height:100vh;display:flex;flex-direction:column}
 header{background:#102b4e;color:white;padding:20px;border-bottom:5px solid #f58220}
 .header{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.user-badge{font-size:12px;background:#ffffff1a;padding:6px 10px;border-radius:6px;margin-top:6px;display:inline-block}
 main{max-width:1000px;width:100%;margin:25px auto;padding:0 14px;flex:1}
 .card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 18px #102b4e12}
 h2{font-size:18px;margin-bottom:16px}
@@ -40,14 +41,18 @@ footer{text-align:center;background:#102b4e;color:white;padding:18px;font-size:1
 
 <header>
 <div class="header">
-<div><h1>REDMAS ADMIN</h1><p>Gestion des clients et paiements</p></div>
+<div>
+<h1>REDMAS ADMIN</h1>
+<p>Gestion des clients et paiements</p>
+<span id="userBadge" class="user-badge hidden"></span>
+</div>
 <button id="logout" type="button" class="secondary hidden">Déconnexion</button>
 </div>
 </header>
 
 <main>
 <section id="loginBox" class="card" style="max-width:430px;margin:35px auto">
-<h2>Connexion administrateur</h2>
+<h2>Connexion</h2>
 <form id="loginForm" novalidate>
 <label for="email">Adresse e-mail</label>
 <input id="email" type="email" required autocomplete="username">
@@ -126,6 +131,54 @@ footer{text-align:center;background:#102b4e;color:white;padding:18px;font-size:1
 </table>
 </div>
 </section>
+
+<!-- Espace réservé à l'administrateur pour gérer les collaborateurs -->
+<section id="collabSection" class="card admin-only hidden">
+<h2>Gestion des collaborateurs</h2>
+<form id="collabForm" novalidate>
+<div class="grid">
+<div>
+<label for="collabNom">Nom</label>
+<input id="collabNom" required placeholder="Ex. KOUASSI">
+</div>
+<div>
+<label for="collabPrenom">Prénom</label>
+<input id="collabPrenom" required placeholder="Ex. Paul">
+</div>
+<div>
+<label for="collabFonction">Fonction</label>
+<input id="collabFonction" required placeholder="Ex. Agent terrain">
+</div>
+<div>
+<label for="collabRole">Rôle</label>
+<select id="collabRole">
+<option value="collaborateur">Collaborateur</option>
+<option value="admin">Administrateur</option>
+</select>
+</div>
+<div>
+<label for="collabEmail">Adresse e-mail</label>
+<input id="collabEmail" type="email" required placeholder="collab@redmas.app">
+</div>
+<div>
+<label for="collabPassword">Mot de passe (6 caractères min.)</label>
+<input id="collabPassword" type="password" minlength="6" required>
+</div>
+</div>
+<button type="submit" id="saveCollab" class="primary">Ajouter le collaborateur</button>
+</form>
+<div id="collabMessage" class="msg" role="status" aria-live="polite"></div>
+
+<div class="table-wrap" style="margin-top:20px">
+<table>
+<thead><tr>
+<th>Nom complet</th><th>Fonction</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>Actions</th>
+</tr></thead>
+<tbody id="collabRows"><tr><td colspan="6">Chargement...</td></tr></tbody>
+</table>
+</div>
+</section>
+
 </div>
 </main>
 
@@ -138,9 +191,10 @@ doc, getDoc, setDoc, updateDoc, deleteDoc,
 collection, getDocs, arrayUnion
 } from "./firebase.js";
 
-const ADMIN_UID = "DnYLPOi8nwOkR5gvdjxpxY3XWRj1";
 const API_KEY = "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8";
 const $ = id => document.getElementById(id);
+
+let currentProfile = null;
 
 function message(id, text, ok = false){
 const el = $(id);
@@ -152,38 +206,61 @@ function emailClient(matricule){
 return matricule.toLowerCase() + "@clients.redmas.app";
 }
 
-function setTableMessage(text){
-const tbody = $("clientRows");
+function setTableMessage(tbodyId, cols, text){
+const tbody = $(tbodyId);
 tbody.innerHTML = "";
 const tr = document.createElement("tr");
 const td = document.createElement("td");
-td.colSpan = 8;
+td.colSpan = cols;
 td.textContent = text;
 tr.appendChild(td);
 tbody.appendChild(tr);
 }
 
-async function verifyAdmin(user){
-if(!user || user.uid !== ADMIN_UID){
+async function verifyStaff(user){
+if(!user){
 throw new Error("Compte non autorisé.");
 }
 const p = await getDoc(doc(db, "utilisateurs", user.uid));
-if(!p.exists() || p.data().role !== "admin" || p.data().actif !== true){
-throw new Error("Profil administrateur non autorisé.");
+if(!p.exists() || p.data().actif !== true){
+throw new Error("Compte inactif ou non autorisé.");
 }
+const data = p.data();
+if(data.role !== "admin" && data.role !== "collaborateur"){
+throw new Error("Rôle non autorisé.");
+}
+return { uid: user.uid, ...data };
 }
 
-function showPanel(){
+function applyRoleUI(profile){
+const isAdmin = profile.role === "admin";
+const fullName = [profile.prenom, profile.nom].filter(Boolean).join(" ") || profile.email || profile.uid;
+$("userBadge").textContent = `${fullName} (${isAdmin ? "Admin" : "Collaborateur"})`;
+$("userBadge").classList.remove("hidden");
+
+document.querySelectorAll(".admin-only").forEach(el => {
+el.classList.toggle("hidden", !isAdmin);
+});
+}
+
+function showPanel(profile){
+currentProfile = profile;
 $("loginBox").classList.add("hidden");
 $("panel").classList.remove("hidden");
 $("logout").classList.remove("hidden");
+applyRoleUI(profile);
 loadClients();
+if(profile.role === "admin"){
+loadCollaborators();
+}
 }
 
 function showLogin(){
+currentProfile = null;
 $("loginBox").classList.remove("hidden");
 $("panel").classList.add("hidden");
 $("logout").classList.add("hidden");
+$("userBadge").classList.add("hidden");
 }
 
 function resetClientForm(){
@@ -205,8 +282,8 @@ if(!email || !password){
 throw new Error("Veuillez saisir l'adresse e-mail et le mot de passe.");
 }
 const result = await signInWithEmailAndPassword(auth, email, password);
-await verifyAdmin(result.user);
-showPanel();
+const profile = await verifyStaff(result.user);
+showPanel(profile);
 message("loginMessage", "Connexion réussie.", true);
 }catch(err){
 console.error(err);
@@ -230,8 +307,8 @@ showLogin();
 return;
 }
 try{
-await verifyAdmin(user);
-showPanel();
+const profile = await verifyStaff(user);
+showPanel(profile);
 }catch(err){
 try{ await signOut(auth); }catch(_){}
 showLogin();
@@ -239,22 +316,33 @@ message("loginMessage", err.message);
 }
 });
 
-async function createClientAccount(matricule, code){
+async function createAuthAccount(email, password){
 const response = await fetch(
 "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + encodeURIComponent(API_KEY),
 {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({
-email: emailClient(matricule),
-password: code,
+email,
+password,
 returnSecureToken: true
 })
 }
 );
 const result = await response.json();
-if(!response.ok && result.error?.message !== "EMAIL_EXISTS"){
-throw new Error(result.error?.message || "Création du compte client impossible.");
+if(!response.ok){
+throw new Error(result.error?.message || "Création du compte impossible.");
+}
+return result.localId;
+}
+
+async function createClientAccount(matricule, code){
+try{
+await createAuthAccount(emailClient(matricule), code);
+}catch(err){
+if(!String(err.message).includes("EMAIL_EXISTS")){
+throw err;
+}
 }
 }
 
@@ -266,15 +354,16 @@ return { paid, remaining: Math.max(0, total - paid) };
 }
 
 async function loadClients(){
-setTableMessage("Chargement...");
+setTableMessage("clientRows", 8, "Chargement...");
 try{
 const snap = await getDocs(collection(db, "clients"));
 const tbody = $("clientRows");
 tbody.innerHTML = "";
 if(snap.empty){
-setTableMessage("Aucun client.");
+setTableMessage("clientRows", 8, "Aucun client.");
 return;
 }
+const isAdmin = currentProfile?.role === "admin";
 snap.forEach(s => {
 const d = s.data();
 const t = totals(d);
@@ -313,6 +402,9 @@ message("clientMessage", "Modification du dossier " + s.id + " (code secret facu
 window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
+actions.append(edit);
+
+if(isAdmin){
 const del = document.createElement("button");
 del.type = "button";
 del.className = "danger";
@@ -326,14 +418,15 @@ await loadClients();
 alert("Suppression impossible : " + e.message);
 }
 };
+actions.append(del);
+}
 
-actions.append(edit, del);
 tr.appendChild(actions);
 tbody.appendChild(tr);
 });
 }catch(e){
 console.error(e);
-setTableMessage("Erreur de chargement : " + (e.message || "inconnue"));
+setTableMessage("clientRows", 8, "Erreur de chargement : " + (e.message || "inconnue"));
 }
 }
 
@@ -436,6 +529,118 @@ message("paymentMessage", "Erreur : " + (err.message || "enregistrement du paiem
 saveBtn.disabled = false;
 }
 });
+
+/* --- GESTION DES COLLABORATEURS (ADMIN) --- */
+async function loadCollaborators(){
+setTableMessage("collabRows", 6, "Chargement...");
+try{
+const snap = await getDocs(collection(db, "utilisateurs"));
+const tbody = $("collabRows");
+tbody.innerHTML = "";
+if(snap.empty){
+setTableMessage("collabRows", 6, "Aucun collaborateur.");
+return;
+}
+snap.forEach(s => {
+const d = s.data();
+const tr = document.createElement("tr");
+const fullName = [d.prenom, d.nom].filter(Boolean).join(" ") || s.id;
+const isActive = d.actif !== false;
+
+const cells = [
+fullName,
+d.fonction || "-",
+d.email || "-",
+d.role || "collaborateur",
+isActive ? "Actif" : "Bloqué"
+];
+cells.forEach(val => {
+const td = document.createElement("td");
+td.textContent = String(val);
+tr.appendChild(td);
+});
+
+const actions = document.createElement("td");
+actions.className = "actions";
+
+const toggleBtn = document.createElement("button");
+toggleBtn.type = "button";
+toggleBtn.className = "secondary";
+toggleBtn.textContent = isActive ? "Désactiver" : "Activer";
+toggleBtn.onclick = async () => {
+try{
+await updateDoc(doc(db, "utilisateurs", s.id), { actif: !isActive });
+await loadCollaborators();
+}catch(err){
+alert("Mise à jour impossible : " + err.message);
+}
+};
+
+actions.append(toggleBtn);
+
+if(s.id !== currentProfile.uid){
+const delBtn = document.createElement("button");
+delBtn.type = "button";
+delBtn.className = "danger";
+delBtn.textContent = "Supprimer";
+delBtn.onclick = async () => {
+if(!confirm(`Retirer l'accès de ${fullName} ?`)) return;
+try{
+await deleteDoc(doc(db, "utilisateurs", s.id));
+await loadCollaborators();
+}catch(err){
+alert("Suppression impossible : " + err.message);
+}
+};
+actions.append(delBtn);
+}
+
+tr.appendChild(actions);
+tbody.appendChild(tr);
+});
+}catch(err){
+console.error(err);
+setTableMessage("collabRows", 6, "Erreur de chargement : " + (err.message || "inconnue"));
+}
+}
+
+$("collabForm").addEventListener("submit", async e => {
+e.preventDefault();
+const nom = $("collabNom").value.trim();
+const prenom = $("collabPrenom").value.trim();
+const fonction = $("collabFonction").value.trim();
+const role = $("collabRole").value;
+const email = $("collabEmail").value.trim().toLowerCase();
+const password = $("collabPassword").value;
+
+if(!nom || !prenom || !fonction || !email || password.length < 6){
+message("collabMessage", "Veuillez remplir tous les champs (mot de passe de 6 caractères minimum).");
+return;
+}
+
+$("saveCollab").disabled = true;
+message("collabMessage", "Création du compte collaborateur...", true);
+try{
+const newUid = await createAuthAccount(email, password);
+await setDoc(doc(db, "utilisateurs", newUid), {
+nom,
+prenom,
+fonction,
+role,
+email,
+actif: true
+});
+message("collabMessage", `Collaborateur ${prenom} ${nom} ajouté avec succès.`, true);
+$("collabForm").reset();
+await loadCollaborators();
+}catch(err){
+console.error(err);
+message("collabMessage", "Erreur : " + (err.message || "création impossible."));
+}finally{
+$("saveCollab").disabled = false;
+}
+});
 </script>
 </body>
-</html>
+  </html>
+  
