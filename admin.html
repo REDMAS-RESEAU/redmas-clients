@@ -2,645 +2,700 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102b4e">
-<title>REDMAS ADMIN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f233d">
+<title>REDMAS ADMIN | Gestion des Échéances & Dossiers</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f2f5f9;color:#102b4e;min-height:100vh;display:flex;flex-direction:column}
-header{background:#102b4e;color:white;padding:20px;border-bottom:5px solid #f58220}
-.header{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.user-badge{font-size:12px;background:#ffffff1a;padding:6px 10px;border-radius:6px;margin-top:6px;display:inline-block}
-main{max-width:1000px;width:100%;margin:25px auto;padding:0 14px;flex:1}
-.card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 18px #102b4e12}
-h2{font-size:18px;margin-bottom:16px}
-label{display:block;font-weight:bold;font-size:13px;margin:10px 0 6px}
-input,select{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;font-size:15px}
-input:focus,select:focus{outline:2px solid #f58220;border-color:#f58220}
-button{padding:12px 15px;border:0;border-radius:7px;background:#f58220;color:white;font-weight:bold;cursor:pointer}
-button:hover:not(:disabled){opacity:0.92}
-button:disabled{opacity:.5;cursor:not-allowed}
-.primary{width:100%;margin-top:15px}
-.secondary{background:#102b4e}
-.danger{background:#b91c1c}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
-.hidden{display:none}
-.msg{font-size:13px;margin-top:12px;line-height:1.5;font-weight:bold}
-.table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap}
-th{background:#f2f5f9}
-.actions{display:flex;gap:5px}
-.actions button{font-size:12px;padding:7px 10px}
-.form-row-actions{display:flex;gap:10px;margin-top:15px}
-.form-row-actions button{flex:1;margin-top:0}
-footer{text-align:center;background:#102b4e;color:white;padding:18px;font-size:12px}
+:root {
+  --navy: #0f233d;
+  --navy-light: #1e4370;
+  --orange: #f58220;
+  --orange-hover: #e06d0c;
+  --bg: #f8fafc;
+  --white: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: rgba(15, 35, 61, 0.09);
+  --green: #10b981;
+  --green-bg: rgba(16, 185, 129, 0.12);
+  --shadow-sm: 0 4px 12px rgba(15, 35, 61, 0.04);
+  --shadow-md: 0 12px 30px -8px rgba(15, 35, 61, 0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { text-decoration: none; color: inherit; }
+button, input, select { font: inherit; }
+.container { width: min(1180px, 92%); margin: auto; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+header {
+  background: var(--navy);
+  color: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.topbar {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--orange), #ff9f43);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+}
+.brand strong { font-size: 18px; font-weight: 800; display: block; line-height: 1.1; }
+.brand small { font-size: 10px; color: #94a3b8; letter-spacing: 1.6px; font-weight: 600; }
+
+.top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 0;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-orange { background: var(--orange); color: var(--white); }
+.btn-orange:hover { background: var(--orange-hover); }
+.btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.16); }
+.btn-light { background: #f1f5f9; color: var(--navy); border: 1px solid var(--border); }
+.btn-green { background: var(--green); color: var(--white); }
+.btn-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+main { padding: 32px 0 64px; }
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.page-head h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
+.page-head p { font-size: 14px; color: var(--muted); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.kpi {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.kpi small { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.kpi strong { display: block; font-size: 21px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+.card h2 { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 18px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.full { grid-column: 1 / -1; }
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--white);
+  outline: none;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(15, 35, 61, 0.08);
+}
+
+.summary-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.summary-box strong { color: var(--navy); }
+
+.form-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  padding: 0 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 13px 10px;
+  font-size: 13.5px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+.plan-badge {
+  background: #eff6ff;
+  color: var(--navy);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  display: inline-block;
+}
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--navy);
+  color: var(--white);
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: 0.25s;
+  z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 980px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .admin-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .kpi-grid, .form-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
 
 <header>
-<div class="header">
-<div>
-<h1>REDMAS ADMIN</h1>
-<p>Gestion des clients et paiements</p>
-<span id="userBadge" class="user-badge hidden"></span>
-</div>
-<button id="logout" type="button" class="secondary hidden">Déconnexion</button>
-</div>
+  <div class="container topbar">
+    <a href="index.html" class="brand">
+      <div class="brand-badge">R</div>
+      <div>
+        <strong>REDMAS ADMIN</strong>
+        <small>CONTRATS, ÉCHÉANCES & DURÉES</small>
+      </div>
+    </a>
+    <div class="top-actions">
+      <a href="index.html" class="btn btn-ghost">Accueil</a>
+      <a href="espace-client.html" class="btn btn-orange">Voir Espace Client →</a>
+    </div>
+  </div>
 </header>
 
-<main>
-<section id="loginBox" class="card" style="max-width:430px;margin:35px auto">
-<h2>Connexion</h2>
-<form id="loginForm" novalidate>
-<label for="email">Adresse e-mail</label>
-<input id="email" type="email" required autocomplete="username">
-<label for="password">Mot de passe</label>
-<input id="password" type="password" required autocomplete="current-password">
-<button type="submit" class="primary" id="loginButton">Se connecter</button>
-</form>
-<div id="loginMessage" class="msg" role="status" aria-live="polite"></div>
-</section>
+<main class="container">
+  <div class="page-head">
+    <div>
+      <h1>Gestion des Échéances & Plans</h1>
+      <p>Configurez les durées (32 semaines, 40 semaines, 1 an, 1 an et demi) et les prochaines dates d'échéance.</p>
+    </div>
+    <button class="btn btn-light" onclick="resetForm()">+ Nouveau dossier</button>
+  </div>
 
-<div id="panel" class="hidden">
+  <!-- INDICATEURS -->
+  <div class="kpi-grid tabular">
+    <div class="kpi">
+      <small>Dossiers actifs</small>
+      <strong id="kpiClients">0</strong>
+    </div>
+    <div class="kpi">
+      <small>Montant total engagé</small>
+      <strong id="kpiTotal">0 FCFA</strong>
+    </div>
+    <div class="kpi">
+      <small>Déjà encaissé</small>
+      <strong id="kpiPaid" style="color:#047857">0 FCFA</strong>
+    </div>
+    <div class="kpi">
+      <small>Reste à recouvrer</small>
+      <strong id="kpiRemain" style="color:#c2410c">0 FCFA</strong>
+    </div>
+  </div>
 
-<div class="grid">
-<section class="card">
-<h2 id="clientFormTitle">Créer ou modifier un client</h2>
-<form id="clientForm" novalidate>
-<label for="matricule">Matricule</label>
-<input id="matricule" required placeholder="RDM2026001">
-<label for="nom">Nom complet</label>
-<input id="nom" required>
-<label for="equipement">Équipement</label>
-<input id="equipement" required>
-<label for="total">Montant total (FCFA)</label>
-<input id="total" type="number" min="0" required>
-<label for="hebdo">Montant hebdomadaire (FCFA)</label>
-<input id="hebdo" type="number" min="0">
-<label for="code">Code secret du client (6 caractères minimum)</label>
-<input id="code" type="password" minlength="6" placeholder="Obligatoire pour un nouveau client">
-<label for="actif">Statut</label>
-<select id="actif">
-<option value="true">Actif</option>
-<option value="false">Suspendu</option>
-</select>
-<div class="form-row-actions">
-<button type="submit" id="saveClient">Enregistrer le client</button>
-<button type="button" id="resetClientForm" class="secondary">Réinitialiser</button>
-</div>
-</form>
-<div id="clientMessage" class="msg" role="status" aria-live="polite"></div>
-</section>
+  <div class="admin-layout">
+    <!-- FORMULAIRE ÉCHÉANCES & DURÉE -->
+    <section class="card">
+      <h2 id="formTitle">Configurer un dossier client</h2>
+      <form id="dossierForm" onsubmit="saveDossier(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label for="code">Code Client</label>
+            <input type="text" id="code" placeholder="Ex. RDM-105" required>
+          </div>
+          <div class="field">
+            <label for="pin">Code PIN Client</label>
+            <input type="text" id="pin" placeholder="Ex. 1234" required>
+          </div>
+          <div class="field full">
+            <label for="name">Nom complet du client</label>
+            <input type="text" id="name" placeholder="Ex. Akossiwa Dossou" required>
+          </div>
+          <div class="field full">
+            <label for="equipment">Équipement / Article</label>
+            <input type="text" id="equipment" placeholder="Ex. Machine à coudre industrielle / Bajaj / Moulin" required>
+          </div>
 
-<section class="card">
-<h2>Ajouter un paiement</h2>
-<form id="paymentForm" novalidate>
-<label for="payMatricule">Matricule client</label>
-<input id="payMatricule" required placeholder="RDM2026001">
-<label for="semaine">Semaine</label>
-<input id="semaine" required placeholder="Semaine 1">
-<label for="date">Date</label>
-<input id="date" type="date" required>
-<label for="montant">Montant versé (FCFA)</label>
-<input id="montant" type="number" min="1" required>
-<label for="statut">Statut</label>
-<select id="statut">
-<option value="Payé">Payé</option>
-<option value="En attente">En attente</option>
-</select>
-<button type="submit" id="savePayment" class="primary">Enregistrer le paiement</button>
-</form>
-<div id="paymentMessage" class="msg" role="status" aria-live="polite"></div>
-</section>
-</div>
+          <!-- DURÉES CONFORMES REDMAS -->
+          <div class="field full">
+            <label for="durationWeeks">Durée du plan d'échéances</label>
+            <select id="durationWeeks" onchange="recalcPlan()">
+              <option value="32" data-label="32 semaines">32 semaines (8 mois)</option>
+              <option value="40" data-label="40 semaines">40 semaines (10 mois)</option>
+              <option value="52" data-label="1 an (52 semaines)">1 an (52 semaines)</option>
+              <option value="78" data-label="1 an et demi (78 semaines)">1 an et demi (78 semaines)</option>
+            </select>
+          </div>
 
-<section class="card">
-<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:15px">
-<h2 style="margin:0">Liste des clients</h2>
-<button id="refresh" type="button" class="secondary">Actualiser</button>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr>
-<th>Matricule</th><th>Nom</th><th>Équipement</th>
-<th>Total</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Actions</th>
-</tr></thead>
-<tbody id="clientRows"><tr><td colspan="8">Chargement...</td></tr></tbody>
-</table>
-</div>
-</section>
+          <div class="field">
+            <label for="totalAmount">Montant total (FCFA)</label>
+            <input type="number" id="totalAmount" min="1000" step="500" value="320000" oninput="recalcPlan()" required>
+          </div>
+          <div class="field">
+            <label for="weeklyAmount">Montant par échéance (FCFA)</label>
+            <input type="number" id="weeklyAmount" min="100" step="100" value="10000" oninput="recalcFromWeekly()" required>
+          </div>
 
-<!-- Espace réservé à l'administrateur pour gérer les collaborateurs -->
-<section id="collabSection" class="card admin-only hidden">
-<h2>Gestion des collaborateurs</h2>
-<form id="collabForm" novalidate>
-<div class="grid">
-<div>
-<label for="collabNom">Nom</label>
-<input id="collabNom" required placeholder="Ex. KOUASSI">
-</div>
-<div>
-<label for="collabPrenom">Prénom</label>
-<input id="collabPrenom" required placeholder="Ex. Paul">
-</div>
-<div>
-<label for="collabFonction">Fonction</label>
-<input id="collabFonction" required placeholder="Ex. Agent terrain">
-</div>
-<div>
-<label for="collabRole">Rôle</label>
-<select id="collabRole">
-<option value="collaborateur">Collaborateur</option>
-<option value="admin">Administrateur</option>
-</select>
-</div>
-<div>
-<label for="collabEmail">Adresse e-mail</label>
-<input id="collabEmail" type="email" required placeholder="collab@redmas.app">
-</div>
-<div>
-<label for="collabPassword">Mot de passe (6 caractères min.)</label>
-<input id="collabPassword" type="password" minlength="6" required>
-</div>
-</div>
-<button type="submit" id="saveCollab" class="primary">Ajouter le collaborateur</button>
-</form>
-<div id="collabMessage" class="msg" role="status" aria-live="polite"></div>
+          <div class="field">
+            <label for="paidWeeks">Échéances déjà réglées</label>
+            <input type="number" id="paidWeeks" min="0" value="0" oninput="recalcPlan()" required>
+          </div>
+          <div class="field">
+            <label for="nextDate">Prochaine date d'échéance</label>
+            <input type="date" id="nextDate" required>
+          </div>
 
-<div class="table-wrap" style="margin-top:20px">
-<table>
-<thead><tr>
-<th>Nom complet</th><th>Fonction</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>Actions</th>
-</tr></thead>
-<tbody id="collabRows"><tr><td colspan="6">Chargement...</td></tr></tbody>
-</table>
-</div>
-</section>
+          <div class="field full">
+            <label for="paymentMode">Mode de paiement habituel / prochain</label>
+            <select id="paymentMode">
+              <option value="Mobile Money">Mobile Money</option>
+              <option value="Espèces (Bureau d'Ifangni)">Espèces (Bureau d'Ifangni)</option>
+              <option value="Virement / Transfert">Virement / Transfert</option>
+            </select>
+          </div>
+        </div>
 
-</div>
+        <div class="summary-box tabular">
+          <div>Déjà réglé : <strong id="calcPaid">0 FCFA</strong></div>
+          <div>Reste à payer : <strong id="calcRemain">0 FCFA</strong></div>
+          <div>Échéances restantes : <strong id="calcLeftWeeks">0</strong></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-orange" style="flex:1">Enregistrer les échéances</button>
+          <button type="button" class="btn btn-light" onclick="resetForm()">Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LISTE DES DOSSIERS -->
+    <section class="card">
+      <h2>Dossiers & Échéanciers enregistrés</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Plan / Durée</th>
+              <th>Échéance & Prochaine date</th>
+              <th>Reste à payer</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </main>
 
-<footer>REDMAS CLIENTS © 2026<br>La solution pour l'emploi et l'autonomie</footer>
+<div id="toast" class="toast">Enregistré avec succès</div>
 
-<script type="module">
-import {
-auth, db, signInWithEmailAndPassword, signOut, onAuthStateChanged,
-doc, getDoc, setDoc, updateDoc, deleteDoc,
-collection, getDocs, arrayUnion
-} from "./firebase.js";
+<script>
+const STORAGE_KEY = "REDMAS_CLIENTS_DB";
 
-const API_KEY = "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8";
-const $ = id => document.getElementById(id);
-
-let currentProfile = null;
-
-function message(id, text, ok = false){
-const el = $(id);
-el.textContent = text;
-el.style.color = ok ? "#15803d" : "#b91c1c";
-}
-
-function emailClient(matricule){
-return matricule.toLowerCase() + "@clients.redmas.app";
-}
-
-function setTableMessage(tbodyId, cols, text){
-const tbody = $(tbodyId);
-tbody.innerHTML = "";
-const tr = document.createElement("tr");
-const td = document.createElement("td");
-td.colSpan = cols;
-td.textContent = text;
-tr.appendChild(td);
-tbody.appendChild(tr);
-}
-
-async function verifyStaff(user){
-if(!user){
-throw new Error("Compte non autorisé.");
-}
-const p = await getDoc(doc(db, "utilisateurs", user.uid));
-if(!p.exists() || p.data().actif !== true){
-throw new Error("Compte inactif ou non autorisé.");
-}
-const data = p.data();
-if(data.role !== "admin" && data.role !== "collaborateur"){
-throw new Error("Rôle non autorisé.");
-}
-return { uid: user.uid, ...data };
-}
-
-function applyRoleUI(profile){
-const isAdmin = profile.role === "admin";
-const fullName = [profile.prenom, profile.nom].filter(Boolean).join(" ") || profile.email || profile.uid;
-$("userBadge").textContent = `${fullName} (${isAdmin ? "Admin" : "Collaborateur"})`;
-$("userBadge").classList.remove("hidden");
-
-document.querySelectorAll(".admin-only").forEach(el => {
-el.classList.toggle("hidden", !isAdmin);
-});
-}
-
-function showPanel(profile){
-currentProfile = profile;
-$("loginBox").classList.add("hidden");
-$("panel").classList.remove("hidden");
-$("logout").classList.remove("hidden");
-applyRoleUI(profile);
-loadClients();
-if(profile.role === "admin"){
-loadCollaborators();
-}
-}
-
-function showLogin(){
-currentProfile = null;
-$("loginBox").classList.remove("hidden");
-$("panel").classList.add("hidden");
-$("logout").classList.add("hidden");
-$("userBadge").classList.add("hidden");
-}
-
-function resetClientForm(){
-$("clientForm").reset();
-$("actif").value = "true";
-message("clientMessage", "");
-}
-
-$("resetClientForm").addEventListener("click", resetClientForm);
-
-$("loginForm").addEventListener("submit", async e => {
-e.preventDefault();
-$("loginButton").disabled = true;
-message("loginMessage", "Connexion en cours...", true);
-try{
-const email = $("email").value.trim();
-const password = $("password").value;
-if(!email || !password){
-throw new Error("Veuillez saisir l'adresse e-mail et le mot de passe.");
-}
-const result = await signInWithEmailAndPassword(auth, email, password);
-const profile = await verifyStaff(result.user);
-showPanel(profile);
-message("loginMessage", "Connexion réussie.", true);
-}catch(err){
-console.error(err);
-if(auth.currentUser){
-try{ await signOut(auth); }catch(_){}
-}
-message("loginMessage", err.message || "Connexion impossible.");
-}finally{
-$("loginButton").disabled = false;
-}
-});
-
-$("logout").addEventListener("click", async () => {
-await signOut(auth);
-showLogin();
-});
-
-onAuthStateChanged(auth, async user => {
-if(!user){
-showLogin();
-return;
-}
-try{
-const profile = await verifyStaff(user);
-showPanel(profile);
-}catch(err){
-try{ await signOut(auth); }catch(_){}
-showLogin();
-message("loginMessage", err.message);
-}
-});
-
-async function createAuthAccount(email, password){
-const response = await fetch(
-"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + encodeURIComponent(API_KEY),
-{
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-email,
-password,
-returnSecureToken: true
-})
-}
-);
-const result = await response.json();
-if(!response.ok){
-throw new Error(result.error?.message || "Création du compte impossible.");
-}
-return result.localId;
-}
-
-async function createClientAccount(matricule, code){
-try{
-await createAuthAccount(emailClient(matricule), code);
-}catch(err){
-if(!String(err.message).includes("EMAIL_EXISTS")){
-throw err;
-}
-}
-}
-
-function totals(data){
-const payments = Array.isArray(data.paiements) ? data.paiements : [];
-const paid = payments.reduce((s, p) => s + (p?.statut === "Payé" ? (Number(p.montant) || 0) : 0), 0);
-const total = Number(data.montantTotal) || 0;
-return { paid, remaining: Math.max(0, total - paid) };
-}
-
-async function loadClients(){
-setTableMessage("clientRows", 8, "Chargement...");
-try{
-const snap = await getDocs(collection(db, "clients"));
-const tbody = $("clientRows");
-tbody.innerHTML = "";
-if(snap.empty){
-setTableMessage("clientRows", 8, "Aucun client.");
-return;
-}
-const isAdmin = currentProfile?.role === "admin";
-snap.forEach(s => {
-const d = s.data();
-const t = totals(d);
-const tr = document.createElement("tr");
-const vals = [
-s.id,
-d.nomComplet || "",
-d.equipement || "",
-Number(d.montantTotal) || 0,
-t.paid,
-t.remaining,
-d.actif === false ? "Suspendu" : "Actif"
-];
-vals.forEach((v, i) => {
-const td = document.createElement("td");
-td.textContent = i >= 3 && i <= 5 ? Number(v).toLocaleString("fr-FR") + " FCFA" : String(v);
-tr.appendChild(td);
-});
-const actions = document.createElement("td");
-actions.className = "actions";
-
-const edit = document.createElement("button");
-edit.type = "button";
-edit.className = "secondary";
-edit.textContent = "Modifier";
-edit.onclick = () => {
-$("matricule").value = s.id;
-$("nom").value = d.nomComplet || "";
-$("equipement").value = d.equipement || "";
-$("total").value = d.montantTotal ?? 0;
-$("hebdo").value = d.montantHebdo ?? 0;
-$("code").value = "";
-$("actif").value = String(d.actif !== false);
-$("payMatricule").value = s.id;
-message("clientMessage", "Modification du dossier " + s.id + " (code secret facultatif si inchangé).", true);
-window.scrollTo({ top: 0, behavior: "smooth" });
+const DEFAULT_DB = {
+  "RDM-104": {
+    code: "RDM-104",
+    pin: "1234",
+    name: "Kossi Mensah",
+    equipment: "Congélateur Horizontal 300L",
+    totalWeeks: 32,
+    durationLabel: "32 semaines",
+    paidWeeks: 12,
+    weeklyAmount: 10000,
+    totalAmount: 320000,
+    nextDate: "2026-12-14",
+    paymentMode: "Mobile Money",
+    payments: [
+      { ref: "REC-2026-012", date: "07/12/2026", mode: "Mobile Money", amount: 10000 },
+      { ref: "REC-2026-011", date: "30/11/2026", mode: "Espèces (Bureau d'Ifangni)", amount: 10000 }
+    ]
+  }
 };
 
-actions.append(edit);
-
-if(isAdmin){
-const del = document.createElement("button");
-del.type = "button";
-del.className = "danger";
-del.textContent = "Supprimer";
-del.onclick = async () => {
-if(!confirm("Supprimer le dossier " + s.id + " ?")) return;
-try{
-await deleteDoc(doc(db, "clients", s.id));
-await loadClients();
-}catch(e){
-alert("Suppression impossible : " + e.message);
-}
-};
-actions.append(del);
+function loadDB() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
+    return { ...DEFAULT_DB };
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return { ...DEFAULT_DB };
+  }
 }
 
-tr.appendChild(actions);
-tbody.appendChild(tr);
-});
-}catch(e){
-console.error(e);
-setTableMessage("clientRows", 8, "Erreur de chargement : " + (e.message || "inconnue"));
-}
+function saveDB(db) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
-$("refresh").addEventListener("click", loadClients);
-
-$("clientForm").addEventListener("submit", async e => {
-e.preventDefault();
-const matricule = $("matricule").value.trim().toUpperCase();
-const nom = $("nom").value.trim();
-const equipement = $("equipement").value.trim();
-const code = $("code").value;
-
-if(!matricule || !nom || !equipement){
-message("clientMessage", "Veuillez remplir le matricule, le nom complet et l'équipement.");
-return;
+function formatFCFA(n) {
+  return Math.max(0, Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
 }
 
-$("saveClient").disabled = true;
-try{
-const ref = doc(db, "clients", matricule);
-const old = await getDoc(ref);
-
-if(!old.exists() && code.length < 6){
-throw new Error("Le code secret doit contenir au moins 6 caractères pour un nouveau client.");
+function formatDateFR(isoDate) {
+  if (!isoDate) return "Non définie";
+  const [y, m, d] = isoDate.split("-");
+  if (!y || !m || !d) return isoDate;
+  return `${d}/${m}/${y}`;
 }
 
-if(code.length > 0){
-if(code.length < 6){
-throw new Error("Le code secret doit contenir au moins 6 caractères.");
-}
-await createClientAccount(matricule, code);
-}
-
-const data = {
-nomComplet: nom,
-equipement: equipement,
-montantTotal: Number($("total").value) || 0,
-montantHebdo: Number($("hebdo").value) || 0,
-actif: $("actif").value === "true",
-paiements: old.exists() && Array.isArray(old.data().paiements) ? old.data().paiements : []
-};
-
-await setDoc(ref, data);
-message(
-"clientMessage",
-"Dossier enregistré" + (code.length >= 6 ? " et accès client vérifié/créé (" + emailClient(matricule) + ")." : "."),
-true
-);
-$("code").value = "";
-$("payMatricule").value = matricule;
-await loadClients();
-}catch(err){
-console.error(err);
-message("clientMessage", "Erreur : " + (err.message || "enregistrement impossible."));
-}finally{
-$("saveClient").disabled = false;
-}
-});
-
-$("paymentForm").addEventListener("submit", async e => {
-e.preventDefault();
-const saveBtn = $("savePayment");
-saveBtn.disabled = true;
-try{
-const id = $("payMatricule").value.trim().toUpperCase();
-const semaine = $("semaine").value.trim();
-const rawDate = $("date").value;
-const montant = Number($("montant").value);
-const statut = $("statut").value;
-
-if(!id || !semaine || !rawDate || !montant || montant <= 0){
-throw new Error("Veuillez remplir tous les champs du paiement avec un montant supérieur à 0.");
+function addDaysISO(isoDate, days) {
+  const base = isoDate ? new Date(isoDate + "T12:00:00") : new Date();
+  base.setDate(base.getDate() + days);
+  return base.toISOString().slice(0, 10);
 }
 
-const ref = doc(db, "clients", id);
-const snap = await getDoc(ref);
-if(!snap.exists()){
-throw new Error("Client introuvable.");
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-const parts = rawDate.split("-");
-const formatted = parts.length === 3 ? parts[2] + "/" + parts[1] + "/" + parts[0] : rawDate;
-
-await updateDoc(ref, {
-paiements: arrayUnion({
-semaine,
-date: formatted,
-montant,
-statut
-})
-});
-
-message("paymentMessage", "Paiement enregistré.", true);
-$("montant").value = "";
-await loadClients();
-}catch(err){
-console.error(err);
-message("paymentMessage", "Erreur : " + (err.message || "enregistrement du paiement impossible."));
-}finally{
-saveBtn.disabled = false;
-}
-});
-
-/* --- GESTION DES COLLABORATEURS (ADMIN) --- */
-async function loadCollaborators(){
-setTableMessage("collabRows", 6, "Chargement...");
-try{
-const snap = await getDocs(collection(db, "utilisateurs"));
-const tbody = $("collabRows");
-tbody.innerHTML = "";
-if(snap.empty){
-setTableMessage("collabRows", 6, "Aucun collaborateur.");
-return;
-}
-snap.forEach(s => {
-const d = s.data();
-const tr = document.createElement("tr");
-const fullName = [d.prenom, d.nom].filter(Boolean).join(" ") || s.id;
-const isActive = d.actif !== false;
-
-const cells = [
-fullName,
-d.fonction || "-",
-d.email || "-",
-d.role || "collaborateur",
-isActive ? "Actif" : "Bloqué"
-];
-cells.forEach(val => {
-const td = document.createElement("td");
-td.textContent = String(val);
-tr.appendChild(td);
-});
-
-const actions = document.createElement("td");
-actions.className = "actions";
-
-const toggleBtn = document.createElement("button");
-toggleBtn.type = "button";
-toggleBtn.className = "secondary";
-toggleBtn.textContent = isActive ? "Désactiver" : "Activer";
-toggleBtn.onclick = async () => {
-try{
-await updateDoc(doc(db, "utilisateurs", s.id), { actif: !isActive });
-await loadCollaborators();
-}catch(err){
-alert("Mise à jour impossible : " + err.message);
-}
-};
-
-actions.append(toggleBtn);
-
-if(s.id !== currentProfile.uid){
-const delBtn = document.createElement("button");
-delBtn.type = "button";
-delBtn.className = "danger";
-delBtn.textContent = "Supprimer";
-delBtn.onclick = async () => {
-if(!confirm(`Retirer l'accès de ${fullName} ?`)) return;
-try{
-await deleteDoc(doc(db, "utilisateurs", s.id));
-await loadCollaborators();
-}catch(err){
-alert("Suppression impossible : " + err.message);
-}
-};
-actions.append(delBtn);
+function recalcPlan() {
+  const weeks = parseInt(document.getElementById("durationWeeks").value, 10) || 32;
+  const total = parseFloat(document.getElementById("totalAmount").value) || 0;
+  let paidWeeks = parseInt(document.getElementById("paidWeeks").value, 10) || 0;
+  if (paidWeeks > weeks) {
+    paidWeeks = weeks;
+    document.getElementById("paidWeeks").value = weeks;
+  }
+  const weekly = Math.round(total / weeks);
+  document.getElementById("weeklyAmount").value = weekly;
+  updateSummaryBox(weeks, total, paidWeeks, weekly);
 }
 
-tr.appendChild(actions);
-tbody.appendChild(tr);
-});
-}catch(err){
-console.error(err);
-setTableMessage("collabRows", 6, "Erreur de chargement : " + (err.message || "inconnue"));
-}
-}
-
-$("collabForm").addEventListener("submit", async e => {
-e.preventDefault();
-const nom = $("collabNom").value.trim();
-const prenom = $("collabPrenom").value.trim();
-const fonction = $("collabFonction").value.trim();
-const role = $("collabRole").value;
-const email = $("collabEmail").value.trim().toLowerCase();
-const password = $("collabPassword").value;
-
-if(!nom || !prenom || !fonction || !email || password.length < 6){
-message("collabMessage", "Veuillez remplir tous les champs (mot de passe de 6 caractères minimum).");
-return;
+function recalcFromWeekly() {
+  const weeks = parseInt(document.getElementById("durationWeeks").value, 10) || 32;
+  const weekly = parseFloat(document.getElementById("weeklyAmount").value) || 0;
+  let paidWeeks = parseInt(document.getElementById("paidWeeks").value, 10) || 0;
+  if (paidWeeks > weeks) paidWeeks = weeks;
+  const total = weekly * weeks;
+  document.getElementById("totalAmount").value = total;
+  updateSummaryBox(weeks, total, paidWeeks, weekly);
 }
 
-$("saveCollab").disabled = true;
-message("collabMessage", "Création du compte collaborateur...", true);
-try{
-const newUid = await createAuthAccount(email, password);
-await setDoc(doc(db, "utilisateurs", newUid), {
-nom,
-prenom,
-fonction,
-role,
-email,
-actif: true
-});
-message("collabMessage", `Collaborateur ${prenom} ${nom} ajouté avec succès.`, true);
-$("collabForm").reset();
-await loadCollaborators();
-}catch(err){
-console.error(err);
-message("collabMessage", "Erreur : " + (err.message || "création impossible."));
-}finally{
-$("saveCollab").disabled = false;
+function updateSummaryBox(weeks, total, paidWeeks, weekly) {
+  const paid = Math.min(total, paidWeeks * weekly);
+  const remain = Math.max(0, total - paid);
+  const leftWeeks = Math.max(0, weeks - paidWeeks);
+  document.getElementById("calcPaid").textContent = formatFCFA(paid);
+  document.getElementById("calcRemain").textContent = formatFCFA(remain);
+  document.getElementById("calcLeftWeeks").textContent = leftWeeks + " / " + weeks;
 }
-});
+
+function saveDossier(e) {
+  e.preventDefault();
+  const db = loadDB();
+  const code = document.getElementById("code").value.trim().toUpperCase();
+  const pin = document.getElementById("pin").value.trim();
+  const name = document.getElementById("name").value.trim();
+  const equipment = document.getElementById("equipment").value.trim();
+  const selectEl = document.getElementById("durationWeeks");
+  const totalWeeks = parseInt(selectEl.value, 10);
+  const durationLabel = selectEl.options[selectEl.selectedIndex].dataset.label;
+  const totalAmount = parseFloat(document.getElementById("totalAmount").value) || 0;
+  const weeklyAmount = parseFloat(document.getElementById("weeklyAmount").value) || 0;
+  const paidWeeks = Math.min(totalWeeks, parseInt(document.getElementById("paidWeeks").value, 10) || 0);
+  const nextDate = document.getElementById("nextDate").value;
+  const paymentMode = document.getElementById("paymentMode").value;
+
+  const existingPayments = db[code]?.payments || [];
+
+  db[code] = {
+    code,
+    pin,
+    name,
+    equipment,
+    totalWeeks,
+    durationLabel,
+    paidWeeks,
+    weeklyAmount,
+    totalAmount,
+    nextDate,
+    paymentMode,
+    payments: existingPayments
+  };
+
+  saveDB(db);
+  renderAdmin();
+  showToast("Dossier " + code + " enregistré");
+}
+
+function editDossier(code) {
+  const db = loadDB();
+  const u = db[code];
+  if (!u) return;
+
+  document.getElementById("formTitle").textContent = "Modifier " + u.code + " — " + u.name;
+  document.getElementById("code").value = u.code;
+  document.getElementById("pin").value = u.pin;
+  document.getElementById("name").value = u.name;
+  document.getElementById("equipment").value = u.equipment;
+  document.getElementById("durationWeeks").value = String(u.totalWeeks);
+  document.getElementById("totalAmount").value = u.totalAmount;
+  document.getElementById("weeklyAmount").value = u.weeklyAmount;
+  document.getElementById("paidWeeks").value = u.paidWeeks;
+  document.getElementById("nextDate").value = u.nextDate || "";
+  document.getElementById("paymentMode").value = u.paymentMode || "Mobile Money";
+
+  updateSummaryBox(u.totalWeeks, u.totalAmount, u.paidWeeks, u.weeklyAmount);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function recordInstallment(code) {
+  const db = loadDB();
+  const u = db[code];
+  if (!u) return;
+  if (u.paidWeeks >= u.totalWeeks) {
+    showToast("Toutes les échéances sont déjà réglées");
+    return;
+  }
+
+  u.paidWeeks += 1;
+  const todayFR = new Date().toLocaleDateString("fr-FR");
+  const refNum = "REC-" + new Date().getFullYear() + "-" + String(u.paidWeeks).padStart(3, "0");
+
+  u.payments = u.payments || [];
+  u.payments.unshift({
+    ref: refNum,
+    date: todayFR,
+    mode: u.paymentMode || "Mobile Money",
+    amount: u.weeklyAmount
+  });
+
+  if (u.nextDate) {
+    u.nextDate = addDaysISO(u.nextDate, 7);
+  }
+
+  saveDB(db);
+  renderAdmin();
+  showToast("Échéance #" + u.paidWeeks + " validée pour " + u.code);
+}
+
+function deleteDossier(code) {
+  if (!confirm("Supprimer le dossier " + code + " ?")) return;
+  const db = loadDB();
+  delete db[code];
+  saveDB(db);
+  renderAdmin();
+  showToast("Dossier supprimé");
+}
+
+function resetForm() {
+  document.getElementById("formTitle").textContent = "Configurer un dossier client";
+  document.getElementById("dossierForm").reset();
+  document.getElementById("durationWeeks").value = "32";
+  document.getElementById("totalAmount").value = "320000";
+  document.getElementById("weeklyAmount").value = "10000";
+  document.getElementById("paidWeeks").value = "0";
+  document.getElementById("nextDate").value = addDaysISO(new Date().toISOString().slice(0, 10), 7);
+  recalcPlan();
+}
+
+function renderAdmin() {
+  const db = loadDB();
+  const list = Object.values(db);
+
+  let totalEngaged = 0;
+  let totalPaid = 0;
+  let totalRemain = 0;
+
+  list.forEach(u => {
+    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
+    const remain = Math.max(0, u.totalAmount - paid);
+    totalEngaged += u.totalAmount;
+    totalPaid += paid;
+    totalRemain += remain;
+  });
+
+  document.getElementById("kpiClients").textContent = list.length;
+  document.getElementById("kpiTotal").textContent = formatFCFA(totalEngaged);
+  document.getElementById("kpiPaid").textContent = formatFCFA(totalPaid);
+  document.getElementById("kpiRemain").textContent = formatFCFA(totalRemain);
+
+  const tbody = document.getElementById("adminTableBody");
+  tbody.innerHTML = list.map(u => {
+    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
+    const remain = Math.max(0, u.totalAmount - paid);
+    return `
+      <tr>
+        <td>
+          <strong>${u.name}</strong><br>
+          <span style="font-size:12px;color:#64748b">${u.code} • ${u.equipment}</span>
+        </td>
+        <td>
+          <span class="plan-badge">${u.durationLabel || (u.totalWeeks + " semaines")}</span><br>
+          <span style="font-size:12px;color:#64748b">${u.paidWeeks} / ${u.totalWeeks} réglées</span>
+        </td>
+        <td class="tabular">
+          <strong>${formatFCFA(u.weeklyAmount)}</strong><br>
+          <span style="font-size:12px;color:#c2410c">Prochaine : ${formatDateFR(u.nextDate)}</span>
+        </td>
+        <td class="tabular"><strong>${formatFCFA(remain)}</strong></td>
+        <td>
+          <div class="row-actions">
+          function deleteDossier(code) {
+  if (!confirm("Supprimer le dossier " + code + " ?")) return;
+  const db = loadDB();
+  delete db[code];
+  saveDB(db);
+  renderAdmin();
+  showToast("Dossier supprimé");
+}
+
+function resetForm() {
+  document.getElementById("formTitle").textContent = "Configurer un dossier client";
+  document.getElementById("dossierForm").reset();
+  document.getElementById("durationWeeks").value = "32";
+  document.getElementById("totalAmount").value = "320000";
+  document.getElementById("weeklyAmount").value = "10000";
+  document.getElementById("paidWeeks").value = "0";
+  document.getElementById("nextDate").value = addDaysISO(new Date().toISOString().slice(0, 10), 7);
+  recalcPlan();
+}
+
+function renderAdmin() {
+  const db = loadDB();
+  const list = Object.values(db);
+
+  let totalEngaged = 0;
+  let totalPaid = 0;
+  let totalRemain = 0;
+
+  list.forEach(u => {
+    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
+    const remain = Math.max(0, u.totalAmount - paid);
+    totalEngaged += u.totalAmount;
+    totalPaid += paid;
+    totalRemain += remain;
+  });
+
+  document.getElementById("kpiClients").textContent = list.length;
+  document.getElementById("kpiTotal").textContent = formatFCFA(totalEngaged);
+  document.getElementById("kpiPaid").textContent = formatFCFA(totalPaid);
+  document.getElementById("kpiRemain").textContent = formatFCFA(totalRemain);
+
+  const tbody = document.getElementById("adminTableBody");
+  tbody.innerHTML = list.map(u => {
+    const paid = Math.min(u.totalAmount, u.paidWeeks * u.weeklyAmount);
+    const remain = Math.max(0, u.totalAmount - paid);
+    return `
+      <tr>
+        <td>
+          <strong>${u.name}</strong><br>
+          <span style="font-size:12px;color:#64748b">${u.code} • ${u.equipment}</span>
+        </td>
+        <td>
+          <span class="plan-badge">${u.durationLabel || (u.totalWeeks + " semaines")}</span><br>
+          <span style="font-size:12px;color:#64748b">${u.paidWeeks} / ${u.totalWeeks} réglées</span>
+        </td>
+        <td class="tabular">
+          <strong>${formatFCFA(u.weeklyAmount)}</strong><br>
+          <span style="font-size:12px;color:#c2410c">Prochaine : ${formatDateFR(u.nextDate)}</span>
+        </td>
+        <td class="tabular"><strong>${formatFCFA(remain)}</strong></td>
+        <td>
+          <div class="row-actions">
+            <button class="btn btn-green" style="padding:6px 10px;font-size:12px" onclick="recordInstallment('${u.code}')" title="Valider 1 échéance">+1 Payé</button>
+            <button class="btn btn-light" style="padding:6px 10px;font-size:12px" onclick="editDossier('${u.code}')">Modifier</button>
+            <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="deleteDossier('${u.code}')">×</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+resetForm();
+renderAdmin();
 </script>
 </body>
-  </html>
-  
+</html>
