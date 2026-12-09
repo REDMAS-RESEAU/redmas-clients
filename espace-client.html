@@ -13,8 +13,6 @@
 <style>
 :root {
   --navy: #0f233d;
-  --navy-mid: #163356;
-  --navy-light: #1e4370;
   --orange: #f58220;
   --orange-hover: #e06d0c;
   --bg: #f8fafc;
@@ -35,7 +33,6 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
 }
 a { text-decoration: none; color: inherit; }
 button, input { font: inherit; }
@@ -43,7 +40,6 @@ button, input { font: inherit; }
 .hidden { display: none !important; }
 .tabular { font-variant-numeric: tabular-nums; }
 
-/* TOPBAR */
 header {
   background: var(--navy);
   color: var(--white);
@@ -59,316 +55,112 @@ header {
   justify-content: space-between;
   gap: 16px;
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
+.brand { display: flex; align-items: center; gap: 11px; }
 .brand-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 38px; height: 38px; border-radius: 11px;
   background: linear-gradient(135deg, var(--orange), #ff9f43);
-  color: var(--white);
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 18px;
+  color: var(--white); display: grid; place-items: center;
+  font-weight: 800; font-size: 18px;
 }
-.brand strong { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; display: block; line-height: 1.1; }
+.brand strong { font-size: 18px; font-weight: 800; display: block; line-height: 1.1; }
 .brand small { font-size: 10px; color: #94a3b8; letter-spacing: 1.6px; font-weight: 600; }
-
 .top-actions { display: flex; align-items: center; gap: 12px; }
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 18px;
-  border-radius: 10px;
-  border: 0;
-  font-weight: 600;
-  font-size: 13.5px;
-  cursor: pointer;
-  transition: 0.2s;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 11px 18px; border-radius: 10px;
+  border: 0; font-weight: 600; font-size: 13.5px; cursor: pointer; transition: 0.2s;
 }
 .btn:hover { transform: translateY(-1px); }
-.btn-orange {
-  background: var(--orange);
-  color: var(--white);
-  box-shadow: 0 6px 18px rgba(245, 130, 32, 0.25);
-}
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn-orange { background: var(--orange); color: var(--white); }
 .btn-orange:hover { background: var(--orange-hover); }
-.btn-ghost {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--white);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-.btn-light {
-  background: #f1f5f9;
-  color: var(--navy);
-  border: 1px solid var(--border);
-}
-.btn-light:hover { background: #e2e8f0; }
+.btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.14); }
+.btn-light { background: #f1f5f9; color: var(--navy); border: 1px solid var(--border); }
 
-/* LOGIN SCREEN */
-.login-wrap {
-  min-height: calc(100vh - 72px);
-  display: grid;
-  place-items: center;
-  padding: 40px 16px;
-}
+.login-wrap { min-height: calc(100vh - 72px); display: grid; place-items: center; padding: 40px 16px; }
 .login-card {
-  width: 100%;
-  max-width: 440px;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 36px 30px;
-  box-shadow: var(--shadow-md);
+  width: 100%; max-width: 440px; background: var(--white);
+  border: 1px solid var(--border); border-radius: 22px;
+  padding: 36px 30px; box-shadow: var(--shadow-md);
 }
-.login-card h1 {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--navy);
-  margin-bottom: 6px;
-}
-.login-card p.sub {
-  font-size: 14px;
-  color: var(--muted);
-  margin-bottom: 24px;
-}
+.login-card h1 { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+.login-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
 .field { margin-bottom: 18px; }
-.field label {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--navy);
-  margin-bottom: 7px;
-}
+.field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 7px; }
 .field input {
-  width: 100%;
-  padding: 13px 15px;
-  border-radius: 11px;
-  border: 1px solid #cbd5e1;
-  font-size: 14.5px;
-  color: var(--text);
-  outline: none;
-  transition: 0.2s;
+  width: 100%; padding: 13px 15px; border-radius: 11px;
+  border: 1px solid #cbd5e1; font-size: 14.5px; color: var(--text); outline: none;
 }
-.field input:focus {
-  border-color: var(--navy);
-  box-shadow: 0 0 0 3px rgba(15, 35, 61, 0.08);
-}
-.demo-box {
-  margin-top: 20px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: #f1f5f9;
-  font-size: 12.5px;
-  color: #475569;
-}
-.demo-box strong { color: var(--navy); }
 .error-msg {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
-  padding: 10px 13px;
-  border-radius: 10px;
-  font-size: 13px;
-  margin-bottom: 16px;
+  background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+  padding: 10px 13px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;
 }
 
-/* DASHBOARD */
 .dashboard { padding: 36px 0 64px; }
 .dash-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 28px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 28px;
 }
 .dash-header h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
 .dash-header p { font-size: 14px; color: var(--muted); }
 .status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--green-bg);
-  color: #047857;
-  font-size: 12.5px;
-  font-weight: 700;
-  padding: 7px 14px;
-  border-radius: 30px;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--green-bg); color: #047857;
+  font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 30px;
 }
-
-.dash-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 24px;
-  margin-bottom: 28px;
-}
-
-/* VIRTUAL CARD */
+.dash-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; margin-bottom: 28px; }
 .v-card {
   background: radial-gradient(circle at top right, #1e4370 0%, var(--navy) 70%);
-  color: var(--white);
-  border-radius: 22px;
-  padding: 28px;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 250px;
+  color: var(--white); border-radius: 22px; padding: 28px; box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 250px;
 }
 .v-top { display: flex; justify-content: space-between; align-items: center; }
-.v-chip {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  color: #ffad60;
-  text-transform: uppercase;
-}
-.v-code {
-  font-size: 12.5px;
-  color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.08);
-  padding: 4px 10px;
-  border-radius: 8px;
-}
+.v-chip { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #ffad60; text-transform: uppercase; }
+.v-code { font-size: 12.5px; color: #cbd5e1; background: rgba(255, 255, 255, 0.08); padding: 4px 10px; border-radius: 8px; }
 .v-equip { font-size: 20px; font-weight: 800; margin-top: 18px; }
 .v-sub { font-size: 13px; color: #cbd5e1; margin-bottom: 22px; }
-.v-amounts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
+.v-amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .v-amounts small { display: block; font-size: 11px; color: #94a3b8; text-transform: uppercase; }
 .v-amounts strong { font-size: 20px; font-weight: 800; }
 
-/* SUMMARY PANEL */
-.panel {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 26px;
-  box-shadow: var(--shadow-sm);
+.panel, .table-wrap {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 20px; padding: 26px; box-shadow: var(--shadow-sm);
 }
 .panel h2 { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 16px; }
-.progress-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--navy);
-  margin-bottom: 8px;
-}
-.progress-track {
-  width: 100%;
-  height: 10px;
-  background: #e2e8f0;
-  border-radius: 99px;
-  overflow: hidden;
-  margin-bottom: 22px;
-}
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--green), #34d399);
-  border-radius: 99px;
-  transition: width 0.4s ease;
-}
+.progress-meta { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), #34d399); border-radius: 99px; transition: width 0.4s ease; }
 .next-box {
-  background: #fff7ed;
-  border: 1px solid rgba(245, 130, 32, 0.25);
-  border-radius: 14px;
-  padding: 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  background: #fff7ed; border: 1px solid rgba(245, 130, 32, 0.25);
+  border-radius: 14px; padding: 16px; display: flex; justify-content: space-between;
+  align-items: center; gap: 12px; flex-wrap: wrap;
 }
 .next-box small { color: #9a3412; font-weight: 700; font-size: 11.5px; text-transform: uppercase; display: block; }
 .next-box strong { color: var(--navy); font-size: 18px; font-weight: 800; }
 
-/* TABLE */
-.table-wrap {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 26px;
-  box-shadow: var(--shadow-sm);
-  overflow-x: auto;
-}
+.table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; min-width: 560px; }
 th {
-  text-align: left;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--muted);
-  padding: 0 12px 14px;
-  border-bottom: 1px solid var(--border);
+  text-align: left; font-size: 11.5px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted); padding: 0 12px 14px; border-bottom: 1px solid var(--border);
 }
-td {
-  padding: 15px 12px;
-  font-size: 14px;
-  border-bottom: 1px solid #f1f5f9;
-  vertical-align: middle;
-}
+td { padding: 15px 12px; font-size: 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
 tr:last-child td { border-bottom: 0; }
-.badge-ok {
-  background: var(--green-bg);
-  color: #047857;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 20px;
-}
+.badge-ok { background: var(--green-bg); color: #047857; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
 
-/* RECEIPT MODAL */
 .modal-bg {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 35, 61, 0.55);
-  backdrop-filter: blur(4px);
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  z-index: 200;
+  position: fixed; inset: 0; background: rgba(15, 35, 61, 0.55);
+  backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 200;
 }
-.receipt {
-  width: 100%;
-  max-width: 460px;
-  background: var(--white);
-  border-radius: 20px;
-  padding: 28px;
-  box-shadow: var(--shadow-lg);
-}
-.receipt-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px dashed #cbd5e1;
-  padding-bottom: 16px;
-  margin-bottom: 18px;
-}
-.receipt-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 14px;
-  margin: 10px 0;
-}
+.receipt { width: 100%; max-width: 460px; background: var(--white); border-radius: 20px; padding: 28px; box-shadow: var(--shadow-lg); }
+.receipt-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 16px; margin-bottom: 18px; }
+.receipt-row { display: flex; justify-content: space-between; font-size: 14px; margin: 10px 0; }
 .receipt-row span:first-child { color: var(--muted); }
 .receipt-row strong { color: var(--navy); }
 .receipt-actions { display: flex; gap: 10px; margin-top: 22px; }
 
-@media (max-width: 860px) {
-  .dash-grid { grid-template-columns: 1fr; }
-}
+@media (max-width: 860px) { .dash-grid { grid-template-columns: 1fr; } }
 @media print {
   header, .dashboard, .receipt-actions { display: none !important; }
   .modal-bg { position: static; background: none; padding: 0; }
@@ -394,36 +186,27 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </header>
 
-<!-- CONNEXION -->
 <main id="loginSection" class="login-wrap">
   <div class="login-card">
     <h1>Connexion Client</h1>
     <p class="sub">Consultez votre équipement, votre avancement et vos reçus.</p>
 
-    <div id="loginError" class="error-msg hidden">
-      Identifiant ou code d'accès incorrect. Vérifiez votre saisie.
-    </div>
+    <div id="loginError" class="error-msg hidden"></div>
 
     <form onsubmit="handleLogin(event)">
       <div class="field">
-        <label for="clientId">Code Client ou Téléphone</label>
-        <input type="text" id="clientId" placeholder="Ex. RDM-104 ou 0169108343" required>
+        <label for="clientId">Code Client / Matricule</label>
+        <input type="text" id="clientId" placeholder="Ex. RDM-104" required>
       </div>
       <div class="field">
-        <label for="clientPin">Code PIN / Mot de passe</label>
+        <label for="clientPin">Code secret / PIN</label>
         <input type="password" id="clientPin" placeholder="••••" required>
       </div>
-      <button type="submit" class="btn btn-orange" style="width:100%">Accéder à mon espace →</button>
+      <button type="submit" id="loginSubmitBtn" class="btn btn-orange" style="width:100%">Accéder à mon espace →</button>
     </form>
-
-    <div class="demo-box">
-      <strong>Compte démo disponible :</strong><br>
-      Identifiant : <code>RDM-104</code> &nbsp;|&nbsp; PIN : <code>1234</code>
-    </div>
   </div>
 </main>
 
-<!-- TABLEAU DE BORD -->
 <main id="dashSection" class="dashboard hidden">
   <div class="container">
     <div class="dash-header">
@@ -431,18 +214,18 @@ tr:last-child td { border-bottom: 0; }
         <h1 id="welcomeTitle">Bonjour, Client</h1>
         <p id="clientMeta">Bureau d'Ifangni • Dossier actif</p>
       </div>
-      <span class="status-pill">● Échéancier à jour</span>
+      <span class="status-pill">● Échéancier synchronisé</span>
     </div>
 
     <div class="dash-grid">
       <div class="v-card">
         <div class="v-top">
           <span class="v-chip">REDMAS CARTE ÉQUIPEMENT</span>
-          <span id="cardCode" class="v-code">RDM-104</span>
+          <span id="cardCode" class="v-code"></span>
         </div>
         <div>
-          <div id="equipName" class="v-equip">Congélateur Horizontal 300L</div>
-          <div id="planInfo" class="v-sub">Plan hebdomadaire sur 32 semaines</div>
+          <div id="equipName" class="v-equip"></div>
+          <div id="planInfo" class="v-sub"></div>
         </div>
         <div class="v-amounts tabular">
           <div>
@@ -468,7 +251,7 @@ tr:last-child td { border-bottom: 0; }
 
         <div class="next-box tabular">
           <div>
-            <small id="nextDateText">Prochaine échéance : Lundi</small>
+            <small id="nextDateText">Prochaine échéance</small>
             <strong id="nextAmountText">0 FCFA</strong>
           </div>
           <a href="index.html#contact" class="btn btn-orange">Contacter REDMAS</a>
@@ -495,7 +278,6 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </main>
 
-<!-- REÇU -->
 <div id="receiptModal" class="modal-bg hidden" onclick="closeReceipt(event)">
   <div class="receipt" onclick="event.stopPropagation()">
     <div class="receipt-head">
@@ -513,46 +295,73 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </div>
 
-<script>
-const CLIENTS = {
-  "RDM-104": {
-    pin: "1234",
-    name: "Kossi Mensah",
-    code: "RDM-104",
-    equipment: "Congélateur Horizontal 300L",
-    totalWeeks: 32,
-    paidWeeks: 12,
-    weeklyAmount: 10000,
-    totalAmount: 320000,
-    nextDate: "Lundi 14 Décembre 2026",
-    payments: [
-      { ref: "REC-2026-012", date: "07/12/2026", mode: "Mobile Money", amount: 10000 },
-      { ref: "REC-2026-011", date: "30/11/2026", mode: "Espèces (Ifangni)", amount: 10000 },
-      { ref: "REC-2026-010", date: "23/11/2026", mode: "Mobile Money", amount: 10000 }
-    ]
-  }
-};
+<script type="module">
+import { db, doc, getDoc } from "./firebase.js";
 
 let currentClient = null;
 
 function formatFCFA(n) {
-  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+  return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
 }
 
-function handleLogin(e) {
-  e.preventDefault();
-  const id = document.getElementById("clientId").value.trim().toUpperCase();
-  const pin = document.getElementById("clientPin").value.trim();
-  const user = CLIENTS[id];
+function formatDateFR(value) {
+  if (!value) return "À définir";
+  const parts = String(value).split("-");
+  if (parts.length !== 3) return value;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
 
-  if (!user || user.pin !== pin) {
-    document.getElementById("loginError").classList.remove("hidden");
-    return;
-  }
+function showError(msg) {
+  const el = document.getElementById("loginError");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+window.handleLogin = async function(e) {
+  e.preventDefault();
+  const code = document.getElementById("clientId").value.trim().toUpperCase();
+  const pin = document.getElementById("clientPin").value.trim();
+  const btn = document.getElementById("loginSubmitBtn");
 
   document.getElementById("loginError").classList.add("hidden");
-  renderDashboard(user);
-}
+  btn.disabled = true;
+  btn.textContent = "Vérification...";
+
+  try {
+    const snap = await getDoc(doc(db, "clients", code));
+    if (!snap.exists()) {
+      showError("Aucun dossier trouvé avec ce code client.");
+      return;
+    }
+
+    const d = snap.data();
+    const savedPin = String(d.pin || d.codeSecret || "").trim();
+    if (!savedPin || savedPin !== pin) {
+      showError("Code secret / PIN incorrect.");
+      return;
+    }
+
+    const user = {
+      code: snap.id,
+      name: d.name || d.nomComplet || snap.id,
+      equipment: d.equipment || d.equipement || "Équipement REDMAS",
+      totalWeeks: Number(d.totalWeeks ?? d.nombreEcheances ?? 32),
+      paidWeeks: Number(d.paidWeeks ?? d.echeancesPayees ?? 0),
+      weeklyAmount: Number(d.weeklyAmount ?? d.montantHebdomadaire ?? 0),
+      totalAmount: Number(d.totalAmount ?? d.montantTotal ?? 0),
+      nextDate: d.nextDate || "",
+      payments: Array.isArray(d.payments) ? d.payments : []
+    };
+
+    renderDashboard(user);
+  } catch (err) {
+    console.error(err);
+    showError("Erreur de connexion à la base : " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Accéder à mon espace →";
+  }
+};
 
 function renderDashboard(user) {
   currentClient = user;
@@ -560,9 +369,9 @@ function renderDashboard(user) {
   document.getElementById("dashSection").classList.remove("hidden");
   document.getElementById("logoutBtn").classList.remove("hidden");
 
-  const paid = user.paidWeeks * user.weeklyAmount;
+  const paid = Math.min(user.totalAmount, user.paidWeeks * user.weeklyAmount);
   const remain = Math.max(0, user.totalAmount - paid);
-  const pct = Math.round((user.paidWeeks / user.totalWeeks) * 100);
+  const pct = user.totalWeeks > 0 ? Math.min(100, Math.round((user.paidWeeks / user.totalWeeks) * 100)) : 0;
 
   document.getElementById("welcomeTitle").textContent = "Bonjour, " + user.name;
   document.getElementById("clientMeta").textContent = "Dossier " + user.code + " • Bureau d'Ifangni";
@@ -576,24 +385,29 @@ function renderDashboard(user) {
   document.getElementById("percentText").textContent = pct + " %";
   document.getElementById("progressBar").style.width = pct + "%";
 
-  document.getElementById("nextDateText").textContent = "Prochaine échéance : " + user.nextDate;
+  document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
   document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
 
   const tbody = document.getElementById("txBody");
-  tbody.innerHTML = user.payments.map((p, idx) => `
-    <tr>
-      <td><strong>${p.ref}</strong></td>
-      <td>${p.date}</td>
-      <td>${p.mode}</td>
-      <td class="tabular"><strong>${formatFCFA(p.amount)}</strong></td>
-      <td><span class="badge-ok">Validé</span></td>
-      <td><button class="btn btn-light" style="padding:7px 12px;font-size:12px" onclick="openReceipt(${idx})">Voir reçu</button></td>
-    </tr>
-  `).join("");
+  if (!user.payments.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun versement enregistré pour l'instant.</td></tr>`;
+  } else {
+    tbody.innerHTML = user.payments.map((p, idx) => `
+      <tr>
+        <td><strong>${p.ref || "-"}</strong></td>
+        <td>${p.date || "-"}</td>
+        <td>${p.mode || "-"}</td>
+        <td class="tabular"><strong>${formatFCFA(p.amount)}</strong></td>
+        <td><span class="badge-ok">Validé</span></td>
+        <td><button class="btn btn-light" style="padding:7px 12px;font-size:12px" onclick="openReceipt(${idx})">Voir reçu</button></td>
+      </tr>
+    `).join("");
+  }
 }
 
-function openReceipt(idx) {
+window.openReceipt = function(idx) {
   const p = currentClient.payments[idx];
+  if (!p) return;
   document.getElementById("receiptContent").innerHTML = `
     <div class="receipt-row"><span>Référence</span><strong>${p.ref}</strong></div>
     <div class="receipt-row"><span>Client</span><strong>${currentClient.name} (${currentClient.code})</strong></div>
@@ -606,25 +420,24 @@ function openReceipt(idx) {
     </div>
   `;
   document.getElementById("receiptModal").classList.remove("hidden");
-}
+};
 
-function hideReceipt() {
+window.hideReceipt = function() {
   document.getElementById("receiptModal").classList.add("hidden");
-}
+};
 
-function closeReceipt(e) {
-  if (e.target.id === "receiptModal") hideReceipt();
-}
+window.closeReceipt = function(e) {
+  if (e.target.id === "receiptModal") window.hideReceipt();
+};
 
-function logout() {
+window.logout = function() {
   currentClient = null;
   document.getElementById("dashSection").classList.add("hidden");
   document.getElementById("logoutBtn").classList.add("hidden");
   document.getElementById("loginSection").classList.remove("hidden");
   document.getElementById("clientId").value = "";
   document.getElementById("clientPin").value = "";
-}
+};
 </script>
 </body>
-          </html>
-          
+</html>
