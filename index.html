@@ -36,15 +36,16 @@ button{font:inherit;cursor:pointer}
 
 /* NAVIGATION */
 header{
-  background:var(--navy);
+  background:linear-gradient(90deg,#0c203b 0%,var(--navy) 55%,#143861 100%);
   color:white;
   position:sticky;
   top:0;
   z-index:100;
-  box-shadow:0 4px 20px #071b3030;
+  box-shadow:0 6px 24px rgba(7,27,48,.28);
+  border-bottom:1px solid rgba(255,255,255,.1);
 }
 .nav{
-  min-height:76px;
+  min-height:78px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -53,21 +54,22 @@ header{
 .logo{
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:11px;
 }
 .logo-icon{
-  width:43px;height:43px;
-  background:var(--orange);
+  width:45px;height:45px;
+  background:linear-gradient(135deg,var(--orange),#ff9f43);
   color:white;
   display:grid;
   place-items:center;
-  border-radius:12px;
-  font-size:21px;
+  border-radius:13px;
+  font-size:22px;
   font-weight:bold;
+  box-shadow:0 6px 16px rgba(245,130,32,.35);
 }
 .logo strong{font-size:23px;letter-spacing:1px}
-.logo small{display:block;color:#d3dfec;font-size:10px;letter-spacing:2px}
-.nav-links{display:flex;align-items:center;gap:23px}
+.logo small{display:block;color:#d3dfec;font-size:10px;letter-spacing:1.8px}
+.nav-links{display:flex;align-items:center;gap:22px}
 .nav-links a{font-size:13px;color:#e5edf7}
 .nav-links a:hover{color:#ffad60}
 .btn{
@@ -75,26 +77,40 @@ header{
   justify-content:center;
   align-items:center;
   padding:12px 20px;
-  border-radius:9px;
+  border-radius:10px;
   border:0;
   font-weight:bold;
   font-size:13px;
   transition:.2s;
 }
 .btn:hover{transform:translateY(-2px)}
-.btn-orange{background:var(--orange);color:white}
+.btn-orange{
+  background:linear-gradient(135deg,var(--orange),#ff9436);
+  color:white;
+  box-shadow:0 8px 20px rgba(245,130,32,.28);
+}
 .btn-white{background:white;color:var(--navy)}
-.btn-outline{border:1px solid #ffffff80;color:white}
+.btn-outline{
+  border:1px solid rgba(255,255,255,.55);
+  color:white;
+  background:rgba(255,255,255,.06);
+}
 .menu-btn{
-  display:none;background:none;border:0;
-  color:white;font-size:26px;
+  display:none;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:10px;
+  padding:4px 10px;
+  color:white;font-size:24px;
 }
 
-/* HERO */
+/* HERO ENRICHI */
 .hero{
-  background:linear-gradient(120deg,#102b4e,#1c4978);
+  background:
+    radial-gradient(circle at 88% 20%, rgba(15,118,110,.36), transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(245,130,32,.22), transparent 45%),
+    linear-gradient(125deg,#0d2340 0%,#163c68 55%,#1b4b7e 100%);
   color:white;
-  padding:85px 0 95px;
+  padding:74px 0 96px;
   position:relative;
   overflow:hidden;
 }
@@ -102,38 +118,82 @@ header{
   content:"";
   position:absolute;
   width:420px;height:420px;
-  border:70px solid #ffffff09;
+  border:65px solid #ffffff08;
   border-radius:50%;
-  right:-100px;top:-120px;
+  right:-110px;top:-110px;
 }
 .hero-content{
   position:relative;z-index:2;
-  max-width:720px;
+  max-width:780px;
 }
 .tag{
   display:inline-block;
-  padding:7px 13px;
-  background:#ffffff15;
-  border:1px solid #ffffff30;
-  color:#ffd0a5;
+  padding:7px 14px;
+  background:rgba(245,130,32,.18);
+  border:1px solid rgba(255,173,96,.45);
+  color:#ffd6ad;
   border-radius:30px;
-  font-size:12px;
-  margin-bottom:22px;
+  font-size:11.5px;
+  font-weight:bold;
+  letter-spacing:.6px;
+  margin-bottom:18px;
 }
 .hero h1{
-  font-size:clamp(34px,6vw,57px);
-  line-height:1.13;
-  margin-bottom:22px;
+  font-size:clamp(32px,5.6vw,54px);
+  line-height:1.14;
+  margin-bottom:18px;
 }
 .hero h1 span{color:#ff9a45}
-.hero p{
-  max-width:650px;
+.hero-def{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  border-left:4px solid var(--orange);
+  border-radius:14px;
+  padding:14px 16px;
+  margin-bottom:20px;
+  color:#eef5fc;
+  font-size:14px;
+}
+.hero-def strong{
+  display:block;
+  color:#ffad60;
+  font-size:13px;
+  margin-bottom:4px;
+}
+.hero p.sub-lead{
+  max-width:700px;
   color:#dce7f3;
-  font-size:16px;
-  margin-bottom:28px;
+  font-size:15.5px;
+  margin-bottom:24px;
+}
+.hero-highlights{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:26px;
+}
+.hero-chip{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);
+  color:#f1f7fe;
+  padding:7px 12px;
+  border-radius:99px;
+  font-size:12px;
+  font-weight:bold;
+}
+.hero-chip.emerald{
+  background:rgba(16,185,129,.18);
+  border-color:rgba(52,211,153,.45);
+  color:#a7f3d0;
 }
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
-.hero-note{margin-top:25px;color:#b9cbe0;font-size:12px}
+.hero-note{
+  margin-top:22px;
+  color:#c6d7ea;
+  font-size:12.5px;
+  border-top:1px solid rgba(255,255,255,.12);
+  padding-top:14px;
+}
 
 /* STATS */
 .stats{
@@ -149,7 +209,10 @@ header{
   border-radius:13px;
   box-shadow:0 8px 28px #102b4e12;
   text-align:center;
+  border-bottom:3px solid var(--orange);
 }
+.stat:nth-child(2){border-bottom-color:var(--teal)}
+.stat:nth-child(3){border-bottom-color:var(--emerald)}
 .stat strong{display:block;color:var(--navy);font-size:19px}
 .stat span{font-size:12px;color:var(--muted)}
 
@@ -413,12 +476,13 @@ footer p{font-size:12px;margin-top:7px}
   .menu-btn{display:block}
   .nav-links{
     display:none;
-    position:absolute;top:76px;left:0;right:0;
+    position:absolute;top:78px;left:0;right:0;
     background:var(--navy);
     padding:22px;
     flex-direction:column;
     align-items:stretch;
     gap:17px;
+    border-bottom:1px solid rgba(255,255,255,.12);
   }
   .nav-links.open{display:flex}
   .nav-links .btn{text-align:center}
@@ -428,7 +492,7 @@ footer p{font-size:12px;margin-top:7px}
   .steps{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:480px){
-  .hero{padding:65px 0 75px}
+  .hero{padding:56px 0 78px}
   .stats{gap:8px}
   .stat{padding:15px 7px}
   .stat strong{font-size:15px}
@@ -448,7 +512,7 @@ footer p{font-size:12px;margin-top:7px}
       <div class="logo-icon">R</div>
       <div>
         <strong>REDMAS</strong>
-        <small>CLIENTS & SERVICES</small>
+        <small>EMPLOI • ÉQUIPEMENTS • AUTONOMIE</small>
       </div>
     </a>
 
@@ -459,6 +523,7 @@ footer p{font-size:12px;margin-top:7px}
       <a href="#apropos" onclick="closeMenu()">À propos</a>
       <a href="#services" onclick="closeMenu()">Nos services</a>
       <a href="#programmes" onclick="closeMenu()">Programmes</a>
+      <a href="#infos-redmas" onclick="closeMenu()">Partenaires</a>
       <a href="#contact" onclick="closeMenu()">Contact</a>
       <a href="espace-client.html" class="btn btn-orange">Espace client →</a>
     </nav>
@@ -467,23 +532,35 @@ footer p{font-size:12px;margin-top:7px}
 
 <main>
 
-<!-- ACCUEIL -->
+<!-- ACCUEIL & EN-TÊTE PRINCIPALE -->
 <div class="hero" id="accueil">
   <div class="container">
     <div class="hero-content">
-      <span class="tag">BIENVENUE SUR LA PLATEFORME OFFICIELLE</span>
+      <span class="tag">PLATEFORME OFFICIELLE • BUREAU D'IFANGNI</span>
       <h1>Votre ambition mérite les <span>bons équipements.</span></h1>
-      <p>
-        REDMAS facilite l'accès aux équipements de travail
-        pour les personnes qui souhaitent développer une activité,
-        renforcer leurs revenus et construire leur autonomie.
-      </p>
-      <div class="hero-actions">
-        <a href="#services" class="btn btn-orange">Découvrir nos services →</a>
-        <a href="espace-client.html" class="btn btn-outline">Accéder à mon espace</a>
+
+      <div class="hero-def">
+        <strong>Définition de REDMAS</strong>
+        REDMAS est le <strong>Réseau d'Espace de Développement à la solution face au chômage de Masse</strong> : une initiative à vocation économique et sociale qui facilite l'accès progressif aux équipements professionnels pour créer, développer et pérenniser des activités génératrices de revenus.
       </div>
+
+      <p class="sub-lead">
+        Nous mettons des outils de travail fiables à la disposition de personnes engagées sans capital initial immédiat, tout en accompagnant leur progression, leur fidélité et les partenariats économiques.
+      </p>
+
+      <div class="hero-highlights">
+        <span class="hero-chip">Paiement progressif</span>
+        <span class="hero-chip">Machines à coudre • Motos Bajaj • Moulins</span>
+        <span class="hero-chip emerald">Programme Redmas Ambassadeur</span>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#infos-redmas" class="btn btn-orange">Découvrir REDMAS & Partenariats →</a>
+        <a href="espace-client.html" class="btn btn-outline">Accéder à mon espace client</a>
+      </div>
+
       <div class="hero-note">
-        REDMAS – La solution pour l'emploi et l'autonomie.
+        <strong>REDMAS – La solution pour l'emploi et l'autonomie.</strong> • Accueil au nouveau marché d'Ifangni (lundi, jeudi et vendredi) • RCCM : RB/NO/21A23620 • IFU : 0202122881868.
       </div>
     </div>
   </div>
@@ -494,15 +571,15 @@ footer p{font-size:12px;margin-top:7px}
   <div class="stats">
     <div class="stat">
       <strong>Équipements</strong>
-      <span>Faciliter l'accès au matériel professionnel</span>
+      <span>Accès progressif au matériel professionnel</span>
     </div>
     <div class="stat">
       <strong>Autonomie</strong>
-      <span>Encourager les activités génératrices de revenus</span>
+      <span>Activités génératrices de revenus durables</span>
     </div>
     <div class="stat">
       <strong>Accompagnement</strong>
-      <span>Une approche économique et sociale</span>
+      <span>Suivi de proximité, fidélité & partenariats</span>
     </div>
   </div>
 </div>
@@ -728,7 +805,7 @@ footer p{font-size:12px;margin-top:7px}
       <span class="detail-badge">Partenaires & Financement</span>
       <h3>Opportunités de Partenariat Financier REDMAS</h3>
       <p class="lead">
-        REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>[span_1](start_span)[span_1](end_span).
+        REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>[span_3](start_span)[span_3](end_span).
       </p>
 
       <div class="detail-grid-3">
@@ -764,7 +841,7 @@ footer p{font-size:12px;margin-top:7px}
       </ul>
 
       <div class="detail-footer-note">
-        <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868[span_2](start_span)[span_2](end_span).
+        <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868[span_4](start_span)[span_4](end_span).
       </div>
     </article>
 
@@ -772,7 +849,7 @@ footer p{font-size:12px;margin-top:7px}
       <span class="detail-badge">Programme Redmas Ambassadeur</span>
       <h3>Fidélisation, Parrainage & Opportunités</h3>
       <p class="lead">
-        REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités[span_3](start_span)[span_3](end_span).
+        REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités[span_5](start_span)[span_5](end_span).
       </p>
 
       <div class="detail-grid-3">
@@ -813,7 +890,7 @@ footer p{font-size:12px;margin-top:7px}
       <span class="detail-badge">À propos de REDMAS</span>
       <h3>Réseau d'Espace de Développement à la solution face au chômage de Masse</h3>
       <p class="lead">
-        REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins)[span_4](start_span)[span_4](end_span).
+        REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins)[span_6](start_span)[span_6](end_span).
       </p>
 
       <ul class="detail-list">
@@ -822,7 +899,7 @@ footer p{font-size:12px;margin-top:7px}
       </ul>
 
       <div class="detail-footer-note">
-        <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services[span_5](start_span)[span_5](end_span).
+        <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services[span_7](start_span)[span_7](end_span).
       </div>
     </article>
 
@@ -928,5 +1005,5 @@ function closeMenu(){
 </script>
 
 </body>
-          </html>
-          
+    </html>
+    
