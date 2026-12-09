@@ -171,6 +171,23 @@ td{
   padding:13px 10px;font-size:13.5px;
   border-bottom:1px solid #f1f5f9;vertical-align:middle;
 }
+tr.row-overdue td{
+  background:#fef2f2;
+  border-bottom-color:#fecaca;
+}
+tr.row-overdue td:first-child{
+  border-left:4px solid #dc2626;
+}
+.badge-overdue{
+  display:inline-block;
+  margin-top:4px;
+  background:#fee2e2;
+  color:#b91c1c;
+  font-size:11.5px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:8px;
+}
 .plan-badge{
   background:#eff6ff;color:var(--navy);font-size:11.5px;
   font-weight:700;padding:4px 9px;border-radius:8px;display:inline-block;
@@ -582,6 +599,28 @@ function getRemainingAmount(data) {
   return Math.max(0, (Number(data.totalAmount) || 0) - getPaidAmount(data));
 }
 
+function getMissedInfo(data) {
+  const today = todayISO();
+  const weekly = Number(data.weeklyAmount) || 0;
+  const schedule = Array.isArray(data.paiements) ? data.paiements : [];
+
+  let missedWeeks = 0;
+  if (schedule.length) {
+    missedWeeks = schedule.filter(item => {
+      if (!item || !item.date) return false;
+      const isPaid = item.statut === "payé" || item.statut === "paye";
+      return !isPaid && String(item.date) < today;
+    }).length;
+  } else if (data.nextDate && String(data.nextDate) < today) {
+    missedWeeks = 1;
+  }
+
+  return {
+    missedWeeks,
+    missedAmount: missedWeeks * weekly
+  };
+}
+
 function updateSummaryBox() {
   const weeks = Number($("durationWeeks").value) || 32;
   const total = Number($("totalAmount").value) || 0;
@@ -801,11 +840,15 @@ function renderAdmin() {
 
   tbody.innerHTML = list.map(item => {
     const remain = getRemainingAmount(item);
+    const { missedWeeks, missedAmount } = getMissedInfo(item);
+    const isOverdue = missedWeeks > 0;
+
     return `
-      <tr>
+      <tr class="${isOverdue ? "row-overdue" : ""}">
         <td>
           <strong>${escapeHTML(item.name)}</strong><br>
           <span style="font-size:12px;color:var(--muted)">${escapeHTML(item.code)} • ${escapeHTML(item.equipment)}</span>
+          ${isOverdue ? `<br><span class="badge-overdue">⚠ ${missedWeeks} échéance(s) ratée(s) (${formatFCFA(missedAmount)})</span>` : ""}
         </td>
         <td>
           <span class="plan-badge">${escapeHTML(getDurationLabel(Number(item.totalWeeks) || 32))}</span><br>
@@ -813,9 +856,9 @@ function renderAdmin() {
         </td>
         <td class="tabular">
           <strong>${formatFCFA(item.weeklyAmount)}</strong><br>
-          <span style="font-size:12px;color:var(--muted)">Prochaine : ${escapeHTML(formatDateFR(item.nextDate))}</span>
+          <span style="font-size:12px;color:${isOverdue ? "#b91c1c" : "var(--muted)"}">Prochaine : ${escapeHTML(formatDateFR(item.nextDate))}</span>
         </td>
-        <td class="tabular"><strong>${formatFCFA(remain)}</strong></td>
+        <td class="tabular"><strong style="color:${isOverdue ? "#b91c1c" : "inherit"}">${formatFCFA(remain)}</strong></td>
         <td>
           <div class="row-actions">
             <button type="button" class="btn btn-green" style="padding:6px 10px;font-size:12px" onclick="window.redmasAdmin.pay('${escapeHTML(item.code)}')">+1 Échéance</button>
@@ -1087,7 +1130,7 @@ $("loginForm").addEventListener("submit", async e => {
 $("logoutCollabBtn").addEventListener("click", async () => {
   if (unsubscribeClients) {
     unsubscribeClients();
-    unsubscribeClients = null;
+        unsubscribeClients = null;
   }
   await signOut(auth);
 });
