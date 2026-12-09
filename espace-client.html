@@ -108,6 +108,37 @@ header {
   background: var(--green-bg); color: #047857;
   font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 30px;
 }
+.overdue-alert {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 5px solid #dc2626;
+  color: #991b1b;
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.overdue-alert strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: #b91c1c;
+}
+.overdue-alert span {
+  font-size: 13.5px;
+}
+.overdue-amount {
+  font-size: 16px;
+  font-weight: 800;
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
 .dash-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; margin-bottom: 28px; }
 .v-card {
   background: radial-gradient(circle at top right, #1e4370 0%, var(--navy) 70%);
@@ -217,6 +248,14 @@ tr:last-child td { border-bottom: 0; }
       <span class="status-pill">● Échéancier synchronisé</span>
     </div>
 
+    <div id="overdueAlert" class="overdue-alert hidden tabular">
+      <div>
+        <strong id="overdueTitle">Échéances ratées détectées</strong>
+        <span id="overdueDesc">Vous avez un retard de paiement sur votre contrat.</span>
+      </div>
+      <div id="overdueAmount" class="overdue-amount">0 FCFA</div>
+    </div>
+
     <div class="dash-grid">
       <div class="v-card">
         <div class="v-top">
@@ -311,6 +350,33 @@ function formatDateFR(value) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+function getClientMissedInfo(user) {
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+  const weekly = Number(user.weeklyAmount) || 0;
+  const schedule = Array.isArray(user.paiements) ? user.paiements : [];
+
+  let missedWeeks = 0;
+  if (schedule.length) {
+    missedWeeks = schedule.filter(item => {
+      if (!item || !item.date) return false;
+      const isPaid = item.statut === "payé" || item.statut === "paye";
+      return !isPaid && String(item.date) < today;
+    }).length;
+  } else if (user.nextDate && String(user.nextDate) < today) {
+    missedWeeks = 1;
+  }
+
+  return {
+    missedWeeks,
+    missedAmount: missedWeeks * weekly
+  };
+}
+
 function showError(msg) {
   const el = document.getElementById("loginError");
   el.textContent = msg;
@@ -376,7 +442,8 @@ window.handleLogin = async function(e) {
       weeklyAmount,
       totalAmount: Number(d.totalAmount ?? d.montantTotal ?? 0),
       nextDate: d.nextDate || "",
-      payments: paymentsList
+      payments: paymentsList,
+      paiements: Array.isArray(d.paiements) ? d.paiements : []
     };
 
     renderDashboard(user);
@@ -414,6 +481,19 @@ function renderDashboard(user) {
   document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
   document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
 
+  const { missedWeeks, missedAmount } = getClientMissedInfo(user);
+  const overdueEl = document.getElementById("overdueAlert");
+  if (missedWeeks > 0) {
+    document.getElementById("overdueTitle").textContent =
+      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard / dette en cours`;
+    document.getElementById("overdueDesc").textContent =
+      "Merci de régulariser votre situation auprès de REDMAS afin d'éviter d'accumuler du retard.";
+    document.getElementById("overdueAmount").textContent = formatFCFA(missedAmount);
+    overdueEl.classList.remove("hidden");
+  } else {
+    overdueEl.classList.add("hidden");
+  }
+
   const tbody = document.getElementById("txBody");
   if (!user.payments.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun versement enregistré pour l'instant.</td></tr>`;
@@ -436,7 +516,7 @@ window.openReceipt = function(idx) {
   if (!p) return;
   document.getElementById("receiptContent").innerHTML = `
     <div class="receipt-row"><span>Référence</span><strong>${p.ref}</strong></div>
-    <div class="receipt-row"><span>Client</span><strong>${currentClient.name} (${currentClient.code})</strong></div>
+    name} (${currentClient.code})</strong></div>
     <div class="receipt-row"><span>Équipement</span><strong>${currentClient.equipment}</strong></div>
     <div class="receipt-row"><span>Date de paiement</span><strong>${p.date}</strong></div>
     <div class="receipt-row"><span>Mode de règlement</span><strong>${p.mode}</strong></div>
