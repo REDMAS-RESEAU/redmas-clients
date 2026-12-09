@@ -812,7 +812,26 @@ function refreshPaymentClientSelect() {
   }).join("");
   if (currentVal && dossiers[currentVal]) select.value = currentVal;
 }
+function getWhatsAppReminderUrl(item, remain, missedWeeks, missedAmount) {
+  let rawPhone = String(item.phone || item.telephone || "").replace(/\D/g, "");
+  if (!rawPhone) return "";
+  if (rawPhone.length === 8) rawPhone = "229" + rawPhone;
 
+  const clientName = item.name || item.code || "Client";
+  const equip = item.equipment || item.code || "votre équipement";
+  const dueDate = item.nextDate ? formatDateFR(item.nextDate) : "prochainement";
+  const weekly = formatFCFA(item.weeklyAmount || 0);
+  const rest = formatFCFA(remain || 0);
+
+  let message = `Bonjour ${clientName} (REDMAS), rappel concernant ${equip}. `;
+  if (missedWeeks > 0) {
+    message += `Vous avez ${missedWeeks} échéance(s) en retard (${formatFCFA(missedAmount)} FCFA). `;
+  }
+  message += `Échéance : ${weekly} FCFA (prochaine date : ${dueDate}). Reste à payer : ${rest} FCFA. Merci.`;
+
+  return `https://wa.me/${rawPhone}?text=${encodeURIComponent(message)}`;
+    }
+  
 function renderAdmin() {
   const list = Object.values(dossiers);
   let totalEngaged = 0;
@@ -855,6 +874,7 @@ if (canSeeTotals) {
     const remain = getRemainingAmount(item);
     const { missedWeeks, missedAmount } = getMissedInfo(item);
     const isOverdue = missedWeeks > 0;
+${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-light" style="padding:6px 10px;font-size:12px;color:#15803d;text-decoration:none;">WhatsApp</a>` : ""}
 
     return `
       <tr class="${isOverdue ? "row-overdue" : ""}">
