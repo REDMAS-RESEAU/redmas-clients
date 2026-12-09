@@ -341,16 +341,42 @@ window.handleLogin = async function(e) {
       return;
     }
 
+    const paidWeeks = Number(d.paidWeeks ?? d.echeancesPayees ?? 0);
+    const weeklyAmount = Number(d.weeklyAmount ?? d.montantHebdomadaire ?? 0);
+    const paymentMode = d.paymentMode || "Mobile Money";
+
+    let paymentsList = Array.isArray(d.payments) ? [...d.payments] : [];
+    if (!paymentsList.length && Array.isArray(d.paiements)) {
+      paymentsList = d.paiements
+        .filter(item => item && (item.statut === "payé" || item.statut === "paye"))
+        .map(item => ({
+          ref: `ECH-${String(item.semaine || "").padStart(2, "0")}`,
+          date: formatDateFR(item.date),
+          mode: paymentMode,
+          amount: Number(item.montant) || weeklyAmount
+        }));
+    }
+    if (!paymentsList.length && paidWeeks > 0) {
+      for (let i = 1; i <= paidWeeks; i++) {
+        paymentsList.push({
+          ref: `ECH-${String(i).padStart(2, "0")}`,
+          date: "Validé",
+          mode: paymentMode,
+          amount: weeklyAmount
+        });
+      }
+    }
+
     const user = {
       code: snap.id,
       name: d.name || d.nomComplet || snap.id,
       equipment: d.equipment || d.equipement || "Équipement REDMAS",
       totalWeeks: Number(d.totalWeeks ?? d.nombreEcheances ?? 32),
-      paidWeeks: Number(d.paidWeeks ?? d.echeancesPayees ?? 0),
-      weeklyAmount: Number(d.weeklyAmount ?? d.montantHebdomadaire ?? 0),
+      paidWeeks,
+      weeklyAmount,
       totalAmount: Number(d.totalAmount ?? d.montantTotal ?? 0),
       nextDate: d.nextDate || "",
-      payments: Array.isArray(d.payments) ? d.payments : []
+      payments: paymentsList
     };
 
     renderDashboard(user);
@@ -388,7 +414,7 @@ function renderDashboard(user) {
   document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
   document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
 
-    const tbody = document.getElementById("txBody");
+  const tbody = document.getElementById("txBody");
   if (!user.payments.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun versement enregistré pour l'instant.</td></tr>`;
   } else {
