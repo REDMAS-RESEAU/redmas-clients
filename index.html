@@ -69,7 +69,7 @@ header{
 }
 .logo strong{font-size:23px;letter-spacing:1px}
 .logo small{display:block;color:#d3dfec;font-size:10px;letter-spacing:1.8px}
-.nav-links{display:flex;align-items:center;gap:22px}
+.nav-links{display:flex;align-items:center;gap:20px}
 .nav-links a{font-size:13px;color:#e5edf7}
 .nav-links a:hover{color:#ffad60}
 .btn{
@@ -259,6 +259,76 @@ section{padding:75px 0}
 }
 .about-box h3{color:#ffad60;margin-bottom:13px}
 .about-box p{color:#e1eaf4;font-size:14px}
+
+/* ÉQUIPE REDMAS */
+.team-section{
+  background:linear-gradient(180deg,#ffffff 0%,#f0fdfa 100%);
+  border-top:1px solid #e2e8f0;
+  border-bottom:1px solid #e2e8f0;
+}
+.team-grid{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:24px;
+}
+.team-card{
+  width:100%;
+  max-width:390px;
+  background:var(--white);
+  border:1px solid #e2e8f0;
+  border-top:5px solid var(--orange);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 12px 30px rgba(16,43,78,.09);
+  text-align:center;
+}
+.team-photo-wrap{
+  background:#fff4d9;
+  padding:16px 16px 0;
+}
+.team-photo{
+  width:100%;
+  height:360px;
+  object-fit:cover;
+  object-position:top center;
+  border-radius:14px 14px 0 0;
+  display:block;
+}
+.team-body{
+  padding:22px 24px 26px;
+}
+.team-role{
+  display:inline-block;
+  background:#ffedd5;
+  color:#c2410c;
+  font-size:11px;
+  font-weight:bold;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  padding:4px 12px;
+  border-radius:99px;
+  margin-bottom:10px;
+}
+.team-body h3{
+  font-size:20px;
+  color:var(--navy);
+  margin-bottom:6px;
+}
+.team-body p{
+  font-size:13.5px;
+  color:#475569;
+  margin-bottom:14px;
+}
+.team-contact{
+  display:inline-block;
+  background:var(--navy);
+  color:white;
+  font-size:13px;
+  font-weight:bold;
+  padding:9px 16px;
+  border-radius:10px;
+}
 
 /* SERVICES */
 .services{background:white}
@@ -501,6 +571,7 @@ footer p{font-size:12px;margin-top:7px}
   .cards{grid-template-columns:1fr}
   .hero-actions .btn{width:100%}
   .about-box,.detail-card{padding:20px}
+  .team-photo{height:330px}
 }
 </style>
 </head>
@@ -521,6 +592,7 @@ footer p{font-size:12px;margin-top:7px}
     <nav class="nav-links" id="navLinks">
       <a href="#accueil" onclick="closeMenu()">Accueil</a>
       <a href="#apropos" onclick="closeMenu()">À propos</a>
+      <a href="#equipe" onclick="closeMenu()">Notre équipe</a>
       <a href="#services" onclick="closeMenu()">Nos services</a>
       <a href="#programmes" onclick="closeMenu()">Programmes</a>
       <a href="#infos-redmas" onclick="closeMenu()">Partenaires</a>
@@ -629,6 +701,35 @@ footer p{font-size:12px;margin-top:7px}
         Promouvoir l'autonomie, le travail et l'amélioration
         des conditions de vie.
       </p>
+    </div>
+  </div>
+</section>
+
+<!-- NOTRE ÉQUIPE -->
+<section class="team-section" id="equipe">
+  <div class="container">
+    <div class="section-head">
+      <small>NOTRE ÉQUIPE</small>
+      <h2>Les visages derrière REDMAS</h2>
+      <p>
+        Une équipe engagée sur le terrain à Ifangni pour accompagner les bénéficiaires, les partenaires et le développement des activités.
+      </p>
+    </div>
+
+    <div class="team-grid">
+      <article class="team-card">
+        <div class="team-photo-wrap">
+          <img src="equipe-redmas.png" alt="Mr DJEGUEDE Laurent — Promoteur et Fondateur de REDMAS" class="team-photo">
+        </div>
+        <div class="team-body">
+          <span class="team-role">Promoteur & Fondateur</span>
+          <h3>Mr DJEGUEDE Laurent</h3>
+          <p>
+            Coordination générale, développement des partenariats et accompagnement des bénéficiaires au sein de REDMAS.
+          </p>
+          <a href="tel:0166052666" class="team-contact">Tél. : 01 66 05 26 66</a>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -805,7 +906,7 @@ footer p{font-size:12px;margin-top:7px}
       <span class="detail-badge">Partenaires & Financement</span>
       <h3>Opportunités de Partenariat Financier REDMAS</h3>
       <p class="lead">
-        REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>[span_3](start_span)[span_3](end_span).
+        REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>.
       </p>
 
       <div class="detail-grid-3">
@@ -841,7 +942,7 @@ footer p{font-size:12px;margin-top:7px}
       </ul>
 
       <div class="detail-footer-note">
-        <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868[span_4](start_span)[span_4](end_span).
+        <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868.
       </div>
     </article>
 
@@ -849,7 +950,7 @@ footer p{font-size:12px;margin-top:7px}
       <span class="detail-badge">Programme Redmas Ambassadeur</span>
       <h3>Fidélisation, Parrainage & Opportunités</h3>
       <p class="lead">
-        REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités[span_5](start_span)[span_5](end_span).
+        REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités.
       </p>
 
       <div class="detail-grid-3">
@@ -890,7 +991,7 @@ footer p{font-size:12px;margin-top:7px}
       <span class="detail-badge">À propos de REDMAS</span>
       <h3>Réseau d'Espace de Développement à la solution face au chômage de Masse</h3>
       <p class="lead">
-        REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins)[span_6](start_span)[span_6](end_span).
+        REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins).
       </p>
 
       <ul class="detail-list">
@@ -899,7 +1000,7 @@ footer p{font-size:12px;margin-top:7px}
       </ul>
 
       <div class="detail-footer-note">
-        <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services[span_7](start_span)[span_7](end_span).
+        <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services.
       </div>
     </article>
 
@@ -982,6 +1083,7 @@ footer p{font-size:12px;margin-top:7px}
       </div>
       <div class="footer-links">
         <a href="#apropos">À propos</a>
+        <a href="#equipe">Équipe</a>
         <a href="#services">Services</a>
         <a href="#programmes">Programmes</a>
         <a href="#contact">Contact</a>
@@ -1005,5 +1107,4 @@ function closeMenu(){
 </script>
 
 </body>
-    </html>
-    
+</html>
