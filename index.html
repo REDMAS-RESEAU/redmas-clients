@@ -267,14 +267,11 @@ section{padding:75px 0}
   border-bottom:1px solid #e2e8f0;
 }
 .team-grid{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:24px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
 }
 .team-card{
-  width:100%;
-  max-width:390px;
   background:var(--white);
   border:1px solid #e2e8f0;
   border-top:5px solid var(--orange);
@@ -282,42 +279,51 @@ section{padding:75px 0}
   overflow:hidden;
   box-shadow:0 12px 30px rgba(16,43,78,.09);
   text-align:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
 }
+.team-card:nth-child(2){border-top-color:var(--teal)}
+.team-card:nth-child(3){border-top-color:var(--emerald)}
+.team-card:nth-child(4){border-top-color:var(--navy)}
 .team-photo-wrap{
   background:#fff4d9;
-  padding:16px 16px 0;
+  padding:14px 14px 0;
 }
 .team-photo{
   width:100%;
-  height:360px;
+  height:300px;
   object-fit:cover;
   object-position:top center;
   border-radius:14px 14px 0 0;
   display:block;
 }
 .team-body{
-  padding:22px 24px 26px;
+  padding:18px 16px 22px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  flex:1;
 }
 .team-role{
   display:inline-block;
   background:#ffedd5;
   color:#c2410c;
-  font-size:11px;
+  font-size:10.5px;
   font-weight:bold;
   text-transform:uppercase;
-  letter-spacing:.8px;
-  padding:4px 12px;
-  border-radius:99px;
+  letter-spacing:.6px;
+  padding:5px 10px;
+  border-radius:14px;
   margin-bottom:10px;
+  line-height:1.35;
 }
+.team-card:nth-child(2) .team-role{background:#ccfbf1;color:var(--teal)}
+.team-card:nth-child(3) .team-role{background:#d1fae5;color:var(--emerald)}
+.team-card:nth-child(4) .team-role{background:#e2e8f0;color:var(--navy)}
 .team-body h3{
-  font-size:20px;
+  font-size:18px;
   color:var(--navy);
-  margin-bottom:6px;
-}
-.team-body p{
-  font-size:13.5px;
-  color:#475569;
   margin-bottom:14px;
 }
 .team-contact{
@@ -326,8 +332,9 @@ section{padding:75px 0}
   color:white;
   font-size:13px;
   font-weight:bold;
-  padding:9px 16px;
+  padding:9px 14px;
   border-radius:10px;
+  margin-top:auto;
 }
 
 /* SERVICES */
@@ -542,6 +549,9 @@ footer p{font-size:12px;margin-top:7px}
 }
 
 /* RESPONSIVE */
+@media(max-width:980px){
+  .team-grid{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:800px){
   .menu-btn{display:block}
   .nav-links{
@@ -561,17 +571,17 @@ footer p{font-size:12px;margin-top:7px}
   .equipment-grid{grid-template-columns:repeat(2,1fr)}
   .steps{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:480px){
+@media(max-width:520px){
   .hero{padding:56px 0 78px}
   .stats{gap:8px}
   .stat{padding:15px 7px}
   .stat strong{font-size:15px}
   .stat span{font-size:10px}
   section{padding:55px 0}
-  .cards{grid-template-columns:1fr}
+  .cards,.team-grid{grid-template-columns:1fr}
   .hero-actions .btn{width:100%}
   .about-box,.detail-card{padding:20px}
-  .team-photo{height:330px}
+  .team-photo{height:350px}
 }
 </style>
 </head>
@@ -712,22 +722,60 @@ footer p{font-size:12px;margin-top:7px}
       <small>NOTRE ÉQUIPE</small>
       <h2>Les visages derrière REDMAS</h2>
       <p>
-        Une équipe engagée sur le terrain à Ifangni pour accompagner les bénéficiaires, les partenaires et le développement des activités.
+        Une équipe engagée sur le terrain à Ifangni pour accompagner les bénéficiaires, les livraisons, le suivi et les partenariats.
       </p>
     </div>
 
     <div class="team-grid">
       <article class="team-card">
         <div class="team-photo-wrap">
-          <img src="equipe-redmas.png" alt="Mr DJEGUEDE Laurent — Promoteur et Fondateur de REDMAS" class="team-photo">
+          <img src="equipe-redmas.png" alt="Monsieur DJEGUEDE Laurent — Promoteur et Fondateur" class="team-photo">
         </div>
         <div class="team-body">
-          <span class="team-role">Promoteur & Fondateur</span>
-          <h3>Mr DJEGUEDE Laurent</h3>
-          <p>
-            Coordination générale, développement des partenariats et accompagnement des bénéficiaires au sein de REDMAS.
-          </p>
+          <div>
+            <span class="team-role">Promoteur & Fondateur</span>
+            <h3>Monsieur DJEGUEDE Laurent</h3>
+          </div>
           <a href="tel:0166052666" class="team-contact">Tél. : 01 66 05 26 66</a>
+        </div>
+      </article>
+
+      <article class="team-card">
+        <div class="team-photo-wrap">
+          <img src="equipe-marcellin.png" alt="Monsieur SOGNIGBE Marcellin — Représentant de REDMAS" class="team-photo">
+        </div>
+        <div class="team-body">
+          <div>
+            <span class="team-role">Représentant de REDMAS</span>
+            <h3>Monsieur SOGNIGBE Marcellin</h3>
+          </div>
+          <a href="tel:0169108343" class="team-contact">Tél. : 01 69 10 83 43</a>
+        </div>
+      </article>
+
+      <article class="team-card">
+        <div class="team-photo-wrap">
+          <img src="equipe-christine.png" alt="Mademoiselle ASSOGBA Christine — Agente chargée des livraisons et de la communication clientèle" class="team-photo">
+        </div>
+        <div class="team-body">
+          <div>
+            <span class="team-role">Agente chargée des livraisons et de la communication clientèle</span>
+            <h3>Mademoiselle ASSOGBA Christine</h3>
+          </div>
+          <a href="tel:0196159768" class="team-contact">Tél. : 01 96 15 97 68</a>
+        </div>
+      </article>
+
+      <article class="team-card">
+        <div class="team-photo-wrap">
+          <img src="equipe-david.png" alt="Monsieur IBITOYE David — Agent de terrain et de suivi des visites" class="team-photo">
+        </div>
+        <div class="team-body">
+          <div>
+            <span class="team-role">Agent de terrain et de suivi des visites</span>
+            <h3>Monsieur IBITOYE David</h3>
+          </div>
+          <a href="tel:0197074361" class="team-contact">Tél. : 01 97 07 43 61</a>
         </div>
       </article>
     </div>
@@ -897,8 +945,8 @@ footer p{font-size:12px;margin-top:7px}
       </div>
     </div>
   </div>
-</section>
-<!-- INFORMATIONS DÉTAILLÉES PARTENAIRES, AMBASSADEUR & ENTREPRISE -->
+            </section>
+        <!-- INFORMATIONS DÉTAILLÉES PARTENAIRES, AMBASSADEUR & ENTREPRISE -->
 <section class="detailed-sections" id="infos-redmas">
   <div class="container detail-stack">
 
@@ -1107,4 +1155,5 @@ function closeMenu(){
 </script>
 
 </body>
-</html>
+  </html>
+  
