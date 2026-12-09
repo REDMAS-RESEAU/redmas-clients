@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -37,6 +36,7 @@ a{text-decoration:none;color:inherit}
 button,input,select{font:inherit}
 .container{width:min(1180px,92%);margin:auto}
 .tabular{font-variant-numeric:tabular-nums}
+.hidden{display:none !important}
 
 header{
   background:var(--navy);
@@ -63,7 +63,8 @@ header{
 }
 .brand strong{font-size:18px;font-weight:800;display:block;line-height:1.1}
 .brand small{font-size:10px;color:#94a3b8;letter-spacing:1.6px;font-weight:600}
-.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.user-badge{font-size:12px;color:#cbd5e1;background:rgba(255,255,255,.08);padding:7px 11px;border-radius:9px}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;
   gap:7px;padding:10px 16px;border-radius:10px;
@@ -78,6 +79,14 @@ header{
 .btn-light{background:#f1f5f9;color:var(--navy);border:1px solid var(--border)}
 .btn-green{background:var(--green);color:white}
 .btn-danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+
+.auth-wrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:28px 16px}
+.auth-card{
+  width:100%;max-width:420px;background:white;border:1px solid var(--border);
+  border-radius:20px;padding:30px;box-shadow:var(--shadow-md);
+}
+.auth-card h1{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.auth-card p{font-size:13.5px;color:var(--muted);margin-bottom:20px}
 
 main{padding:32px 0 64px}
 .page-head{
@@ -128,6 +137,8 @@ main{padding:32px 0 64px}
 .card h2{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:18px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .full{grid-column:1/-1}
+.field{margin-bottom:12px}
+.form-grid .field{margin-bottom:0}
 .field label{
   display:block;font-size:12px;font-weight:700;
   color:var(--navy);margin-bottom:6px;
@@ -141,7 +152,6 @@ main{padding:32px 0 64px}
   border-color:var(--navy);
   box-shadow:0 0 0 3px rgba(15,35,61,.08);
 }
-.field input:read-only{background:#f1f5f9;color:#64748b}
 .summary-box{
   margin-top:16px;padding:14px 16px;border-radius:12px;
   background:#f8fafc;border:1px dashed #cbd5e1;
@@ -203,13 +213,35 @@ td{
       </div>
     </a>
     <div class="top-actions">
+      <span id="collabBadge" class="user-badge hidden"></span>
       <a href="index.html" class="btn btn-ghost">Accueil</a>
       <a href="espace-client.html" class="btn btn-orange">Voir Espace Client →</a>
+      <button type="button" class="btn btn-light hidden" id="logoutCollabBtn">Déconnexion</button>
     </div>
   </div>
 </header>
 
-<main class="container">
+<!-- CONNEXION COLLABORATEUR -->
+<section id="authSection" class="auth-wrap">
+  <div class="auth-card">
+    <h1>Connexion Équipe REDMAS</h1>
+    <p>Connectez-vous avec votre compte collaborateur pour créer ou mettre à jour les dossiers.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="collabEmail">Adresse e-mail</label>
+        <input type="email" id="collabEmail" placeholder="collaborateur@redmas.org" required>
+      </div>
+      <div class="field">
+        <label for="collabPassword">Mot de passe</label>
+        <input type="password" id="collabPassword" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-orange" id="loginBtn" style="width:100%">Se connecter</button>
+    </form>
+  </div>
+</section>
+
+<!-- ESPACE ADMIN -->
+<main id="adminApp" class="container hidden">
 
   <div class="page-head">
     <div>
@@ -350,32 +382,31 @@ td{
 
 <script type="module">
 import {
+  auth,
   db,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
   doc,
   getDoc,
   setDoc,
   updateDoc,
   deleteDoc,
-  collection
+  collection,
+  arrayUnion
 } from "./firebase.js";
 
 import {
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-/*
-  REDMAS ADMIN
-  Les dossiers sont enregistrés dans :
-  collection : clients
-  identifiant du document : matricule du client
-*/
-
 const COLLECTION_NAME = "clients";
 
 let dossiers = {};
 let editingCode = null;
 let toastTimer = null;
-let firestoreReady = false;
+let unsubscribeClients = null;
+let currentUser = null;
 
 const $ = id => document.getElementById(id);
 
@@ -392,16 +423,11 @@ function formatDateFR(value) {
 }
 
 function addDaysISO(dateValue, days) {
-  const date = dateValue
-    ? new Date(dateValue + "T12:00:00")
-    : new Date();
-
+  const date = dateValue ? new Date(dateValue + "T12:00:00") : new Date();
   date.setDate(date.getDate() + days);
-
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
-
   return `${y}-${m}-${d}`;
 }
 
@@ -429,12 +455,8 @@ function showToast(message, isError = false) {
   toast.textContent = message;
   toast.classList.toggle("error", isError);
   toast.classList.add("show");
-
   clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3500);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
 }
 
 function setConnectionStatus(message, state = "") {
@@ -443,15 +465,30 @@ function setConnectionStatus(message, state = "") {
   el.className = "connection-status " + state;
 }
 
+function getDurationLabel(weeks) {
+  if (weeks === 32) return "32 semaines";
+  if (weeks === 40) return "40 semaines";
+  if (weeks === 52) return "1 an (52 semaines)";
+  if (weeks === 78) return "1 an et demi (78 semaines)";
+  return weeks + " semaines";
+}
+
+function getPaidAmount(data) {
+  return Math.min(
+    Number(data.totalAmount) || 0,
+    (Number(data.paidWeeks) || 0) * (Number(data.weeklyAmount) || 0)
+  );
+}
+
+function getRemainingAmount(data) {
+  return Math.max(0, (Number(data.totalAmount) || 0) - getPaidAmount(data));
+}
+
 function updateSummaryBox() {
   const weeks = Number($("durationWeeks").value) || 32;
   const total = Number($("totalAmount").value) || 0;
   const weekly = Number($("weeklyAmount").value) || 0;
-  const paidWeeks = Math.min(
-    weeks,
-    Math.max(0, Number($("paidWeeks").value) || 0)
-  );
-
+  const paidWeeks = Math.min(weeks, Math.max(0, Number($("paidWeeks").value) || 0));
   const paid = Math.min(total, paidWeeks * weekly);
   const remain = Math.max(0, total - paid);
 
@@ -463,49 +500,22 @@ function updateSummaryBox() {
 function recalcPlan() {
   const weeks = Number($("durationWeeks").value) || 32;
   const total = Number($("totalAmount").value) || 0;
-  const paid = Number($("paidWeeks").value) || 0;
-
-  if (Number($("paidWeeks").value) > weeks) {
-    $("paidWeeks").value = weeks;
-  }
-
-  if (total > 0) {
-    $("weeklyAmount").value = Math.round(total / weeks);
-  }
-
+  if (Number($("paidWeeks").value) > weeks) $("paidWeeks").value = weeks;
+  if (total > 0) $("weeklyAmount").value = Math.round(total / weeks);
   updateSummaryBox();
 }
 
 function recalcFromWeekly() {
   const weeks = Number($("durationWeeks").value) || 32;
   const weekly = Number($("weeklyAmount").value) || 0;
-
-  if (weekly > 0) {
-    $("totalAmount").value = weekly * weeks;
-  }
-
+  if (weekly > 0) $("totalAmount").value = weekly * weeks;
   updateSummaryBox();
 }
 
-function getDurationLabel(weeks) {
-  if (weeks === 32) return "32 semaines";
-  if (weeks === 40) return "40 semaines";
-  if (weeks === 52) return "1 an (52 semaines)";
-  if (weeks === 78) return "1 an et demi (78 semaines)";
-  return weeks + " semaines";
-}
-
-/*
-  Prépare les échéances prévues pour l'espace client.
-  Les échéances déjà payées sont conservées.
-*/
 function buildSchedule(data, oldSchedule = []) {
   const oldByWeek = {};
-
   (Array.isArray(oldSchedule) ? oldSchedule : []).forEach(item => {
-    if (item && item.semaine != null) {
-      oldByWeek[Number(item.semaine)] = item;
-    }
+    if (item && item.semaine != null) oldByWeek[Number(item.semaine)] = item;
   });
 
   const schedule = [];
@@ -517,52 +527,171 @@ function buildSchedule(data, oldSchedule = []) {
   for (let i = 1; i <= weeks; i++) {
     const old = oldByWeek[i] || {};
     const isPaid = i <= paidWeeks || old.statut === "payé" || old.statut === "paye";
-
     let date = old.date || "";
-
     if (!isPaid && data.nextDate) {
       date = addDaysISO(data.nextDate, (i - paidWeeks - 1) * 7);
     }
-
     schedule.push({
       semaine: i,
-      date: date,
+      date,
       montant: Math.min(weekly, Math.max(0, total - (i - 1) * weekly)),
       statut: isPaid ? "payé" : "en attente"
     });
   }
-
   return schedule;
 }
 
-function getPaidAmount(data) {
-  return Math.min(
-    Number(data.totalAmount) || 0,
-    (Number(data.paidWeeks) || 0) * (Number(data.weeklyAmount) || 0)
-  );
+function resetForm() {
+  editingCode = null;
+  $("formTitle").textContent = "Configurer un dossier client";
+  $("saveButton").textContent = "Enregistrer les échéances";
+  $("code").readOnly = false;
+  $("dossierForm").reset();
+  $("durationWeeks").value = "32";
+  $("totalAmount").value = "320000";
+  $("weeklyAmount").value = "10000";
+  $("paidWeeks").value = "0";
+  $("nextDate").value = todayISO();
+  $("paymentMode").value = "Mobile Money";
+  updateSummaryBox();
 }
 
-function getRemainingAmount(data) {
-  return Math.max(
-    0,
-    (Number(data.totalAmount) || 0) - getPaidAmount(data)
-  );
+function editDossier(code) {
+  const item = dossiers[code];
+  if (!item) return;
+  editingCode = code;
+  $("formTitle").textContent = "Modifier le dossier " + code;
+  $("saveButton").textContent = "Mettre à jour le dossier";
+  $("code").value = item.code;
+  $("code").readOnly = true;
+  $("pin").value = item.pin || "";
+  $("name").value = item.name || "";
+  $("equipment").value = item.equipment || "";
+  $("durationWeeks").value = String(item.totalWeeks || 32);
+  $("totalAmount").value = item.totalAmount || 0;
+  $("weeklyAmount").value = item.weeklyAmount || 0;
+  $("paidWeeks").value = item.paidWeeks || 0;
+  $("nextDate").value = item.nextDate || todayISO();
+  $("paymentMode").value = item.paymentMode || "Mobile Money";
+  updateSummaryBox();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/*
-  Lecture et synchronisation automatique avec Firestore.
-*/
+async function addWeeklyPayment(code) {
+  const item = dossiers[code];
+  if (!item || !currentUser) return;
+  const maxWeeks = Number(item.totalWeeks) || 32;
+  const currentPaid = Number(item.paidWeeks) || 0;
+  if (currentPaid >= maxWeeks) {
+    showToast("Toutes les échéances sont déjà réglées.");
+    return;
+  }
+
+  const nextPaidWeeks = currentPaid + 1;
+  const nextDate = addDaysISO(item.nextDate || todayISO(), 7);
+  const receipt = {
+    ref: `REC-${code}-${String(nextPaidWeeks).padStart(3, "0")}`,
+    date: formatDateFR(todayISO()),
+    mode: item.paymentMode || "Mobile Money",
+    amount: Number(item.weeklyAmount) || 0,
+    recordedBy: currentUser.email || ""
+  };
+
+  const updatedData = { ...item, paidWeeks: nextPaidWeeks, nextDate };
+  const schedule = buildSchedule(updatedData, item.paiements);
+
+  try {
+    await updateDoc(doc(db, COLLECTION_NAME, code), {
+      paidWeeks: nextPaidWeeks,
+      echeancesPayees: nextPaidWeeks,
+      nextDate,
+      paiements: schedule,
+      payments: arrayUnion(receipt),
+      updatedBy: currentUser.email || "",
+      updatedAt: new Date().toISOString()
+    });
+    showToast(`Échéance ${nextPaidWeeks}/${maxWeeks} enregistrée pour ${code}.`);
+  } catch (err) {
+    console.error(err);
+    showToast("Erreur lors de l'enregistrement de l'échéance : " + err.message, true);
+  }
+}
+
+async function removeDossier(code) {
+  if (!confirm(`Supprimer définitivement le dossier ${code} ?`)) return;
+  try {
+    await deleteDoc(doc(db, COLLECTION_NAME, code));
+    if (editingCode === code) resetForm();
+    showToast(`Dossier ${code} supprimé.`);
+  } catch (err) {
+    console.error(err);
+    showToast("Suppression refusée : " + err.message, true);
+  }
+}
+
+function renderAdmin() {
+  const list = Object.values(dossiers);
+  let totalEngaged = 0;
+  let totalPaid = 0;
+  let totalRemain = 0;
+
+  list.forEach(d => {
+    totalEngaged += Number(d.totalAmount) || 0;
+    totalPaid += getPaidAmount(d);
+    totalRemain += getRemainingAmount(d);
+  });
+
+  $("kpiClients").textContent = String(list.length);
+  $("kpiTotal").textContent = formatFCFA(totalEngaged);
+  $("kpiPaid").textContent = formatFCFA(totalPaid);
+  $("kpiRemain").textContent = formatFCFA(totalRemain);
+
+  const tbody = $("adminTableBody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Aucun dossier enregistré pour le moment.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(item => {
+    const remain = getRemainingAmount(item);
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHTML(item.name)}</strong><br>
+          <span style="font-size:12px;color:var(--muted)">${escapeHTML(item.code)} • ${escapeHTML(item.equipment)}</span>
+        </td>
+        <td>
+          <span class="plan-badge">${escapeHTML(getDurationLabel(Number(item.totalWeeks) || 32))}</span><br>
+          <span style="font-size:12px;color:var(--muted)">${Number(item.paidWeeks) || 0} / ${Number(item.totalWeeks) || 32} réglées</span>
+        </td>
+        <td class="tabular">
+          <strong>${formatFCFA(item.weeklyAmount)}</strong><br>
+          <span style="font-size:12px;color:var(--muted)">Prochaine : ${escapeHTML(formatDateFR(item.nextDate))}</span>
+        </td>
+        <td class="tabular"><strong>${formatFCFA(remain)}</strong></td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="btn btn-green" style="padding:6px 10px;font-size:12px" onclick="window.redmasAdmin.pay('${escapeHTML(item.code)}')">+1 Échéance</button>
+            <button type="button" class="btn btn-light" style="padding:6px 10px;font-size:12px" onclick="window.redmasAdmin.edit('${escapeHTML(item.code)}')">Modifier</button>
+            <button type="button" class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="window.redmasAdmin.remove('${escapeHTML(item.code)}')">Supprimer</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
 function startFirestoreListener() {
-  const clientsRef = collection(db, COLLECTION_NAME);
+  if (unsubscribeClients) unsubscribeClients();
+  setConnectionStatus("Connexion à Firestore en cours...", "");
 
-  onSnapshot(
-    clientsRef,
+  unsubscribeClients = onSnapshot(
+    collection(db, COLLECTION_NAME),
     snapshot => {
       dossiers = {};
-
       snapshot.forEach(documentSnapshot => {
         const data = documentSnapshot.data();
-
+        const weeks = Number(data.totalWeeks ?? data.nombreEcheances ?? 32);
         dossiers[documentSnapshot.id] = {
           ...data,
           code: documentSnapshot.id,
@@ -570,10 +699,8 @@ function startFirestoreListener() {
           name: data.nomComplet || data.name || "",
           equipment: data.equipement || data.equipment || "",
           totalAmount: Number(data.montantTotal ?? data.totalAmount ?? 0),
-          totalWeeks: Number(data.totalWeeks ?? data.nombreEcheances ?? 32),
-          durationLabel: data.durationLabel || getDurationLabel(
-            Number(data.totalWeeks ?? data.nombreEcheances ?? 32)
-          ),
+          totalWeeks: weeks,
+          durationLabel: data.durationLabel || getDurationLabel(weeks),
           weeklyAmount: Number(data.weeklyAmount ?? data.montantHebdomadaire ?? 0),
           paidWeeks: Number(data.paidWeeks ?? data.echeancesPayees ?? 0),
           nextDate: data.nextDate || "",
@@ -582,32 +709,24 @@ function startFirestoreListener() {
           paiements: Array.isArray(data.paiements) ? data.paiements : []
         };
       });
-
-      firestoreReady = true;
       setConnectionStatus("Connecté à Firestore — dossiers synchronisés", "online");
       renderAdmin();
     },
     error => {
       console.error("Erreur Firestore :", error);
-      firestoreReady = false;
       setConnectionStatus("Erreur de connexion à Firestore", "error");
       $("adminTableBody").innerHTML =
-        `<tr><td colspan="5" class="empty-state">
-          Impossible de charger les dossiers. Vérifiez la connexion et les règles Firestore.
-        </td></tr>`;
-      showToast("Erreur de lecture Firestore : " + error.message, true);
+        `<tr><td colspan="5" class="empty-state">Impossible de charger les dossiers. Vérifiez vos droits et règles Firestore.</td></tr>`;
+      showToast("Erreur Firestore : " + error.message, true);
     }
   );
 }
 
-/*
-  Enregistrement du dossier dans la collection clients.
-*/
 async function saveDossier(event) {
   event.preventDefault();
 
-  if (!firestoreReady) {
-    showToast("Firestore n'est pas encore connecté. Réessayez dans un instant.", true);
+  if (!currentUser) {
+    showToast("Connectez-vous avec votre compte collaborateur avant d'enregistrer.", true);
     return;
   }
 
@@ -615,7 +734,6 @@ async function saveDossier(event) {
   const pin = $("pin").value.trim();
   const name = $("name").value.trim();
   const equipment = $("equipment").value.trim();
-
   const totalWeeks = Number($("durationWeeks").value);
   const totalAmount = Number($("totalAmount").value);
   const weeklyAmount = Number($("weeklyAmount").value);
@@ -639,7 +757,7 @@ async function saveDossier(event) {
   }
 
   if (editingCode && code !== editingCode) {
-    showToast("Le matricule d'un dossier existant ne peut pas être changé ici.", true);
+    showToast("Le matricule d'un dossier existant ne peut pas être modifié.", true);
     return;
   }
 
@@ -652,12 +770,113 @@ async function saveDossier(event) {
     const existingSnapshot = await getDoc(clientRef);
     const existing = existingSnapshot.exists() ? existingSnapshot.data() : {};
 
-    const oldSchedule = Array.isArray(existing.paiements)
-      ? existing.paiements
-    /* Démarrage */
-resetForm();
-startFirestoreListener();
+    const payloadBase = {
+      code,
+      pin,
+      codeSecret: pin,
+      name,
+      nomComplet: name,
+      equipment,
+      equipement: equipment,
+      totalWeeks,
+      nombreEcheances: totalWeeks,
+      durationLabel: getDurationLabel(totalWeeks),
+      totalAmount,
+      montantTotal: totalAmount,
+      weeklyAmount,
+      montantHebdomadaire: weeklyAmount,
+      paidWeeks,
+      echeancesPayees: paidWeeks,
+      nextDate,
+      paymentMode,
+      payments: Array.isArray(existing.payments) ? existing.payments : [],
+      updatedBy: currentUser.email || "",
+      updatedAt: new Date().toISOString()
+    };
 
+    const schedule = buildSchedule(payloadBase, existing.paiements);
+
+    await setDoc(clientRef, {
+      ...existing,
+      ...payloadBase,
+      paiements: schedule,
+      createdAt: existing.createdAt || new Date().toISOString(),
+      createdBy: existing.createdBy || (currentUser.email || "")
+    }, { merge: true });
+
+    showToast(`Dossier ${code} enregistré avec succès.`);
+    resetForm();
+  } catch (err) {
+    console.error("Erreur d'enregistrement :", err);
+    showToast("Échec de l'enregistrement : " + err.message, true);
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = editingCode ? "Mettre à jour le dossier" : "Enregistrer les échéances";
+  }
+}
+
+window.redmasAdmin = {
+  pay: addWeeklyPayment,
+  edit: editDossier,
+  remove: removeDossier
+};
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("collabEmail").value.trim();
+  const password = $("collabPassword").value;
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "Connexion...";
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    showToast("Connexion réussie.");
+  } catch (err) {
+    console.error(err);
+    showToast("Connexion impossible : vérifiez l'e-mail et le mot de passe.", true);
+  } finally {
+    $("loginBtn").disabled = false;
+    $("loginBtn").textContent = "Se connecter";
+  }
+});
+
+$("logoutCollabBtn").addEventListener("click", async () => {
+  if (unsubscribeClients) {
+    unsubscribeClients();
+    unsubscribeClients = null;
+  }
+  await signOut(auth);
+});
+
+$("durationWeeks").addEventListener("change", recalcPlan);
+$("totalAmount").addEventListener("input", recalcPlan);
+$("weeklyAmount").addEventListener("input", recalcFromWeekly);
+$("paidWeeks").addEventListener("input", updateSummaryBox);
+$("dossierForm").addEventListener("submit", saveDossier);
+$("newButton").addEventListener("click", resetForm);
+$("cancelButton").addEventListener("click", resetForm);
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if (user) {
+    $("authSection").classList.add("hidden");
+    $("adminApp").classList.remove("hidden");
+    $("logoutCollabBtn").classList.remove("hidden");
+    $("collabBadge").classList.remove("hidden");
+    $("collabBadge").textContent = user.email || "Collaborateur";
+    resetForm();
+    startFirestoreListener();
+  } else {
+    if (unsubscribeClients) {
+      unsubscribeClients();
+      unsubscribeClients = null;
+    }
+    dossiers = {};
+    $("adminApp").classList.add("hidden");
+    $("authSection").classList.remove("hidden");
+    $("logoutCollabBtn").classList.add("hidden");
+    $("collabBadge").classList.add("hidden");
+  }
+});
 </script>
 </body>
 </html>
