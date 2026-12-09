@@ -826,9 +826,22 @@ function renderAdmin() {
   });
 
   $("kpiClients").textContent = String(list.length);
+  const canSeeTotals = Boolean(window.isAdminUser);
+
+["kpiTotal", "kpiPaid", "kpiRemain"].forEach((id) => {
+  const el = $(id);
+  const card = el ? el.closest(".kpi-card, .stat-card, .card") || el.parentElement : null;
+  if (card) {
+    card.style.display = canSeeTotals ? "" : "none";
+  }
+});
+
+if (canSeeTotals) {
   $("kpiTotal").textContent = formatFCFA(totalEngaged);
   $("kpiPaid").textContent = formatFCFA(totalPaid);
   $("kpiRemain").textContent = formatFCFA(totalRemain);
+}
+
 
   refreshPaymentClientSelect();
 
