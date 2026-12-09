@@ -1157,7 +1157,7 @@ $("newButton").addEventListener("click", resetForm);
 $("cancelButton").addEventListener("click", resetForm);
 
 onAuthStateChanged(auth, user => {
-  currentUser = user;
+  window.isAdminUser = Boolean(user && user.uid === "DnYLPOi8nwOkR5gvdjxpxY3XWRj1");
   if (user) {
     $("authSection").classList.add("hidden");
     $("adminApp").classList.remove("hidden");
