@@ -135,6 +135,20 @@ main{padding:32px 0 64px}
   border-radius:20px;padding:24px;box-shadow:var(--shadow-md);
 }
 .card h2{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:18px}
+.table-head-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:10px;margin-bottom:18px;
+}
+.table-head-bar h2{margin-bottom:0}
+.filter-group{display:flex;gap:6px;flex-wrap:wrap}
+.filter-btn{
+  padding:6px 11px;border-radius:8px;border:1px solid var(--border);
+  background:#f8fafc;color:var(--muted);font-size:12px;font-weight:700;
+  cursor:pointer;transition:.15s;
+}
+.filter-btn.active{
+  background:var(--navy);color:white;border-color:var(--navy);
+}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .full{grid-column:1/-1}
 .field{margin-bottom:12px}
@@ -142,6 +156,9 @@ main{padding:32px 0 64px}
 .field label{
   display:block;font-size:12px;font-weight:700;
   color:var(--navy);margin-bottom:6px;
+}
+.field small.hint{
+  display:block;font-size:11.5px;color:var(--muted);margin-top:4px;
 }
 .field input,.field select{
   width:100%;padding:11px 13px;border-radius:10px;
@@ -369,6 +386,12 @@ tr.row-overdue td:first-child{
           </div>
 
           <div class="field full">
+            <label for="phone">Téléphone / WhatsApp client</label>
+            <input type="tel" id="phone" placeholder="Ex. 97 00 00 00 ou 229 97 00 00 00">
+            <small class="hint">Active le bouton WhatsApp et la copie rapide du message de rappel.</small>
+          </div>
+
+          <div class="field full">
             <label for="equipment">Équipement / Article</label>
             <input type="text" id="equipment" placeholder="Machine à coudre / Bajaj / Moulin" required>
           </div>
@@ -430,7 +453,13 @@ tr.row-overdue td:first-child{
     </section>
 
     <section class="card">
-      <h2>Dossiers & Échéanciers enregistrés</h2>
+      <div class="table-head-bar">
+        <h2>Dossiers & Échéanciers enregistrés</h2>
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" id="filterAllBtn">Tous</button>
+          <button type="button" class="filter-btn" id="filterOverdueBtn">En retard</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -512,6 +541,7 @@ let editingCode = null;
 let toastTimer = null;
 let unsubscribeClients = null;
 let currentUser = null;
+let filterMode = "all";
 
 const $ = id => document.getElementById(id);
 
@@ -681,6 +711,7 @@ function resetForm() {
   $("saveButton").textContent = "Enregistrer les échéances";
   $("code").readOnly = false;
   $("dossierForm").reset();
+  $("phone").value = "";
   $("durationWeeks").value = "32";
   $("totalAmount").value = "320000";
   $("weeklyAmount").value = "10000";
@@ -701,6 +732,7 @@ function editDossier(code) {
   $("code").readOnly = true;
   $("pin").value = item.pin || "";
   $("name").value = item.name || "";
+  $("phone").value = item.phone || item.telephone || "";
   $("equipment").value = item.equipment || "";
   $("durationWeeks").value = String(item.totalWeeks || 32);
   $("totalAmount").value = item.totalAmount || 0;
@@ -769,6 +801,54 @@ async function recordPayment(code, amount, payDateISO, mode) {
   showToast(`Paiement enregistré (${receipt.ref}).`);
   openAdminReceipt(item, receipt);
 }
+
+function buildReminderMessage(item, remain, missedWeeks, missedAmount) {
+  const clientName = item.name || item.code || "Client";
+  const equip = item.equipment || item.code || "votre équipement";
+  const dueDate = item.nextDate ? formatDateFR(item.nextDate) : "prochainement";
+  const weekly = formatFCFA(item.weeklyAmount || 0);
+  const rest = formatFCFA(remain || 0);
+
+  let message = `Bonjour ${clientName} (REDMAS), rappel concernant ${equip}. `;
+  if (missedWeeks > 0) {
+    message += `Vous avez ${missedWeeks} échéance(s) en retard (${formatFCFA(missedAmount)}). `;
+  }
+  message += `Échéance : ${weekly} (prochaine date : ${dueDate}). Reste à payer : ${rest}. Merci.`;
+  return message;
+}
+
+function getWhatsAppReminderUrl(item, remain, missedWeeks, missedAmount) {
+  let rawPhone = String(item.phone || item.telephone || "").replace(/\D/g, "");
+  if (!rawPhone) return "";
+  if (rawPhone.length === 8) rawPhone = "229" + rawPhone;
+  const message = buildReminderMessage(item, remain, missedWeeks, missedAmount);
+  return `https://wa.me/${rawPhone}?text=${encodeURIComponent(message)}`;
+}
+
+async function copyReminderMessage(code) {
+  const item = dossiers[code];
+  if (!item) return;
+  const remain = getRemainingAmount(item);
+  const { missedWeeks, missedAmount } = getMissedInfo(item);
+  const message = buildReminderMessage(item, remain, missedWeeks, missedAmount);
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(message);
+    } else {
+      const temp = document.createElement("textarea");
+      temp.value = message;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+    showToast("Message de rappel copié.");
+  } catch (err) {
+    console.error(err);
+    showToast("Impossible de copier le message.", true);
+  }
+}
   async function addWeeklyPayment(code) {
   const item = dossiers[code];
   if (!item) return;
@@ -809,39 +889,26 @@ function refreshPaymentClientSelect() {
   if (currentVal && dossiers[currentVal]) select.value = currentVal;
 }
 
-function getWhatsAppReminderUrl(item, remain, missedWeeks, missedAmount) {
-  let rawPhone = String(item.phone || item.telephone || "").replace(/\D/g, "");
-  if (!rawPhone) return "";
-  if (rawPhone.length === 8) rawPhone = "229" + rawPhone;
-
-  const clientName = item.name || item.code || "Client";
-  const equip = item.equipment || item.code || "votre équipement";
-  const dueDate = item.nextDate ? formatDateFR(item.nextDate) : "prochainement";
-  const weekly = formatFCFA(item.weeklyAmount || 0);
-  const rest = formatFCFA(remain || 0);
-
-  let message = `Bonjour ${clientName} (REDMAS), rappel concernant ${equip}. `;
-  if (missedWeeks > 0) {
-    message += `Vous avez ${missedWeeks} échéance(s) en retard (${formatFCFA(missedAmount)} FCFA). `;
-  }
-  message += `Échéance : ${weekly} FCFA (prochaine date : ${dueDate}). Reste à payer : ${rest} FCFA. Merci.`;
-
-  return `https://wa.me/${rawPhone}?text=${encodeURIComponent(message)}`;
+function setFilterMode(mode) {
+  filterMode = mode;
+  $("filterAllBtn").classList.toggle("active", mode === "all");
+  $("filterOverdueBtn").classList.toggle("active", mode === "overdue");
+  renderAdmin();
 }
 
 function renderAdmin() {
-  const list = Object.values(dossiers);
+  const allList = Object.values(dossiers);
   let totalEngaged = 0;
   let totalPaid = 0;
   let totalRemain = 0;
 
-  list.forEach(d => {
+  allList.forEach(d => {
     totalEngaged += Number(d.totalAmount) || 0;
     totalPaid += getPaidAmount(d);
     totalRemain += getRemainingAmount(d);
   });
 
-  $("kpiClients").textContent = String(list.length);
+  $("kpiClients").textContent = String(allList.length);
   const canSeeTotals = Boolean(window.isAdminUser);
 
   ["kpiTotal", "kpiPaid", "kpiRemain"].forEach((id) => {
@@ -860,16 +927,24 @@ function renderAdmin() {
 
   refreshPaymentClientSelect();
 
+  const filteredList = filterMode === "overdue"
+    ? allList.filter(item => getMissedInfo(item).missedWeeks > 0)
+    : allList;
+
   const tbody = $("adminTableBody");
-  if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Aucun dossier enregistré pour le moment.</td></tr>`;
+  if (!filteredList.length) {
+    const emptyMsg = filterMode === "overdue"
+      ? "Aucun dossier en retard pour le moment."
+      : "Aucun dossier enregistré pour le moment.";
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${emptyMsg}</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = list.map(item => {
+  tbody.innerHTML = filteredList.map(item => {
     const remain = getRemainingAmount(item);
     const { missedWeeks, missedAmount } = getMissedInfo(item);
     const isOverdue = missedWeeks > 0;
+    const phoneDisplay = item.phone || item.telephone || "";
     const waUrl = getWhatsAppReminderUrl(item, remain, missedWeeks, missedAmount);
 
     return `
@@ -877,6 +952,7 @@ function renderAdmin() {
         <td>
           <strong>${escapeHTML(item.name)}</strong><br>
           <span style="font-size:12px;color:var(--muted)">${escapeHTML(item.code)} • ${escapeHTML(item.equipment)}</span>
+          ${phoneDisplay ? `<br><span style="font-size:12px;color:var(--navy)">📞 ${escapeHTML(phoneDisplay)}</span>` : ""}
           ${isOverdue ? `<br><span class="badge-overdue">⚠ ${missedWeeks} échéance(s) ratée(s) (${formatFCFA(missedAmount)})</span>` : ""}
         </td>
         <td>
@@ -893,6 +969,7 @@ function renderAdmin() {
             <button type="button" class="btn btn-green" style="padding:6px 10px;font-size:12px" onclick="window.redmasAdmin.pay('${escapeHTML(item.code)}')">+1 Échéance</button>
             <button type="button" class="btn btn-light" style="padding:6px 10px;font-size:12px" onclick="window.redmasAdmin.edit('${escapeHTML(item.code)}')">Modifier</button>
             ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-light" style="padding:6px 10px;font-size:12px;color:#15803d;text-decoration:none;">WhatsApp</a>` : ""}
+            ${phoneDisplay ? `<button type="button" class="btn btn-light" style="padding:6px 10px;font-size:12px" onclick="window.redmasAdmin.copyMsg('${escapeHTML(item.code)}')">Copier message</button>` : ""}
             ${window.isAdminUser ? `<button type="button" class="btn btn-light" style="padding:6px 10px;font-size:12px;color:#b91c1c;" onclick="window.redmasAdmin.remove('${escapeHTML(item.code || item.id || "")}')">Supprimer</button>` : ""}
           </div>
         </td>
@@ -931,11 +1008,14 @@ function startFirestoreListener() {
       snapshot.forEach(documentSnapshot => {
         const data = documentSnapshot.data();
         const weeks = Number(data.totalWeeks ?? data.nombreEcheances ?? 32);
+        const phoneVal = data.phone || data.telephone || "";
         dossiers[documentSnapshot.id] = {
           ...data,
           code: documentSnapshot.id,
           pin: data.codeSecret || data.pin || "",
           name: data.nomComplet || data.name || "",
+          phone: phoneVal,
+          telephone: phoneVal,
           equipment: data.equipement || data.equipment || "",
           totalAmount: Number(data.montantTotal ?? data.totalAmount ?? 0),
           totalWeeks: weeks,
@@ -972,6 +1052,7 @@ async function saveDossier(event) {
   const code = $("code").value.trim().toUpperCase();
   const pin = $("pin").value.trim();
   const name = $("name").value.trim();
+  const phone = $("phone").value.trim();
   const equipment = $("equipment").value.trim();
   const totalWeeks = Number($("durationWeeks").value);
   const totalAmount = Number($("totalAmount").value);
@@ -1028,6 +1109,8 @@ async function saveDossier(event) {
       codeSecret: pin,
       name,
       nomComplet: name,
+      phone,
+      telephone: phone,
       equipment,
       equipement: equipment,
       totalWeeks,
@@ -1070,7 +1153,8 @@ async function saveDossier(event) {
 window.redmasAdmin = {
   pay: addWeeklyPayment,
   edit: editDossier,
-  remove: removeDossier
+  remove: removeDossier,
+  copyMsg: copyReminderMessage
 };
 
 $("payClientCode").addEventListener("change", () => {
@@ -1168,6 +1252,8 @@ $("logoutCollabBtn").addEventListener("click", async () => {
   await signOut(auth);
 });
 
+$("filterAllBtn").addEventListener("click", () => setFilterMode("all"));
+$("filterOverdueBtn").addEventListener("click", () => setFilterMode("overdue"));
 $("durationWeeks").addEventListener("change", recalcPlan);
 $("totalAmount").addEventListener("input", recalcPlan);
 $("weeklyAmount").addEventListener("input", recalcFromWeekly);
