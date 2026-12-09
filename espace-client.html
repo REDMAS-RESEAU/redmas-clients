@@ -388,7 +388,7 @@ function renderDashboard(user) {
   document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
   document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
 
-  const tbody = document.getElementById("txBody");
+    const tbody = document.getElementById("txBody");
   if (!user.payments.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun versement enregistré pour l'instant.</td></tr>`;
   } else {
