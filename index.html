@@ -3,1157 +3,835 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102b4e">
-<title>REDMAS | Plateforme officielle</title>
+<meta name="theme-color" content="#0f233d">
+<title>REDMAS CLIENTS | Espace Personnel & Suivi</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
-  --navy:#102b4e;
-  --navy2:#183d68;
-  --orange:#f58220;
-  --teal:#0f766e;
-  --teal-bg:#f0fdfa;
-  --amber-bg:#fffbeb;
-  --emerald:#047857;
-  --emerald-bg:#ecfdf5;
-  --light:#f3f6fa;
-  --white:#ffffff;
-  --text:#24364b;
-  --muted:#718096;
-  --green:#16865b;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:Arial,sans-serif;
-  background:var(--light);
-  color:var(--text);
-  line-height:1.6;
-}
-a{text-decoration:none;color:inherit}
-button{font:inherit;cursor:pointer}
-.container{width:min(1160px,92%);margin:auto}
-
-/* NAVIGATION */
-header{
-  background:linear-gradient(90deg,#0c203b 0%,var(--navy) 55%,#143861 100%);
-  color:white;
-  position:sticky;
-  top:0;
-  z-index:100;
-  box-shadow:0 6px 24px rgba(7,27,48,.28);
-  border-bottom:1px solid rgba(255,255,255,.1);
-}
-.nav{
-  min-height:78px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-}
-.logo{
-  display:flex;
-  align-items:center;
-  gap:11px;
-}
-.logo-icon{
-  width:45px;height:45px;
-  background:linear-gradient(135deg,var(--orange),#ff9f43);
-  color:white;
-  display:grid;
-  place-items:center;
-  border-radius:13px;
-  font-size:22px;
-  font-weight:bold;
-  box-shadow:0 6px 16px rgba(245,130,32,.35);
-}
-.logo strong{font-size:23px;letter-spacing:1px}
-.logo small{display:block;color:#d3dfec;font-size:10px;letter-spacing:1.8px}
-.nav-links{display:flex;align-items:center;gap:20px}
-.nav-links a{font-size:13px;color:#e5edf7}
-.nav-links a:hover{color:#ffad60}
-.btn{
-  display:inline-flex;
-  justify-content:center;
-  align-items:center;
-  padding:12px 20px;
-  border-radius:10px;
-  border:0;
-  font-weight:bold;
-  font-size:13px;
-  transition:.2s;
-}
-.btn:hover{transform:translateY(-2px)}
-.btn-orange{
-  background:linear-gradient(135deg,var(--orange),#ff9436);
-  color:white;
-  box-shadow:0 8px 20px rgba(245,130,32,.28);
-}
-.btn-white{background:white;color:var(--navy)}
-.btn-outline{
-  border:1px solid rgba(255,255,255,.55);
-  color:white;
-  background:rgba(255,255,255,.06);
-}
-.menu-btn{
-  display:none;background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.16);
-  border-radius:10px;
-  padding:4px 10px;
-  color:white;font-size:24px;
+  --navy: #0f233d;
+  --orange: #f58220;
+  --orange-hover: #e06d0c;
+  --teal: #0f766e;
+  --teal-bg: #f0fdfa;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --emerald: #047857;
+  --emerald-bg: #ecfdf5;
+  --bg: #f8fafc;
+  --white: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: rgba(15, 35, 61, 0.08);
+  --green: #10b981;
+  --green-bg: rgba(16, 185, 129, 0.12);
+  --shadow-sm: 0 4px 12px rgba(15, 35, 61, 0.04);
+  --shadow-md: 0 12px 32px -8px rgba(15, 35, 61, 0.10);
+  --shadow-lg: 0 24px 48px -12px rgba(15, 35, 61, 0.22);
 }
 
-/* HERO ENRICHI */
-.hero{
-  background:
-    radial-gradient(circle at 88% 20%, rgba(15,118,110,.36), transparent 45%),
-    radial-gradient(circle at 12% 85%, rgba(245,130,32,.22), transparent 45%),
-    linear-gradient(125deg,#0d2340 0%,#163c68 55%,#1b4b7e 100%);
-  color:white;
-  padding:74px 0 96px;
-  position:relative;
-  overflow:hidden;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
 }
-.hero:after{
-  content:"";
-  position:absolute;
-  width:420px;height:420px;
-  border:65px solid #ffffff08;
-  border-radius:50%;
-  right:-110px;top:-110px;
+a { text-decoration: none; color: inherit; }
+button, input { font: inherit; }
+.container { width: min(1120px, 92%); margin: auto; }
+.hidden { display: none !important; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+header {
+  background: var(--navy);
+  color: var(--white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
-.hero-content{
-  position:relative;z-index:2;
-  max-width:780px;
+.topbar {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
-.tag{
-  display:inline-block;
-  padding:7px 14px;
-  background:rgba(245,130,32,.18);
-  border:1px solid rgba(255,173,96,.45);
-  color:#ffd6ad;
-  border-radius:30px;
-  font-size:11.5px;
-  font-weight:bold;
-  letter-spacing:.6px;
-  margin-bottom:18px;
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-badge {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--orange), #ff9f43);
+  color: var(--white); display: grid; place-items: center;
+  font-weight: 800; font-size: 18px;
 }
-.hero h1{
-  font-size:clamp(32px,5.6vw,54px);
-  line-height:1.14;
-  margin-bottom:18px;
+.brand strong { font-size: 18px; font-weight: 800; display: block; line-height: 1.1; }
+.brand small { font-size: 10px; color: #94a3b8; letter-spacing: 1.6px; font-weight: 600; }
+.top-actions { display: flex; align-items: center; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 11px 18px; border-radius: 10px;
+  border: 0; font-weight: 600; font-size: 13.5px; cursor: pointer; transition: 0.2s;
 }
-.hero h1 span{color:#ff9a45}
-.hero-def{
-  background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.16);
-  border-left:4px solid var(--orange);
-  border-radius:14px;
-  padding:14px 16px;
-  margin-bottom:20px;
-  color:#eef5fc;
-  font-size:14px;
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn-orange { background: var(--orange); color: var(--white); }
+.btn-orange:hover { background: var(--orange-hover); }
+.btn-green { background: #059669; color: var(--white); }
+.btn-green:hover { background: #047857; }
+.btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.14); }
+.btn-light { background: #f1f5f9; color: var(--navy); border: 1px solid var(--border); }
+
+.login-wrap { padding: 36px 0 24px; display: grid; place-items: center; }
+.login-card {
+  width: 100%; max-width: 440px; background: var(--white);
+  border: 1px solid var(--border); border-radius: 22px;
+  padding: 36px 30px; box-shadow: var(--shadow-md);
 }
-.hero-def strong{
-  display:block;
-  color:#ffad60;
-  font-size:13px;
-  margin-bottom:4px;
+.login-card h1 { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+.login-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 7px; }
+.field input {
+  width: 100%; padding: 13px 15px; border-radius: 11px;
+  border: 1px solid #cbd5e1; font-size: 14.5px; color: var(--text); outline: none;
 }
-.hero p.sub-lead{
-  max-width:700px;
-  color:#dce7f3;
-  font-size:15.5px;
-  margin-bottom:24px;
-}
-.hero-highlights{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-bottom:26px;
-}
-.hero-chip{
-  background:rgba(255,255,255,.1);
-  border:1px solid rgba(255,255,255,.18);
-  color:#f1f7fe;
-  padding:7px 12px;
-  border-radius:99px;
-  font-size:12px;
-  font-weight:bold;
-}
-.hero-chip.emerald{
-  background:rgba(16,185,129,.18);
-  border-color:rgba(52,211,153,.45);
-  color:#a7f3d0;
-}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
-.hero-note{
-  margin-top:22px;
-  color:#c6d7ea;
-  font-size:12.5px;
-  border-top:1px solid rgba(255,255,255,.12);
-  padding-top:14px;
+.error-msg {
+  background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+  padding: 10px 13px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;
 }
 
-/* STATS */
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:15px;
-  margin-top:-38px;
-  position:relative;z-index:5;
+.dashboard { padding: 36px 0 24px; }
+.dash-header {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 28px;
 }
-.stat{
-  background:white;
-  padding:22px;
-  border-radius:13px;
-  box-shadow:0 8px 28px #102b4e12;
-  text-align:center;
-  border-bottom:3px solid var(--orange);
+.dash-header h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
+.dash-header p { font-size: 14px; color: var(--muted); }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--green-bg); color: #047857;
+  font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 30px;
 }
-.stat:nth-child(2){border-bottom-color:var(--teal)}
-.stat:nth-child(3){border-bottom-color:var(--emerald)}
-.stat strong{display:block;color:var(--navy);font-size:19px}
-.stat span{font-size:12px;color:var(--muted)}
+.overdue-alert {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 5px solid #dc2626;
+  color: #991b1b;
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.overdue-alert strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: #b91c1c;
+}
+.overdue-alert span {
+  font-size: 13.5px;
+}
+.overdue-amount {
+  font-size: 16px;
+  font-weight: 800;
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+.dash-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; margin-bottom: 28px; }
+.v-card {
+  background: radial-gradient(circle at top right, #1e4370 0%, var(--navy) 70%);
+  color: var(--white); border-radius: 22px; padding: 28px; box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 250px;
+}
+.v-top { display: flex; justify-content: space-between; align-items: center; }
+.v-chip { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #ffad60; text-transform: uppercase; }
+.v-code { font-size: 12.5px; color: #cbd5e1; background: rgba(255, 255, 255, 0.08); padding: 4px 10px; border-radius: 8px; }
+.v-equip { font-size: 20px; font-weight: 800; margin-top: 18px; }
+.v-sub { font-size: 13px; color: #cbd5e1; margin-bottom: 22px; }
+.v-amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.v-amounts small { display: block; font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+.v-amounts strong { font-size: 20px; font-weight: 800; }
 
-/* SECTIONS */
-section{padding:75px 0}
-.section-head{text-align:center;margin-bottom:38px}
-.section-head small{
-  color:var(--orange);
-  font-weight:bold;
-  letter-spacing:2px;
-  text-transform:uppercase;
+.panel, .table-wrap {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 20px; padding: 26px; box-shadow: var(--shadow-sm);
 }
-.section-head h2{
-  color:var(--navy);
-  font-size:clamp(25px,4vw,35px);
-  margin:8px 0;
+.panel h2 { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 16px; }
+.progress-meta { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), #34d399); border-radius: 99px; transition: width 0.4s ease; }
+.next-box {
+  background: #fff7ed; border: 1px solid rgba(245, 130, 32, 0.25);
+  border-radius: 14px; padding: 16px; display: flex; justify-content: space-between;
+  align-items: center; gap: 12px; flex-wrap: wrap;
 }
-.section-head p{color:var(--muted);font-size:14px;max-width:650px;margin:auto}
+.next-box small { color: #9a3412; font-weight: 700; font-size: 11.5px; text-transform: uppercase; display: block; }
+.next-box strong { color: var(--navy); font-size: 18px; font-weight: 800; }
 
-/* ABOUT */
-.about-grid{
-  display:grid;
-  grid-template-columns:1.1fr .9fr;
-  gap:35px;
-  align-items:center;
+.deposit-box {
+  margin-top: 14px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 14px;
+  padding: 15px 16px;
 }
-.about-text h2{font-size:30px;color:var(--navy);margin-bottom:16px}
-.about-text p{color:#58697d;font-size:14px;margin-bottom:15px}
-.about-box{
-  background:var(--navy);
-  color:white;
-  border-radius:18px;
-  padding:32px;
-  position:relative;
-  overflow:hidden;
+.deposit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
 }
-.about-box:after{
-  content:"REDMAS";
-  position:absolute;
-  font-size:54px;
-  font-weight:bold;
-  color:#ffffff08;
-  right:5px;bottom:0;
+.deposit-head small {
+  color: #065f46;
+  font-weight: 800;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  display: block;
 }
-.about-box h3{color:#ffad60;margin-bottom:13px}
-.about-box p{color:#e1eaf4;font-size:14px}
-
-/* ÉQUIPE REDMAS */
-.team-section{
-  background:linear-gradient(180deg,#ffffff 0%,#f0fdfa 100%);
-  border-top:1px solid #e2e8f0;
-  border-bottom:1px solid #e2e8f0;
+.deposit-number {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.6px;
 }
-.team-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:20px;
+.deposit-note {
+  font-size: 12.5px;
+  color: #064e3b;
+  margin-bottom: 12px;
 }
-.team-card{
-  background:var(--white);
-  border:1px solid #e2e8f0;
-  border-top:5px solid var(--orange);
-  border-radius:20px;
-  overflow:hidden;
-  box-shadow:0 12px 30px rgba(16,43,78,.09);
-  text-align:center;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-}
-.team-card:nth-child(2){border-top-color:var(--teal)}
-.team-card:nth-child(3){border-top-color:var(--emerald)}
-.team-card:nth-child(4){border-top-color:var(--navy)}
-.team-photo-wrap{
-  background:#fff4d9;
-  padding:14px 14px 0;
-}
-.team-photo{
-  width:100%;
-  height:300px;
-  object-fit:cover;
-  object-position:top center;
-  border-radius:14px 14px 0 0;
-  display:block;
-}
-.team-body{
-  padding:18px 16px 22px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  flex:1;
-}
-.team-role{
-  display:inline-block;
-  background:#ffedd5;
-  color:#c2410c;
-  font-size:10.5px;
-  font-weight:bold;
-  text-transform:uppercase;
-  letter-spacing:.6px;
-  padding:5px 10px;
-  border-radius:14px;
-  margin-bottom:10px;
-  line-height:1.35;
-}
-.team-card:nth-child(2) .team-role{background:#ccfbf1;color:var(--teal)}
-.team-card:nth-child(3) .team-role{background:#d1fae5;color:var(--emerald)}
-.team-card:nth-child(4) .team-role{background:#e2e8f0;color:var(--navy)}
-.team-body h3{
-  font-size:18px;
-  color:var(--navy);
-  margin-bottom:14px;
-}
-.team-contact{
-  display:inline-block;
-  background:var(--navy);
-  color:white;
-  font-size:13px;
-  font-weight:bold;
-  padding:9px 14px;
-  border-radius:10px;
-  margin-top:auto;
+.deposit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-/* SERVICES */
-.services{background:white}
-.cards{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:20px;
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th {
+  text-align: left; font-size: 11.5px; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--muted); padding: 0 12px 14px; border-bottom: 1px solid var(--border);
 }
-.card{
-  background:white;
-  border:1px solid #e8edf3;
-  padding:25px;
-  border-radius:15px;
-  transition:.25s;
-}
-.card:hover{
-  transform:translateY(-5px);
-  box-shadow:0 12px 28px #102b4e12;
-}
-.card-icon{
-  width:49px;height:49px;
-  border-radius:13px;
-  background:#fff0e4;
-  color:var(--orange);
-  display:grid;place-items:center;
-  font-size:23px;
-  margin-bottom:17px;
-}
-.card h3{color:var(--navy);font-size:17px;margin-bottom:9px}
-.card p{font-size:13px;color:var(--muted)}
+td { padding: 15px 12px; font-size: 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+.badge-ok { background: var(--green-bg); color: #047857; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
 
-/* EQUIPMENT */
-.equipment-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:16px;
+/* Sections d'information publiques REDMAS */
+.info-sections {
+  padding: 16px 0 64px;
+  display: grid;
+  gap: 24px;
 }
-.equipment{
-  background:white;
-  border-radius:14px;
-  padding:22px 15px;
-  text-align:center;
-  border:1px solid #e8edf3;
+.info-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: var(--shadow-sm);
 }
-.equipment .symbol{font-size:37px;margin-bottom:12px}
-.equipment h3{font-size:14px;color:var(--navy)}
-.equipment p{font-size:11px;color:var(--muted);margin-top:7px}
+.info-card.partners {
+  border-top: 5px solid var(--teal);
+  background: linear-gradient(180deg, var(--teal-bg) 0%, var(--white) 140px);
+}
+.info-card.ambassador {
+  border-top: 5px solid var(--orange);
+  background: linear-gradient(180deg, var(--amber-bg) 0%, var(--white) 140px);
+}
+.info-card.company {
+  border-top: 5px solid var(--emerald);
+  background: linear-gradient(180deg, var(--emerald-bg) 0%, var(--white) 140px);
+}
+.info-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+}
+.info-card.partners .info-tag { background: #ccfbf1; color: var(--teal); }
+.info-card.ambassador .info-tag { background: #ffedd5; color: #c2410c; }
+.info-card.company .info-tag { background: #d1fae5; color: var(--emerald); }
+.info-card h2 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+.info-card p.lead { font-size: 14px; color: var(--text); margin-bottom: 16px; }
+.info-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 14px 0;
+}
+.mini-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 13px;
+}
+.mini-box strong { display: block; color: var(--navy); font-size: 14px; margin-bottom: 6px; }
+.mini-box ul { padding-left: 16px; color: var(--text); }
+.mini-box li { margin-bottom: 4px; }
+.info-list { padding-left: 18px; font-size: 13.5px; color: var(--text); }
+.info-list li { margin-bottom: 6px; }
+.highlight-strip {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  font-size: 13px;
+  color: var(--navy);
+}
+.levels-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+.level-pill {
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(15, 35, 61, 0.08);
+}
+.level-bronze { background: #fef3c7; color: #92400e; }
+.level-silver { background: #e2e8f0; color: #1e293b; }
+.level-gold { background: #fef08a; color: #854d0e; }
 
-/* PROGRAMMES */
-.programs{background:#eaf0f7}
-.programs .card{border:0}
-.programs .card-icon{background:#edf2f9;color:var(--navy)}
-.programs .highlight .card-icon{
-  background:#fff0e4;color:var(--orange)
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(15, 35, 61, 0.55);
+  backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 200;
 }
+.receipt { width: 100%; max-width: 460px; background: var(--white); border-radius: 20px; padding: 28px; box-shadow: var(--shadow-lg); }
+.receipt-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 16px; margin-bottom: 18px; }
+.receipt-row { display: flex; justify-content: space-between; font-size: 14px; margin: 10px 0; }
+.receipt-row span:first-child { color: var(--muted); }
+.receipt-row strong { color: var(--navy); }
+.receipt-actions { display: flex; gap: 10px; margin-top: 22px; }
 
-/* HOW */
-.steps{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:18px;
+@media (max-width: 860px) {
+  .dash-grid, .info-grid-3, .levels-row { grid-template-columns: 1fr; }
 }
-.step{text-align:center;padding:15px}
-.step-number{
-  margin:auto auto 15px;
-  width:43px;height:43px;
-  background:var(--navy);
-  color:white;
-  border-radius:50%;
-  display:grid;place-items:center;
-  font-weight:bold;
-}
-.step h3{font-size:14px;color:var(--navy);margin-bottom:7px}
-.step p{font-size:12px;color:var(--muted)}
-
-/* DOSSIERS DÉTAILLÉS PARTENAIRES / AMBASSADEUR / ENTREPRISE */
-.detailed-sections{
-  background:var(--light);
-}
-.detail-stack{
-  display:grid;
-  gap:24px;
-}
-.detail-card{
-  background:var(--white);
-  border:1px solid #e2e8f0;
-  border-radius:18px;
-  padding:26px;
-  box-shadow:0 8px 24px #102b4e0c;
-}
-.detail-card.partners{
-  border-top:5px solid var(--teal);
-  background:linear-gradient(180deg,var(--teal-bg) 0%,var(--white) 140px);
-}
-.detail-card.ambassador{
-  border-top:5px solid var(--orange);
-  background:linear-gradient(180deg,var(--amber-bg) 0%,var(--white) 140px);
-}
-.detail-card.company{
-  border-top:5px solid var(--emerald);
-  background:linear-gradient(180deg,var(--emerald-bg) 0%,var(--white) 140px);
-}
-.detail-badge{
-  display:inline-block;
-  font-size:11px;
-  font-weight:bold;
-  text-transform:uppercase;
-  letter-spacing:1px;
-  padding:4px 10px;
-  border-radius:20px;
-  margin-bottom:10px;
-}
-.detail-card.partners .detail-badge{background:#ccfbf1;color:var(--teal)}
-.detail-card.ambassador .detail-badge{background:#ffedd5;color:#c2410c}
-.detail-card.company .detail-badge{background:#d1fae5;color:var(--emerald)}
-.detail-card h3{font-size:21px;color:var(--navy);margin-bottom:8px}
-.detail-card p.lead{font-size:14px;color:var(--text);margin-bottom:16px}
-.detail-grid-3{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-  margin:14px 0;
-}
-.detail-box{
-  background:var(--white);
-  border:1px solid #e2e8f0;
-  border-radius:13px;
-  padding:15px;
-  font-size:13px;
-}
-.detail-box strong{display:block;color:var(--navy);font-size:14px;margin-bottom:6px}
-.detail-box ul{padding-left:16px;color:var(--text)}
-.detail-box li{margin-bottom:4px}
-.detail-list{padding-left:18px;font-size:13.5px;color:var(--text)}
-.detail-list li{margin-bottom:6px}
-.detail-footer-note{
-  margin-top:14px;
-  padding:13px 16px;
-  border-radius:12px;
-  background:#eef2f7;
-  font-size:13px;
-  color:var(--navy);
-}
-.tiers-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin-top:14px;
-}
-.tier-item{
-  border-radius:12px;
-  padding:12px 14px;
-  font-size:13px;
-  font-weight:bold;
-}
-.tier-bronze{background:#fef3c7;color:#92400e}
-.tier-silver{background:#e2e8f0;color:#1e293b}
-.tier-gold{background:#fef08a;color:#854d0e}
-
-/* CONTACT */
-.contact{
-  background:var(--navy);
-  color:white;
-}
-.contact .section-head h2{color:white}
-.contact .section-head p{color:#cbd8e7}
-.contact-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:25px;
-}
-.contact-card{
-  padding:27px;
-  background:#ffffff0d;
-  border:1px solid #ffffff20;
-  border-radius:15px;
-}
-.contact-card h3{color:#ffad60;margin-bottom:13px}
-.contact-card p{font-size:13px;color:#dce6f1;margin:8px 0}
-.contact-card a{color:white}
-.contact-card a:hover{color:#ffad60}
-
-/* CTA */
-.cta{
-  background:white;
-  text-align:center;
-}
-.cta-box{
-  background:linear-gradient(120deg,#102b4e,#204e7d);
-  color:white;
-  padding:42px 25px;
-  border-radius:19px;
-}
-.cta-box h2{font-size:27px;margin-bottom:10px}
-.cta-box p{color:#d7e3ef;font-size:14px;margin-bottom:23px}
-
-/* FOOTER */
-footer{background:#091d35;color:#c6d2df;padding:35px 0}
-.footer-content{
-  display:flex;justify-content:space-between;
-  gap:20px;flex-wrap:wrap;
-}
-footer strong{color:white}
-footer p{font-size:12px;margin-top:7px}
-.footer-links{display:flex;gap:17px;flex-wrap:wrap}
-.footer-links a{font-size:12px}
-.copyright{
-  border-top:1px solid #ffffff20;
-  margin-top:25px;padding-top:18px;
-  text-align:center;font-size:11px;color:#8fa4bb;
-}
-
-/* RESPONSIVE */
-@media(max-width:980px){
-  .team-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:800px){
-  .menu-btn{display:block}
-  .nav-links{
-    display:none;
-    position:absolute;top:78px;left:0;right:0;
-    background:var(--navy);
-    padding:22px;
-    flex-direction:column;
-    align-items:stretch;
-    gap:17px;
-    border-bottom:1px solid rgba(255,255,255,.12);
-  }
-  .nav-links.open{display:flex}
-  .nav-links .btn{text-align:center}
-  .about-grid,.contact-grid,.detail-grid-3,.tiers-grid{grid-template-columns:1fr}
-  .cards{grid-template-columns:repeat(2,1fr)}
-  .equipment-grid{grid-template-columns:repeat(2,1fr)}
-  .steps{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:520px){
-  .hero{padding:56px 0 78px}
-  .stats{gap:8px}
-  .stat{padding:15px 7px}
-  .stat strong{font-size:15px}
-  .stat span{font-size:10px}
-  section{padding:55px 0}
-  .cards,.team-grid{grid-template-columns:1fr}
-  .hero-actions .btn{width:100%}
-  .about-box,.detail-card{padding:20px}
-  .team-photo{height:350px}
+@media print {
+  header, .dashboard, .info-sections, .receipt-actions { display: none !important; }
+  .modal-bg { position: static; background: none; padding: 0; }
+  .receipt { box-shadow: none; border: 1px solid #e2e8f0; max-width: 100%; }
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="container nav">
-    <a href="#" class="logo">
-      <div class="logo-icon">R</div>
+  <div class="container topbar">
+    <a href="index.html" class="brand">
+      <div class="brand-badge">R</div>
       <div>
         <strong>REDMAS</strong>
-        <small>EMPLOI • ÉQUIPEMENTS • AUTONOMIE</small>
+        <small>ESPACE CLIENTS</small>
       </div>
     </a>
-
-    <button class="menu-btn" onclick="toggleMenu()" aria-label="Ouvrir le menu">☰</button>
-
-    <nav class="nav-links" id="navLinks">
-      <a href="#accueil" onclick="closeMenu()">Accueil</a>
-      <a href="#apropos" onclick="closeMenu()">À propos</a>
-      <a href="#equipe" onclick="closeMenu()">Notre équipe</a>
-      <a href="#services" onclick="closeMenu()">Nos services</a>
-      <a href="#programmes" onclick="closeMenu()">Programmes</a>
-      <a href="#infos-redmas" onclick="closeMenu()">Partenaires</a>
-      <a href="#contact" onclick="closeMenu()">Contact</a>
-      <a href="espace-client.html" class="btn btn-orange">Espace client →</a>
-    </nav>
+    <div class="top-actions">
+      <a href="index.html" class="btn btn-ghost">← Accueil</a>
+      <button id="logoutBtn" class="btn btn-light hidden" onclick="logout()">Déconnexion</button>
+    </div>
   </div>
 </header>
 
-<main>
+<main id="loginSection" class="login-wrap">
+  <div class="login-card">
+    <h1>Connexion Client</h1>
+    <p class="sub">Consultez votre équipement, votre avancement et vos reçus.</p>
 
-<!-- ACCUEIL & EN-TÊTE PRINCIPALE -->
-<div class="hero" id="accueil">
-  <div class="container">
-    <div class="hero-content">
-      <span class="tag">PLATEFORME OFFICIELLE • BUREAU D'IFANGNI</span>
-      <h1>Votre ambition mérite les <span>bons équipements.</span></h1>
+    <div id="loginError" class="error-msg hidden"></div>
 
-      <div class="hero-def">
-        <strong>Définition de REDMAS</strong>
-        REDMAS est le <strong>Réseau d'Espace de Développement à la solution face au chômage de Masse</strong> : une initiative à vocation économique et sociale qui facilite l'accès progressif aux équipements professionnels pour créer, développer et pérenniser des activités génératrices de revenus.
+    <form onsubmit="handleLogin(event)">
+      <div class="field">
+        <label for="clientId">Code Client / Matricule</label>
+        <input type="text" id="clientId" placeholder="Ex. RDM-104" required>
       </div>
-
-      <p class="sub-lead">
-        Nous mettons des outils de travail fiables à la disposition de personnes engagées sans capital initial immédiat, tout en accompagnant leur progression, leur fidélité et les partenariats économiques.
-      </p>
-
-      <div class="hero-highlights">
-        <span class="hero-chip">Paiement progressif</span>
-        <span class="hero-chip">Machines à coudre • Motos Bajaj • Moulins</span>
-        <span class="hero-chip emerald">Programme Redmas Ambassadeur</span>
+      <div class="field">
+        <label for="clientPin">Code secret / PIN</label>
+        <input type="password" id="clientPin" placeholder="••••" required>
       </div>
-
-      <div class="hero-actions">
-        <a href="#infos-redmas" class="btn btn-orange">Découvrir REDMAS & Partenariats →</a>
-        <a href="espace-client.html" class="btn btn-outline">Accéder à mon espace client</a>
-      </div>
-
-      <div class="hero-note">
-        <strong>REDMAS – La solution pour l'emploi et l'autonomie.</strong> • Accueil au nouveau marché d'Ifangni (lundi, jeudi et vendredi) • RCCM : RB/NO/21A23620 • IFU : 0202122881868.
-      </div>
-    </div>
+      <button type="submit" id="loginSubmitBtn" class="btn btn-orange" style="width:100%">Accéder à mon espace →</button>
+    </form>
   </div>
-</div>
-
-<!-- REPÈRES -->
-<div class="container">
-  <div class="stats">
-    <div class="stat">
-      <strong>Équipements</strong>
-      <span>Accès progressif au matériel professionnel</span>
-    </div>
-    <div class="stat">
-      <strong>Autonomie</strong>
-      <span>Activités génératrices de revenus durables</span>
-    </div>
-    <div class="stat">
-      <strong>Accompagnement</strong>
-      <span>Suivi de proximité, fidélité & partenariats</span>
-    </div>
-  </div>
-</div>
-
-<!-- PRESENTATION -->
-<section id="apropos">
-  <div class="container about-grid">
-    <div class="about-text">
-      <span style="color:#f58220;font-weight:bold;font-size:12px">
-        QUI SOMMES-NOUS ?
-      </span>
-      <h2>REDMAS, une initiative tournée vers l'autonomie.</h2>
-      <p>
-        REDMAS est une initiative à vocation économique et sociale
-        qui cherche à faciliter l'accès aux équipements de travail
-        pour les personnes qui souhaitent développer une activité,
-        mais ne disposent pas immédiatement du capital nécessaire
-        pour acheter leur matériel.
-      </p>
-      <p>
-        Notre démarche vise à contribuer à l'amélioration des
-        conditions de vie en facilitant l'accès aux moyens de travail,
-        aux biens et aux services essentiels.
-      </p>
-      <p>
-        Nous souhaitons encourager l'initiative individuelle,
-        l'autonomie économique et le développement des activités.
-      </p>
-    </div>
-
-    <div class="about-box">
-      <h3>Notre vision</h3>
-      <p>
-        Un environnement dans lequel le manque de capital initial
-        ne constitue pas systématiquement un obstacle au démarrage
-        d'une activité professionnelle.
-      </p>
-      <br>
-      <h3>Notre mission</h3>
-      <p>
-        Faciliter l'accès à des équipements utiles, fiables et adaptés
-        aux besoins des personnes qui souhaitent entreprendre.
-      </p>
-      <br>
-      <h3>Notre engagement</h3>
-      <p>
-        Promouvoir l'autonomie, le travail et l'amélioration
-        des conditions de vie.
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- NOTRE ÉQUIPE -->
-<section class="team-section" id="equipe">
-  <div class="container">
-    <div class="section-head">
-      <small>NOTRE ÉQUIPE</small>
-      <h2>Les visages derrière REDMAS</h2>
-      <p>
-        Une équipe engagée sur le terrain à Ifangni pour accompagner les bénéficiaires, les livraisons, le suivi et les partenariats.
-      </p>
-    </div>
-
-    <div class="team-grid">
-      <article class="team-card">
-        <div class="team-photo-wrap">
-          <img src="equipe-redmas.png" alt="Monsieur DJEGUEDE Laurent — Promoteur et Fondateur" class="team-photo">
-        </div>
-        <div class="team-body">
-          <div>
-            <span class="team-role">Promoteur & Fondateur</span>
-            <h3>Monsieur DJEGUEDE Laurent</h3>
-          </div>
-          <a href="tel:0166052666" class="team-contact">Tél. : 01 66 05 26 66</a>
-        </div>
-      </article>
-
-      <article class="team-card">
-        <div class="team-photo-wrap">
-          <img src="equipe-marcellin.png" alt="Monsieur SOGNIGBE Marcellin — Représentant de REDMAS" class="team-photo">
-        </div>
-        <div class="team-body">
-          <div>
-            <span class="team-role">Représentant de REDMAS</span>
-            <h3>Monsieur SOGNIGBE Marcellin</h3>
-          </div>
-          <a href="tel:0169108343" class="team-contact">Tél. : 01 69 10 83 43</a>
-        </div>
-      </article>
-
-      <article class="team-card">
-        <div class="team-photo-wrap">
-          <img src="equipe-christine.png" alt="Mademoiselle ASSOGBA Christine — Agente chargée des livraisons et de la communication clientèle" class="team-photo">
-        </div>
-        <div class="team-body">
-          <div>
-            <span class="team-role">Agente chargée des livraisons et de la communication clientèle</span>
-            <h3>Mademoiselle ASSOGBA Christine</h3>
-          </div>
-          <a href="tel:0196159768" class="team-contact">Tél. : 01 96 15 97 68</a>
-        </div>
-      </article>
-
-      <article class="team-card">
-        <div class="team-photo-wrap">
-          <img src="equipe-david.png" alt="Monsieur IBITOYE David — Agent de terrain et de suivi des visites" class="team-photo">
-        </div>
-        <div class="team-body">
-          <div>
-            <span class="team-role">Agent de terrain et de suivi des visites</span>
-            <h3>Monsieur IBITOYE David</h3>
-          </div>
-          <a href="tel:0197074361" class="team-contact">Tél. : 01 97 07 43 61</a>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- SERVICES -->
-<section class="services" id="services">
-  <div class="container">
-    <div class="section-head">
-      <small>CE QUE NOUS FAISONS</small>
-      <h2>Nos domaines d'intervention</h2>
-      <p>
-        Des solutions orientées vers l'accès aux équipements,
-        le développement des activités et l'autonomie.
-      </p>
-    </div>
-
-    <div class="cards">
-      <div class="card">
-        <div class="card-icon">⚙</div>
-        <h3>Accès aux équipements</h3>
-        <p>
-          Des possibilités d'accès à du matériel professionnel
-          selon les équipements disponibles et les conditions
-          contractuelles de REDMAS.
-        </p>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">📈</div>
-        <h3>Développement d'activités</h3>
-        <p>
-          Encourager les personnes à lancer ou développer
-          leurs activités grâce à des équipements adaptés.
-        </p>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">🤝</div>
-        <h3>Partenariats</h3>
-        <p>
-          Développer des relations avec des partenaires
-          souhaitant soutenir les initiatives économiques
-          et sociales.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- EQUIPEMENTS -->
-<section id="equipements">
-  <div class="container">
-    <div class="section-head">
-      <small>MATÉRIEL PROFESSIONNEL</small>
-      <h2>Les équipements concernés</h2>
-      <p>
-        Découvrez quelques catégories de matériels pouvant
-        accompagner le développement de vos activités.
-        La disponibilité est à confirmer auprès de REDMAS.
-      </p>
-    </div>
-
-    <div class="equipment-grid">
-      <div class="equipment">
-        <div class="symbol">🧵</div>
-        <h3>Machines à coudre</h3>
-        <p>Pour les activités de couture.</p>
-      </div>
-      <div class="equipment">
-        <div class="symbol">⚙️</div>
-        <h3>Moulins à condiments</h3>
-        <p>Pour les activités de transformation alimentaire.</p>
-      </div>
-      <div class="equipment">
-        <div class="symbol">🛺</div>
-        <h3>Bajaj</h3>
-        <p>Pour les activités de transport.</p>
-      </div>
-      <div class="equipment">
-        <div class="symbol">🔧</div>
-        <h3>Autres équipements</h3>
-        <p>Selon les besoins et les possibilités de REDMAS.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PROGRAMMES -->
-<section class="programs" id="programmes">
-  <div class="container">
-    <div class="section-head">
-      <small>NOS PROGRAMMES</small>
-      <h2>La famille REDMAS</h2>
-      <p>
-        Des initiatives complémentaires pour renforcer
-        les relations, la participation et les opportunités.
-      </p>
-    </div>
-
-    <div class="cards">
-      <div class="card highlight">
-        <div class="card-icon">🎁</div>
-        <h3>REDMAS Fidélité</h3>
-        <p>
-          Un programme destiné à valoriser les clients
-          et à entretenir une relation durable avec REDMAS.
-        </p>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">🤝</div>
-        <h3>REDMAS Parrainage</h3>
-        <p>
-          Permettre aux personnes de faire connaître REDMAS
-          et de bénéficier des récompenses prévues
-          par le programme.
-        </p>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">🌟</div>
-        <h3>REDMAS Ambassadeur</h3>
-        <p>
-          Un programme de participation et de représentation
-          de REDMAS, avec inscription et formation
-          selon les conditions établies.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- COMMENT DEVENIR CLIENT -->
-<section id="devenir-client">
-  <div class="container">
-    <div class="section-head">
-      <small>REJOINDRE REDMAS</small>
-      <h2>Comment devenir client ?</h2>
-      <p>
-        Une démarche organisée pour étudier votre besoin
-        et définir les conditions d'accès à un équipement.
-      </p>
-    </div>
-
-    <div class="steps">
-      <div class="step">
-        <div class="step-number">1</div>
-        <h3>Prise de contact</h3>
-        <p>Présentez votre besoin à notre équipe.</p>
-      </div>
-      <div class="step">
-        <div class="step-number">2</div>
-        <h3>Étude du dossier</h3>
-        <p>Votre demande est examinée selon nos critères.</p>
-      </div>
-      <div class="step">
-        <div class="step-number">3</div>
-        <h3>Accord et contrat</h3>
-        <p>Les conditions sont présentées avant engagement.</p>
-      </div>
-      <div class="step">
-        <div class="step-number">4</div>
-        <h3>Accès à l'équipement</h3>
-        <p>La remise intervient suivant les conditions convenues.</p>
-      </div>
-    </div>
-  </div>
-            </section>
-        <!-- INFORMATIONS DÉTAILLÉES PARTENAIRES, AMBASSADEUR & ENTREPRISE -->
-<section class="detailed-sections" id="infos-redmas">
-  <div class="container detail-stack">
-
-    <article class="detail-card partners">
-      <span class="detail-badge">Partenaires & Financement</span>
-      <h3>Opportunités de Partenariat Financier REDMAS</h3>
-      <p class="lead">
-        REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>.
-      </p>
-
-      <div class="detail-grid-3">
-        <div class="detail-box">
-          <strong>Option 1 — Machines à coudre</strong>
-          <ul>
-            <li>Secteur : Couture et confection</li>
-            <li>Versement bénéficiaire : 3 300 FCFA par semaine sur 32 semaines (soit 105 600 FCFA par équipement)</li>
-            <li>Avec 1 000 000 FCFA : 12 machines acquérables (marge brute théorique totale : 343 200 FCFA)</li>
-          </ul>
-        </div>
-        <div class="detail-box">
-          <strong>Option 2 — Motos Bajaj</strong>
-          <ul>
-            <li>Secteur : Transport et activités commerciales</li>
-            <li>Versement bénéficiaire : 10 000 FCFA par semaine sur 78 semaines (soit 780 000 FCFA par équipement)</li>
-            <li>Avec 1 000 000 FCFA : 1 moto acquérable (marge brute théorique unitaire : 250 000 FCFA)</li>
-          </ul>
-        </div>
-        <div class="detail-box">
-          <strong>Option 3 — Moulins à condiments</strong>
-          <ul>
-            <li>Secteur : Transformation agroalimentaire et services de proximité</li>
-            <li>Versement bénéficiaire : 3 750 FCFA par semaine sur 40 semaines (soit 150 000 FCFA par équipement)</li>
-            <li>Avec 1 000 000 FCFA : 9 moulins acquérables (marge brute théorique totale : 405 000 FCFA)</li>
-          </ul>
-        </div>
-      </div>
-
-      <ul class="detail-list">
-        <li>Financement mixte : possibilité de combiner plusieurs secteurs (ex. : 1 moto Bajaj + 6 machines à coudre ; 1 moto Bajaj + 4 moulins ; 2 moulins + 10 machines ; 3 moulins + 8 machines ; 12 machines ; ou 9 moulins)</li>
-        <li>Rémunération anticipée et capital : versement anticipé possible dès le 3ᵉ mois selon les modalités convenues, restitution du capital initial à l'issue des 12 mois, et traçabilité complète (reçus, factures, registres et rapports)</li>
-      </ul>
-
-      <div class="detail-footer-note">
-        <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868.
-      </div>
-    </article>
-
-    <article class="detail-card ambassador">
-      <span class="detail-badge">Programme Redmas Ambassadeur</span>
-      <h3>Fidélisation, Parrainage & Opportunités</h3>
-      <p class="lead">
-        REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités.
-      </p>
-
-      <div class="detail-grid-3">
-        <div class="detail-box">
-          <strong>1. Carte REDMAS Fidélité</strong>
-          <ul>
-            <li>Reconnaissance officielle du client fidèle</li>
-            <li>Accès à des offres spéciales et suivi personnalisé</li>
-            <li>Valorisation de l'ancienneté et de l'engagement</li>
-          </ul>
-        </div>
-        <div class="detail-box">
-          <strong>2. REDMAS Parrainage</strong>
-          <ul>
-            <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
-            <li>Non-membres : participation ouverte, limitée à 10 clients</li>
-            <li>Membres officiels Ambassadeur : accès illimité et récompenses sur chaque parrainage validé</li>
-          </ul>
-        </div>
-        <div class="detail-box">
-          <strong>3. REDMAS Opportunité</strong>
-          <ul>
-            <li>Accompagnement et visibilité des activités des clients</li>
-            <li>Informations professionnelles et commerciales</li>
-            <li>Mise en relation avec des partenaires et initiatives de formation</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="tiers-grid">
-        <div class="tier-item tier-bronze">BRONZE — 1 contrat soldé</div>
-        <div class="tier-item tier-silver">ARGENT — 2 contrats soldés</div>
-        <div class="tier-item tier-gold">OR — 3 contrats soldés ou plus</div>
-      </div>
-    </article>
-
-    <article class="detail-card company">
-      <span class="detail-badge">À propos de REDMAS</span>
-      <h3>Réseau d'Espace de Développement à la solution face au chômage de Masse</h3>
-      <p class="lead">
-        REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins).
-      </p>
-
-      <ul class="detail-list">
-        <li>Modèle opérationnel en 5 étapes : (1) Identifier les besoins, (2) Acheter les équipements selon devis et budget, (3) Encadrer par contrat écrit, (4) Permettre l'activité génératrice de revenus, et (5) Suivre les paiements, l'état du matériel et les difficultés</li>
-        <li>Formes de partenariat : subvention / mécénat, investissement ou financement remboursable, ou partenariat mixte, avec transparence et suivi des indicateurs (fonds, équipements, bénéficiaires, paiements, état du matériel et retours)</li>
-      </ul>
-
-      <div class="detail-footer-note">
-        <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services.
-      </div>
-    </article>
-
-  </div>
-</section>
-
-<!-- ESPACE PRIVE -->
-<section style="background:#fff">
-  <div class="container">
-    <div class="section-head">
-      <small>ESPACE SÉCURISÉ</small>
-      <h2>Votre espace personnel REDMAS</h2>
-      <p>
-        Les informations personnelles et les opérations
-        réservées aux utilisateurs autorisés sont accessibles
-        depuis un espace sécurisé.
-      </p>
-      <br>
-      <a href="espace-client.html" class="btn btn-orange">
-        Accéder à mon espace client →
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section class="contact" id="contact">
-  <div class="container">
-    <div class="section-head">
-      <small>RESTONS EN CONTACT</small>
-      <h2>REDMAS est à votre écoute</h2>
-      <p>
-        Pour toute demande d'information, de partenariat
-        ou d'accès à nos services, contactez-nous.
-      </p>
-    </div>
-
-    <div class="contact-grid">
-      <div class="contact-card">
-        <h3>📍 Bureau d'Ifangni</h3>
-        <p><strong>Nouveau marché d'Ifangni</strong></p>
-        <p>Vers Ita Soumba – Boutique Afa Ridwane</p>
-        <p>Jours d'accueil : lundi, jeudi et vendredi.</p>
-      </div>
-
-      <div class="contact-card">
-        <h3>☎ Nos contacts</h3>
-        <p><a href="tel:0169108343">01 69 10 83 43</a></p>
-        <p><a href="tel:0196159768">01 96 15 97 68</a></p>
-        <p><a href="tel:0197074361">01 97 07 43 61</a></p>
-        <p><a href="tel:0154260050">01 54 26 00 50</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PARTENAIRES -->
-<section class="cta">
-  <div class="container">
-    <div class="cta-box">
-      <h2>Ensemble, construisons des opportunités.</h2>
-      <p>
-        Vous souhaitez découvrir REDMAS, devenir partenaire
-        ou obtenir des informations sur nos activités ?
-        Notre équipe est à votre écoute.
-      </p>
-      <a href="#contact" class="btn btn-orange">Nous contacter</a>
-    </div>
-  </div>
-</section>
-
 </main>
 
-<footer>
+<main id="dashSection" class="dashboard hidden">
   <div class="container">
-    <div class="footer-content">
+    <div class="dash-header">
       <div>
-        <strong style="font-size:23px">REDMAS</strong>
-        <p>La solution pour l'emploi et l'autonomie.</p>
+        <h1 id="welcomeTitle">Bonjour, Client</h1>
+        <p id="clientMeta">Bureau d'Ifangni • Dossier actif</p>
       </div>
-      <div class="footer-links">
-        <a href="#apropos">À propos</a>
-        <a href="#equipe">Équipe</a>
-        <a href="#services">Services</a>
-        <a href="#programmes">Programmes</a>
-        <a href="#contact">Contact</a>
-        <a href="espace-client.html">Espace client</a>
+      <span class="status-pill">● Échéancier synchronisé</span>
+    </div>
+
+    <div id="overdueAlert" class="overdue-alert hidden tabular">
+      <div>
+        <strong id="overdueTitle">Échéances ratées détectées</strong>
+        <span id="overdueDesc">Vous avez un retard de paiement sur votre contrat.</span>
+      </div>
+      <div id="overdueAmount" class="overdue-amount">0 FCFA</div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="v-card">
+        <div class="v-top">
+          <span class="v-chip">REDMAS CARTE ÉQUIPEMENT</span>
+          <span id="cardCode" class="v-code"></span>
+        </div>
+        <div>
+          <div id="equipName" class="v-equip"></div>
+          <div id="planInfo" class="v-sub"></div>
+        </div>
+        <div class="v-amounts tabular">
+          <div>
+            <small>Déjà réglé</small>
+            <strong id="paidAmount">0 FCFA</strong>
+          </div>
+          <div>
+            <small>Reste à payer</small>
+            <strong id="remainAmount">0 FCFA</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Progression du contrat</h2>
+        <div class="progress-meta tabular">
+          <span id="weeksText">0 / 32 semaines</span>
+          <span id="percentText">0 %</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill" style="width:0%"></div>
+        </div>
+
+        <div class="next-box tabular">
+          <div>
+            <small id="nextDateText">Prochaine échéance</small>
+            <strong id="nextAmountText">0 FCFA</strong>
+          </div>
+          <a href="index.html#contact" class="btn btn-light">Contacter REDMAS</a>
+        </div>
+
+        <div class="deposit-box tabular">
+          <div class="deposit-head">
+            <div>
+              <small>Dépôt Mobile Money REDMAS</small>
+              <span class="deposit-number">01 40 49 45 56</span>
+            </div>
+            <button type="button" id="copyDepositBtn" class="btn btn-light" style="padding:7px 12px;font-size:12px" onclick="copyDepositNumber()">Copier numéro</button>
+          </div>
+          <p class="deposit-note">
+            Faites votre dépôt sur le <strong>01 40 49 45 56</strong> en précisant votre code <strong id="depositCodeRef"></strong>, puis confirmez le versement ci-dessous :
+          </p>
+          <div class="deposit-actions">
+            <button type="button" class="btn btn-green" style="width:100%" onclick="notifyDepositWhatsApp()">Confirmer mon dépôt sur WhatsApp →</button>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="copyright">
-      © 2026 REDMAS – Tous droits réservés.
-      Plateforme officielle.
+
+    <div class="table-wrap">
+      <h2 style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:16px">Historique des versements</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Date</th>
+            <th>Mode</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Reçu</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
     </div>
   </div>
-</footer>
+</main>
 
-<script>
-function toggleMenu(){
-  document.getElementById("navLinks").classList.toggle("open");
+<section class="info-sections container tabular" aria-label="Informations REDMAS">
+  <article class="info-card partners">
+    <span class="info-tag">Partenaires & Financement</span>
+    <h2>Opportunités de Partenariat Financier REDMAS</h2>
+    <p class="lead">
+      REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>.
+    </p>
+
+    <div class="info-grid-3">
+      <div class="mini-box">
+        <strong>Option 1 — Machines à coudre</strong>
+        <ul>
+          <li>Secteur : Couture et confection</li>
+          <li>Versement bénéficiaire : 3 300 FCFA par semaine sur 32 semaines (soit 105 600 FCFA par équipement)</li>
+          <li>Avec 1 000 000 FCFA : 12 machines acquérables (marge brute théorique totale : 343 200 FCFA)</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <strong>Option 2 — Motos Bajaj</strong>
+        <ul>
+          <li>Secteur : Transport et activités commerciales</li>
+          <li>Versement bénéficiaire : 10 000 FCFA par semaine sur 78 semaines (soit 780 000 FCFA par équipement)</li>
+          <li>Avec 1 000 000 FCFA : 1 moto acquérable (marge brute théorique unitaire : 250 000 FCFA)</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <strong>Option 3 — Moulins à condiments</strong>
+        <ul>
+          <li>Secteur : Transformation agroalimentaire et services de proximité</li>
+          <li>Versement bénéficiaire : 3 750 FCFA par semaine sur 40 semaines (soit 150 000 FCFA par équipement)</li>
+          <li>Avec 1 000 000 FCFA : 9 moulins acquérables (marge brute théorique totale : 405 000 FCFA)</li>
+        </ul>
+      </div>
+    </div>
+
+    <ul class="info-list">
+      <li>Financement mixte : possibilité de combiner plusieurs secteurs (ex. : 1 moto Bajaj + 6 machines à coudre ; 1 moto Bajaj + 4 moulins ; 2 moulins + 10 machines ; 3 moulins + 8 machines ; 12 machines ; ou 9 moulins)</li>
+      <li>Rémunération anticipée et capital : versement anticipé possible dès le 3ᵉ mois selon les modalités convenues, restitution du capital initial à l'issue des 12 mois, et traçabilité complète (reçus, factures, registres et rapports)</li>
+    </ul>
+
+    <div class="highlight-strip">
+      <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868.
+    </div>
+  </article>
+
+  <article class="info-card ambassador">
+    <span class="info-tag">Programme Redmas Ambassadeur</span>
+    <h2>Fidélisation, Parrainage & Opportunités</h2>
+    <p class="lead">
+      REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités.
+    </p>
+
+    <div class="info-grid-3">
+      <div class="mini-box">
+        <strong>1. Carte REDMAS Fidélité</strong>
+        <ul>
+          <li>Reconnaissance officielle du client fidèle</li>
+          <li>Accès à des offres spéciales et suivi personnalisé</li>
+          <li>Valorisation de l'ancienneté et de l'engagement</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <strong>2. REDMAS Parrainage</strong>
+        <ul>
+          <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
+          <li>Non-membres : participation ouverte, limitée à 10 clients</li>
+          <li>Membres officiels Ambassadeur : accès illimité et récompenses sur chaque parrainage validé</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <strong>3. REDMAS Opportunité</strong>
+        <ul>
+          <li>Accompagnement et visibilité des activités des clients</li>
+          <li>Informations professionnelles et commerciales</li>
+          <li>Mise en relation avec des partenaires et initiatives de formation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="levels-row">
+      <div class="level-pill level-bronze">BRONZE — 1 contrat soldé</div>
+      <div class="level-pill level-silver">ARGENT — 2 contrats soldés</div>
+      <div class="level-pill level-gold">OR — 3 contrats soldés ou plus</div>
+    </div>
+  </article>
+
+  <article class="info-card company">
+    <span class="info-tag">À propos de REDMAS</span>
+    <h2>Réseau d'Espace de Développement à la solution face au chômage de Masse</h2>
+    <p class="lead">
+      REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins).
+    </p>
+
+    <ul class="info-list">
+      <li>Modèle opérationnel en 5 étapes : (1) Identifier les besoins, (2) Acheter les équipements selon devis et budget, (3) Encadrer par contrat écrit, (4) Permettre l'activité génératrice de revenus, et (5) Suivre les paiements, l'état du matériel et les difficultés</li>
+      <li>Formes de partenariat : subvention / mécénat, investissement ou financement remboursable, ou partenariat mixte, avec transparence et suivi des indicateurs (fonds, équipements, bénéficiaires, paiements, état du matériel et retours)</li>
+    </ul>
+
+    <div class="highlight-strip">
+      <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services.
+    </div>
+  </article>
+</section>
+
+<div id="receiptModal" class="modal-bg hidden" onclick="closeReceipt(event)">
+  <div class="receipt" onclick="event.stopPropagation()">
+    <div class="receipt-head">
+      <div>
+        <strong style="font-size:18px;color:var(--navy)">REÇU OFFICIEL REDMAS</strong>
+        <div style="font-size:12px;color:var(--muted)">Bureau d'Ifangni • Attestation de versement</div>
+      </div>
+      <span class="badge-ok">VALIDÉ</span>
+    </div>
+    <div id="receiptContent" class="tabular"></div>
+    <div class="receipt-actions">
+      <button onclick="window.print()" class="btn btn-orange" style="flex:1">Imprimer / PDF</button>
+      <button onclick="hideReceipt()" class="btn btn-light">Fermer</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { db, doc, getDoc } from "./firebase.js";
+
+let currentClient = null;
+const DEPOSIT_PHONE_DISPLAY = "01 40 49 45 56";
+const CONFIRM_WHATSAPP_WA = "2290166052666";
+
+function formatFCFA(n) {
+  return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
 }
-function closeMenu(){
-  document.getElementById("navLinks").classList.remove("open");
+
+function formatDateFR(value) {
+  if (!value) return "À définir";
+  const parts = String(value).split("-");
+  if (parts.length !== 3) return value;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
+
+function getClientMissedInfo(user) {
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+  const weekly = Number(user.weeklyAmount) || 0;
+  const schedule = Array.isArray(user.paiements) ? user.paiements : [];
+
+  let missedWeeks = 0;
+  if (schedule.length) {
+    missedWeeks = schedule.filter(item => {
+      if (!item || !item.date) return false;
+      const isPaid = item.statut === "payé" || item.statut === "paye";
+      return !isPaid && String(item.date) < today;
+    }).length;
+  } else if (user.nextDate && String(user.nextDate) < today) {
+    missedWeeks = 1;
+  }
+
+  return {
+    missedWeeks,
+    missedAmount: missedWeeks * weekly
+  };
+}
+
+function showError(msg) {
+  const el = document.getElementById("loginError");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+window.copyDepositNumber = async function() {
+  const btn = document.getElementById("copyDepositBtn");
+  try {
+    await navigator.clipboard.writeText("0140494556");
+    btn.textContent = "Numéro copié ✓";
+    setTimeout(() => { btn.textContent = "Copier numéro"; }, 2500);
+  } catch (_) {
+    btn.textContent = DEPOSIT_PHONE_DISPLAY;
+  }
+};
+
+window.notifyDepositWhatsApp = function() {
+  if (!currentClient) return;
+  const { missedWeeks, missedAmount } = getClientMissedInfo(currentClient);
+  const amountToReport = missedAmount > 0 ? missedAmount : currentClient.weeklyAmount;
+
+  const lines = [
+    `Bonjour REDMAS,`,
+    `Je viens d'effectuer un dépôt Mobile Money sur le ${DEPOSIT_PHONE_DISPLAY}.`,
+    `• Client : ${currentClient.name} (${currentClient.code})`,
+    `• Équipement : ${currentClient.equipment}`,
+    `• Montant déposé : ${formatFCFA(amountToReport)}`
+  ];
+  if (missedWeeks > 0) {
+    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s))`);
+  } else {
+    lines.push(`• Objet : Versement hebdomadaire`);
+  }
+  lines.push(`Merci de bien vouloir valider mon versement.`);
+
+  const url = `https://wa.me/${CONFIRM_WHATSAPP_WA}?text=${encodeURIComponent(lines.join("\n"))}`;
+  window.open(url, "_blank", "noopener");
+};
+
+window.handleLogin = async function(e) {
+  e.preventDefault();
+  const code = document.getElementById("clientId").value.trim().toUpperCase();
+  const pin = document.getElementById("clientPin").value.trim();
+  const btn = document.getElementById("loginSubmitBtn");
+
+  document.getElementById("loginError").classList.add("hidden");
+  btn.disabled = true;
+  btn.textContent = "Vérification...";
+
+  try {
+    const snap = await getDoc(doc(db, "clients", code));
+    if (!snap.exists()) {
+      showError("Aucun dossier trouvé avec ce code client.");
+      return;
+    }
+
+    const d = snap.data();
+    const savedPin = String(d.pin || d.codeSecret || "").trim();
+    if (!savedPin || savedPin !== pin) {
+      showError("Code secret / PIN incorrect.");
+      return;
+    }
+
+    const paidWeeks = Number(d.paidWeeks ?? d.echeancesPayees ?? 0);
+    const weeklyAmount = Number(d.weeklyAmount ?? d.montantHebdomadaire ?? 0);
+    const paymentMode = d.paymentMode || "Mobile Money";
+
+    let paymentsList = Array.isArray(d.payments) ? [...d.payments] : [];
+    if (!paymentsList.length && Array.isArray(d.paiements)) {
+      paymentsList = d.paiements
+        .filter(item => item && (item.statut === "payé" || item.statut === "paye"))
+        .map(item => ({
+          ref: `ECH-${String(item.semaine || "").padStart(2, "0")}`,
+          date: formatDateFR(item.date),
+          mode: paymentMode,
+          amount: Number(item.montant) || weeklyAmount
+        }));
+    }
+    if (!paymentsList.length && paidWeeks > 0) {
+      for (let i = 1; i <= paidWeeks; i++) {
+        paymentsList.push({
+          ref: `ECH-${String(i).padStart(2, "0")}`,
+          date: "Validé",
+          mode: paymentMode,
+          amount: weeklyAmount
+        });
+      }
+    }
+
+    const user = {
+      code: snap.id,
+      name: d.name || d.nomComplet || snap.id,
+      equipment: d.equipment || d.equipement || "Équipement REDMAS",
+      totalWeeks: Number(d.totalWeeks ?? d.nombreEcheances ?? 32),
+      paidWeeks,
+      weeklyAmount,
+      totalAmount: Number(d.totalAmount ?? d.montantTotal ?? 0),
+      nextDate: d.nextDate || "",
+      payments: paymentsList,
+      paiements: Array.isArray(d.paiements) ? d.paiements : []
+    };
+
+    renderDashboard(user);
+  } catch (err) {
+    console.error(err);
+    showError("Erreur de connexion à la base : " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Accéder à mon espace →";
+  }
+};
+
+function renderDashboard(user) {
+  currentClient = user;
+  document.getElementById("loginSection").classList.add("hidden");
+  document.getElementById("dashSection").classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.remove("hidden");
+
+  const paid = Math.min(user.totalAmount, user.paidWeeks * user.weeklyAmount);
+  const remain = Math.max(0, user.totalAmount - paid);
+  const pct = user.totalWeeks > 0 ? Math.min(100, Math.round((user.paidWeeks / user.totalWeeks) * 100)) : 0;
+
+  document.getElementById("welcomeTitle").textContent = "Bonjour, " + user.name;
+  document.getElementById("clientMeta").textContent = "Dossier " + user.code + " • Bureau d'Ifangni";
+  document.getElementById("cardCode").textContent = user.code;
+  document.getElementById("depositCodeRef").textContent = user.code;
+  document.getElementById("equipName").textContent = user.equipment;
+  document.getElementById("planInfo").textContent = "Versement hebdomadaire : " + formatFCFA(user.weeklyAmount) + " / semaine";
+  document.getElementById("paidAmount").textContent = formatFCFA(paid);
+  document.getElementById("remainAmount").textContent = formatFCFA(remain);
+
+  document.getElementById("weeksText").textContent = user.paidWeeks + " / " + user.totalWeeks + " semaines";
+  document.getElementById("percentText").textContent = pct + " %";
+  document.getElementById("progressBar").style.width = pct + "%";
+
+  document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
+  document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
+
+  const { missedWeeks, missedAmount } = getClientMissedInfo(user);
+  const overdueEl = document.getElementById("overdueAlert");
+  if (missedWeeks > 0) {
+    document.getElementById("overdueTitle").textContent =
+      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard / dette en cours`;
+    document.getElementById("overdueDesc").textContent =
+      "Merci de régulariser votre situation auprès de REDMAS afin d'éviter d'accumuler du retard.";
+    document.getElementById("overdueAmount").textContent = formatFCFA(missedAmount);
+    overdueEl.classList.remove("hidden");
+  } else {
+    overdueEl.classList.add("hidden");
+  }
+
+  const tbody = document.getElementById("txBody");
+  if (!user.payments.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun versement enregistré pour l'instant.</td></tr>`;
+  } else {
+    tbody.innerHTML = user.payments.map((p, idx) => `
+      <tr>
+        <td><strong>${p.ref || "-"}</strong></td>
+        <td>${p.date || "-"}</td>
+        <td>${p.mode || "-"}</td>
+        <td class="tabular"><strong>${formatFCFA(p.amount)}</strong></td>
+        <td><span class="badge-ok">Validé</span></td>
+        <td><button class="btn btn-light" style="padding:7px 12px;font-size:12px" onclick="openReceipt(${idx})">Voir reçu</button></td>
+      </tr>
+    `).join("");
+  }
+}
+
+window.openReceipt = function(idx) {
+  const p = currentClient.payments[idx];
+  if (!p) return;
+  document.getElementById("receiptContent").innerHTML = `
+    <div class="receipt-row"><span>Référence</span><strong>${p.ref}</strong></div>
+    <div class="receipt-row"><span>Client</span><strong>${currentClient.name} (${currentClient.code})</strong></div>
+    <div class="receipt-row"><span>Équipement</span><strong>${currentClient.equipment}</strong></div>
+    <div class="receipt-row"><span>Date de paiement</span><strong>${p.date}</strong></div>
+    <div class="receipt-row"><span>Mode de règlement</span><strong>${p.mode}</strong></div>
+    <div class="receipt-row" style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:14px">
+      <span>Montant encaissé</span>
+      <strong style="font-size:17px;color:#047857">${formatFCFA(p.amount)}</strong>
+    </div>
+  `;
+  document.getElementById("receiptModal").classList.remove("hidden");
+};
+
+window.hideReceipt = function() {
+  document.getElementById("receiptModal").classList.add("hidden");
+};
+
+window.closeReceipt = function(e) {
+  if (e.target.id === "receiptModal") window.hideReceipt();
+};
+
+window.logout = function() {
+  currentClient = null;
+  document.getElementById("dashSection").classList.add("hidden");
+  document.getElementById("logoutBtn").classList.add("hidden");
+  document.getElementById("loginSection").classList.remove("hidden");
+  document.getElementById("clientId").value = "";
+  document.getElementById("clientPin").value = "";
+};
 </script>
-
 </body>
-  </html>
-  
+</html>
