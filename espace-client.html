@@ -80,6 +80,8 @@ header {
 .btn:disabled { opacity: .6; cursor: not-allowed; }
 .btn-orange { background: var(--orange); color: var(--white); }
 .btn-orange:hover { background: var(--orange-hover); }
+.btn-green { background: #059669; color: var(--white); }
+.btn-green:hover { background: #047857; }
 .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.14); }
 .btn-light { background: #f1f5f9; color: var(--navy); border: 1px solid var(--border); }
 
@@ -166,7 +168,7 @@ header {
 }
 .panel h2 { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 16px; }
 .progress-meta { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
-.progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
+.progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
 .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), #34d399); border-radius: 99px; transition: width 0.4s ease; }
 .next-box {
   background: #fff7ed; border: 1px solid rgba(245, 130, 32, 0.25);
@@ -175,6 +177,45 @@ header {
 }
 .next-box small { color: #9a3412; font-weight: 700; font-size: 11.5px; text-transform: uppercase; display: block; }
 .next-box strong { color: var(--navy); font-size: 18px; font-weight: 800; }
+
+.deposit-box {
+  margin-top: 14px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 14px;
+  padding: 15px 16px;
+}
+.deposit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.deposit-head small {
+  color: #065f46;
+  font-weight: 800;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  display: block;
+}
+.deposit-number {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.6px;
+}
+.deposit-note {
+  font-size: 12.5px;
+  color: #064e3b;
+  margin-bottom: 12px;
+}
+.deposit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; min-width: 560px; }
@@ -384,7 +425,23 @@ tr:last-child td { border-bottom: 0; }
             <small id="nextDateText">Prochaine échéance</small>
             <strong id="nextAmountText">0 FCFA</strong>
           </div>
-          <a href="index.html#contact" class="btn btn-orange">Contacter REDMAS</a>
+          <a href="index.html#contact" class="btn btn-light">Contacter REDMAS</a>
+        </div>
+
+        <div class="deposit-box tabular">
+          <div class="deposit-head">
+            <div>
+              <small>Dépôt Mobile Money REDMAS</small>
+              <span class="deposit-number">01 40 49 45 56</span>
+            </div>
+            <button type="button" id="copyDepositBtn" class="btn btn-light" style="padding:7px 12px;font-size:12px" onclick="copyDepositNumber()">Copier numéro</button>
+          </div>
+          <p class="deposit-note">
+            Faites votre dépôt sur le <strong>01 40 49 45 56</strong> en précisant votre code <strong id="depositCodeRef"></strong>, puis confirmez le versement ci-dessous :
+          </p>
+          <div class="deposit-actions">
+            <button type="button" class="btn btn-green" style="width:100%" onclick="notifyDepositWhatsApp()">Confirmer mon dépôt sur WhatsApp →</button>
+          </div>
         </div>
       </div>
     </div>
@@ -413,7 +470,7 @@ tr:last-child td { border-bottom: 0; }
     <span class="info-tag">Partenaires & Financement</span>
     <h2>Opportunités de Partenariat Financier REDMAS</h2>
     <p class="lead">
-      REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>[span_0](start_span)[span_0](end_span).
+      REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>.
     </p>
 
     <div class="info-grid-3">
@@ -422,7 +479,7 @@ tr:last-child td { border-bottom: 0; }
         <ul>
           <li>Secteur : Couture et confection</li>
           <li>Versement bénéficiaire : 3 300 FCFA par semaine sur 32 semaines (soit 105 600 FCFA par équipement)</li>
-          <li>Avec 1 000 000 FCFA : 12 machines acquérables (marge brute théorique totale : 343 200 FCFA)[span_1](start_span)[span_1](end_span)</li>
+          <li>Avec 1 000 000 FCFA : 12 machines acquérables (marge brute théorique totale : 343 200 FCFA)</li>
         </ul>
       </div>
       <div class="mini-box">
@@ -430,7 +487,7 @@ tr:last-child td { border-bottom: 0; }
         <ul>
           <li>Secteur : Transport et activités commerciales</li>
           <li>Versement bénéficiaire : 10 000 FCFA par semaine sur 78 semaines (soit 780 000 FCFA par équipement)</li>
-          <li>Avec 1 000 000 FCFA : 1 moto acquérable (marge brute théorique unitaire : 250 000 FCFA)[span_2](start_span)[span_2](end_span)</li>
+          <li>Avec 1 000 000 FCFA : 1 moto acquérable (marge brute théorique unitaire : 250 000 FCFA)</li>
         </ul>
       </div>
       <div class="mini-box">
@@ -438,18 +495,18 @@ tr:last-child td { border-bottom: 0; }
         <ul>
           <li>Secteur : Transformation agroalimentaire et services de proximité</li>
           <li>Versement bénéficiaire : 3 750 FCFA par semaine sur 40 semaines (soit 150 000 FCFA par équipement)</li>
-          <li>Avec 1 000 000 FCFA : 9 moulins acquérables (marge brute théorique totale : 405 000 FCFA)[span_3](start_span)[span_3](end_span)</li>
+          <li>Avec 1 000 000 FCFA : 9 moulins acquérables (marge brute théorique totale : 405 000 FCFA)</li>
         </ul>
       </div>
     </div>
 
     <ul class="info-list">
       <li>Financement mixte : possibilité de combiner plusieurs secteurs (ex. : 1 moto Bajaj + 6 machines à coudre ; 1 moto Bajaj + 4 moulins ; 2 moulins + 10 machines ; 3 moulins + 8 machines ; 12 machines ; ou 9 moulins)</li>
-      <li>Rémunération anticipée et capital : versement anticipé possible dès le 3ᵉ mois selon les modalités convenues, restitution du capital initial à l'issue des 12 mois, et traçabilité complète (reçus, factures, registres et rapports)[span_4](start_span)[span_4](end_span)</li>
+      <li>Rémunération anticipée et capital : versement anticipé possible dès le 3ᵉ mois selon les modalités convenues, restitution du capital initial à l'issue des 12 mois, et traçabilité complète (reçus, factures, registres et rapports)</li>
     </ul>
 
     <div class="highlight-strip">
-      <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868[span_5](start_span)[span_5](end_span).
+      <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868.
     </div>
   </article>
 
@@ -457,7 +514,7 @@ tr:last-child td { border-bottom: 0; }
     <span class="info-tag">Programme Redmas Ambassadeur</span>
     <h2>Fidélisation, Parrainage & Opportunités</h2>
     <p class="lead">
-      REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités[span_6](start_span)[span_6](end_span).
+      REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités.
     </p>
 
     <div class="info-grid-3">
@@ -466,7 +523,7 @@ tr:last-child td { border-bottom: 0; }
         <ul>
           <li>Reconnaissance officielle du client fidèle</li>
           <li>Accès à des offres spéciales et suivi personnalisé</li>
-          <li>Valorisation de l'ancienneté et de l'engagement[span_7](start_span)[span_7](end_span)</li>
+          <li>Valorisation de l'ancienneté et de l'engagement</li>
         </ul>
       </div>
       <div class="mini-box">
@@ -474,7 +531,7 @@ tr:last-child td { border-bottom: 0; }
         <ul>
           <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
           <li>Non-membres : participation ouverte, limitée à 10 clients</li>
-          <li>Membres officiels Ambassadeur : accès illimité et récompenses sur chaque parrainage validé[span_8](start_span)[span_8](end_span)</li>
+          <li>Membres officiels Ambassadeur : accès illimité et récompenses sur chaque parrainage validé</li>
         </ul>
       </div>
       <div class="mini-box">
@@ -482,7 +539,7 @@ tr:last-child td { border-bottom: 0; }
         <ul>
           <li>Accompagnement et visibilité des activités des clients</li>
           <li>Informations professionnelles et commerciales</li>
-          <li>Mise en relation avec des partenaires et initiatives de formation[span_9](start_span)[span_9](end_span)</li>
+          <li>Mise en relation avec des partenaires et initiatives de formation</li>
         </ul>
       </div>
     </div>
@@ -490,7 +547,7 @@ tr:last-child td { border-bottom: 0; }
     <div class="levels-row">
       <div class="level-pill level-bronze">BRONZE — 1 contrat soldé</div>
       <div class="level-pill level-silver">ARGENT — 2 contrats soldés</div>
-      <div class="level-pill level-gold">OR — 3 contrats soldés ou plus[span_10](start_span)[span_10](end_span)</div>
+      <div class="level-pill level-gold">OR — 3 contrats soldés ou plus</div>
     </div>
   </article>
 
@@ -498,16 +555,16 @@ tr:last-child td { border-bottom: 0; }
     <span class="info-tag">À propos de REDMAS</span>
     <h2>Réseau d'Espace de Développement à la solution face au chômage de Masse</h2>
     <p class="lead">
-      REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins)[span_11](start_span)[span_11](end_span).
+      REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins).
     </p>
 
     <ul class="info-list">
       <li>Modèle opérationnel en 5 étapes : (1) Identifier les besoins, (2) Acheter les équipements selon devis et budget, (3) Encadrer par contrat écrit, (4) Permettre l'activité génératrice de revenus, et (5) Suivre les paiements, l'état du matériel et les difficultés</li>
-      <li>Formes de partenariat : subvention / mécénat, investissement ou financement remboursable, ou partenariat mixte, avec transparence et suivi des indicateurs (fonds, équipements, bénéficiaires, paiements, état du matériel et retours)[span_12](start_span)[span_12](end_span)</li>
+      <li>Formes de partenariat : subvention / mécénat, investissement ou financement remboursable, ou partenariat mixte, avec transparence et suivi des indicateurs (fonds, équipements, bénéficiaires, paiements, état du matériel et retours)</li>
     </ul>
 
     <div class="highlight-strip">
-      <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services[span_13](start_span)[span_13](end_span).
+      <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services.
     </div>
   </article>
 </section>
@@ -527,11 +584,13 @@ tr:last-child td { border-bottom: 0; }
       <button onclick="hideReceipt()" class="btn btn-light">Fermer</button>
     </div>
   </div>
-</div>
-<script type="module">
+  </div>
+  <script type="module">
 import { db, doc, getDoc } from "./firebase.js";
 
 let currentClient = null;
+const DEPOSIT_PHONE_DISPLAY = "01 40 49 45 56";
+const CONFIRM_WHATSAPP_WA = "2290166052666";
 
 function formatFCFA(n) {
   return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
@@ -576,6 +635,40 @@ function showError(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
 }
+
+window.copyDepositNumber = async function() {
+  const btn = document.getElementById("copyDepositBtn");
+  try {
+    await navigator.clipboard.writeText("0140494556");
+    btn.textContent = "Numéro copié ✓";
+    setTimeout(() => { btn.textContent = "Copier numéro"; }, 2500);
+  } catch (_) {
+    btn.textContent = DEPOSIT_PHONE_DISPLAY;
+  }
+};
+
+window.notifyDepositWhatsApp = function() {
+  if (!currentClient) return;
+  const { missedWeeks, missedAmount } = getClientMissedInfo(currentClient);
+  const amountToReport = missedAmount > 0 ? missedAmount : currentClient.weeklyAmount;
+
+  const lines = [
+    `Bonjour REDMAS,`,
+    `Je viens d'effectuer un dépôt Mobile Money sur le ${DEPOSIT_PHONE_DISPLAY}.`,
+    `• Client : ${currentClient.name} (${currentClient.code})`,
+    `• Équipement : ${currentClient.equipment}`,
+    `• Montant déposé : ${formatFCFA(amountToReport)}`
+  ];
+  if (missedWeeks > 0) {
+    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s))`);
+  } else {
+    lines.push(`• Objet : Versement hebdomadaire`);
+  }
+  lines.push(`Merci de bien vouloir valider mon versement.`);
+
+  const url = `https://wa.me/${CONFIRM_WHATSAPP_WA}?text=${encodeURIComponent(lines.join("\n"))}`;
+  window.open(url, "_blank", "noopener");
+};
 
 window.handleLogin = async function(e) {
   e.preventDefault();
@@ -663,6 +756,7 @@ function renderDashboard(user) {
   document.getElementById("welcomeTitle").textContent = "Bonjour, " + user.name;
   document.getElementById("clientMeta").textContent = "Dossier " + user.code + " • Bureau d'Ifangni";
   document.getElementById("cardCode").textContent = user.code;
+  document.getElementById("depositCodeRef").textContent = user.code;
   document.getElementById("equipName").textContent = user.equipment;
   document.getElementById("planInfo").textContent = "Versement hebdomadaire : " + formatFCFA(user.weeklyAmount) + " / semaine";
   document.getElementById("paidAmount").textContent = formatFCFA(paid);
