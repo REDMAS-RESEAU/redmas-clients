@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -109,7 +109,7 @@ header {
   display: flex; justify-content: space-between; align-items: center;
   flex-wrap: wrap; gap: 16px; margin-bottom: 28px;
 }
-.dash-header h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
+  .dash-header h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
 .dash-header p { font-size: 14px; color: var(--muted); }
 .status-pill {
   display: inline-flex; align-items: center; gap: 7px;
@@ -227,6 +227,7 @@ td { padding: 15px 12px; font-size: 14px; border-bottom: 1px solid #f1f5f9; vert
 tr:last-child td { border-bottom: 0; }
 .badge-ok { background: var(--green-bg); color: #047857; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
 
+/* Sections d'information publiques REDMAS */
 .info-sections {
   padding: 16px 0 64px;
   display: grid;
@@ -251,7 +252,7 @@ tr:last-child td { border-bottom: 0; }
   border-top: 5px solid var(--emerald);
   background: linear-gradient(180deg, var(--emerald-bg) 0%, var(--white) 140px);
 }
-.info-tag {
+  .info-tag {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
@@ -347,7 +348,6 @@ tr:last-child td { border-bottom: 0; }
     </div>
   </div>
 </header>
-
 <main id="loginSection" class="login-wrap">
   <div class="login-card">
     <h1>Connexion Client</h1>
@@ -471,7 +471,6 @@ tr:last-child td { border-bottom: 0; }
     <p class="lead">
       REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>.
     </p>
-
     <div class="info-grid-3">
       <div class="mini-box">
         <strong>Option 1 — Machines à coudre</strong>
@@ -583,16 +582,13 @@ tr:last-child td { border-bottom: 0; }
       <button onclick="hideReceipt()" class="btn btn-light">Fermer</button>
     </div>
   </div>
-</div>
-<script type="module">
-import { db, doc, getDoc, updateDoc, increment, serverTimestamp } from "./firebase.js";
-// Si ./firebase.js n'exporte pas updateDoc, increment et serverTimestamp, décommentez la ligne suivante :
-// import { updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  </div>
+  <script type="module">
+import { db, doc, getDoc } from "./firebase.js";
 
 let currentClient = null;
 const DEPOSIT_PHONE_DISPLAY = "01 40 49 45 56";
 const CONFIRM_WHATSAPP_WA = "2290166052666";
-const PENALTY_PER_MISSED = 500;
 
 function formatFCFA(n) {
   return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
@@ -625,15 +621,9 @@ function getClientMissedInfo(user) {
   } else if (user.nextDate && String(user.nextDate) < today) {
     missedWeeks = 1;
   }
-
-  const missedBaseAmount = missedWeeks * weekly;
-  const penaltyAmount = missedWeeks * PENALTY_PER_MISSED;
-
-  return {
+return {
     missedWeeks,
-    missedBaseAmount,
-    penaltyAmount,
-    missedAmount: missedBaseAmount + penaltyAmount
+    missedAmount: missedWeeks * weekly
   };
 }
 
@@ -641,17 +631,6 @@ function showError(msg) {
   const el = document.getElementById("loginError");
   el.textContent = msg;
   el.classList.remove("hidden");
-}
-
-async function recordClientLogin(clientCode) {
-  try {
-    await updateDoc(doc(db, "clients", clientCode), {
-      lastLoginAt: serverTimestamp(),
-      loginCount: increment(1)
-    });
-  } catch (err) {
-    console.warn("Suivi de connexion non enregistré :", err.message);
-  }
 }
 
 window.copyDepositNumber = async function() {
@@ -667,7 +646,7 @@ window.copyDepositNumber = async function() {
 
 window.notifyDepositWhatsApp = function() {
   if (!currentClient) return;
-  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(currentClient);
+  const { missedWeeks, missedAmount } = getClientMissedInfo(currentClient);
   const amountToReport = missedAmount > 0 ? missedAmount : currentClient.weeklyAmount;
 
   const lines = [
@@ -678,7 +657,7 @@ window.notifyDepositWhatsApp = function() {
     `• Montant déposé : ${formatFCFA(amountToReport)}`
   ];
   if (missedWeeks > 0) {
-    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s), dont ${formatFCFA(penaltyAmount)} de pénalité)`);
+    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s))`);
   } else {
     lines.push(`• Objet : Versement hebdomadaire`);
   }
@@ -711,8 +690,6 @@ window.handleLogin = async function(e) {
       showError("Code secret / PIN incorrect.");
       return;
     }
-
-    await recordClientLogin(snap.id);
 
     const paidWeeks = Number(d.paidWeeks ?? d.echeancesPayees ?? 0);
     const weeklyAmount = Number(d.weeklyAmount ?? d.montantHebdomadaire ?? 0);
@@ -789,19 +766,18 @@ function renderDashboard(user) {
   document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
   document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
 
-  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(user);
+  const { missedWeeks, missedAmount } = getClientMissedInfo(user);
   const overdueEl = document.getElementById("overdueAlert");
   if (missedWeeks > 0) {
     document.getElementById("overdueTitle").textContent =
-      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard en cours`;
+      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard / dette en cours`;
     document.getElementById("overdueDesc").textContent =
-      `Inclut une pénalité de ${formatFCFA(penaltyAmount)} (${PENALTY_PER_MISSED} FCFA / échéance) selon les conditions de sécurité du contrat.`;
+      "Merci de régulariser votre situation auprès de REDMAS afin d'éviter d'accumuler du retard.";
     document.getElementById("overdueAmount").textContent = formatFCFA(missedAmount);
     overdueEl.classList.remove("hidden");
   } else {
     overdueEl.classList.add("hidden");
   }
-
   const tbody = document.getElementById("txBody");
   if (!user.payments.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun versement enregistré pour l'instant.</td></tr>`;
