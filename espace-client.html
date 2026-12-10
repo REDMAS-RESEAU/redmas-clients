@@ -4,98 +4,93 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f233d">
-<title>REDMAS | Mon Espace Client</title>
+<title>REDMAS | Espace Clients</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --navy:#0f233d;
-  --navy-light:#1e4370;
+  --navy:#0d2137;
+  --navy-card:linear-gradient(145deg,#0f253e 0%,#163558 100%);
   --orange:#f58220;
   --orange-hover:#e06d0c;
-  --bg:#f8fafc;
-  --white:#fff;
-  --text:#1e293b;
+  --bg:#f4f7fb;
+  --white:#ffffff;
+  --text:#0f172a;
   --muted:#64748b;
-  --border:rgba(15,35,61,.09);
-  --green:#10b981;
-  --shadow-sm:0 4px 12px rgba(15,35,61,.04);
-  --shadow-md:0 12px 30px -8px rgba(15,35,61,.10);
+  --border:#e2e8f0;
+  --green-bg:#dcfce7;
+  --green-text:#15803d;
+  --shadow:0 10px 25px -5px rgba(15,35,61,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
 a{text-decoration:none;color:inherit}
 button,input{font:inherit}
-.container{width:min(1040px,92%);margin:auto}
+.container{width:min(980px,92%);margin:auto}
 .tabular{font-variant-numeric:tabular-nums}
 .hidden{display:none !important}
 
 header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(255,255,255,.08)}
-.topbar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:11px}
-.brand-badge{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--orange),#ff9f43);display:grid;place-items:center;font-weight:800;font-size:18px}
-.brand strong{font-size:18px;font-weight:800;display:block;line-height:1.1}
-.brand small{font-size:10px;color:#94a3b8;letter-spacing:1.6px;font-weight:600}
+.brand-badge{width:38px;height:38px;border-radius:11px;background:var(--orange);display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff}
+.brand strong{font-size:17px;font-weight:800;display:block;line-height:1.1;letter-spacing:.3px}
+.brand small{font-size:10px;color:#94a3b8;letter-spacing:1.5px;font-weight:700;display:block}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:10px;border:0;font-weight:600;font-size:13px;cursor:pointer;transition:.2s}
-.btn:hover{transform:translateY(-1px)}
-.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:12px;border:0;font-weight:700;font-size:13px;cursor:pointer;transition:.2s}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .btn-orange{background:var(--orange);color:#fff}
 .btn-orange:hover{background:var(--orange-hover)}
-.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
-.btn-light{background:#f1f5f9;color:var(--navy);border:1px solid var(--border)}
+.btn-nav{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.btn-logout{background:#fff;color:var(--navy);font-weight:800}
 
-.login-wrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:28px 16px}
-.login-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:var(--shadow-md)}
+.login-wrap{min-height:calc(100vh - 74px);display:grid;place-items:center;padding:24px 14px}
+.login-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--border);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
 .login-card h1{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:6px}
-.login-card p{font-size:13.5px;color:var(--muted);margin-bottom:20px}
+.login-card p{font-size:13.5px;color:var(--muted);margin-bottom:18px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px}
-.field input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;outline:none}
-.field input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,35,61,.08)}
-.error-msg{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none}
+.field input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #cbd5e1;font-size:14px}
+.error-msg{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:10px 12px;border-radius:12px;font-size:13px;margin-bottom:14px;display:none}
 
-main{padding:32px 0 64px}
-.client-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:24px}
-.client-top h1{font-size:25px;font-weight:800;color:var(--navy)}
-.client-top p{font-size:14px;color:var(--muted)}
+main{padding:28px 0 64px}
+.welcome-title{font-size:30px;font-weight:800;color:var(--navy);line-height:1.18;margin-bottom:8px}
+.dossier-line{font-size:14px;color:var(--muted);margin-bottom:14px}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;background:var(--green-bg);color:var(--green-text);font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;margin-bottom:22px}
 
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
-.stat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm)}
-.stat small{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-.stat strong{display:block;font-size:20px;font-weight:800;color:var(--navy);margin-top:6px}
+.equip-card{background:var(--navy-card);color:#fff;border-radius:24px;padding:24px;box-shadow:0 18px 35px -10px rgba(13,33,55,.35);margin-bottom:20px}
+.equip-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.equip-label{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#fb923c;text-transform:uppercase}
+.equip-code{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#e2e8f0}
+.equip-name{font-size:24px;font-weight:800;margin-bottom:4px}
+.equip-weekly{font-size:13.5px;color:#cbd5e1;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:18px}
+.equip-amounts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.equip-amounts small{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:#94a3b8;text-transform:uppercase;margin-bottom:4px}
+.equip-amounts strong{font-size:21px;font-weight:800;color:#fff}
 
-.progress-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow-sm);margin-bottom:26px}
-.progress-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:14px;font-weight:700;color:var(--navy)}
-.progress-bar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden}
-.progress-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ff9f43);border-radius:999px;transition:width .35s ease}
+.card{background:#fff;border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:var(--shadow);margin-bottom:20px}
+.card h2{font-size:19px;font-weight:800;color:var(--navy);margin-bottom:14px}
+.progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.progress-bar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;background:var(--orange);border-radius:999px;transition:width .35s ease}
 
-.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow-md);margin-bottom:24px}
-.card h2{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:16px}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:560px}
-th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:0 12px 12px;border-bottom:1px solid var(--border)}
-td{padding:13px 12px;font-size:13.5px;border-bottom:1px solid #f1f5f9}
-.badge-paid{background:rgba(16,185,129,.12);color:#047857;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-block}
-.badge-pending{background:#fff7ed;color:#c2410c;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-block}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:0 10px 10px;border-bottom:1px solid var(--border)}
+td{padding:12px 10px;font-size:13.5px;border-bottom:1px solid #f1f5f9}
+.badge-paid{background:var(--green-bg);color:var(--green-text);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-block}
+.badge-pending{background:#fff7ed;color:#c2410c;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-block}
 .receipt-btn{background:#f1f5f9;color:var(--navy);border:1px solid var(--border);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
-.receipt-btn:hover{background:#e2e8f0}
 
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,35,61,.55);place-items:center;padding:16px;z-index:100}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);place-items:center;padding:16px;z-index:100}
 .modal-bg.open{display:grid}
-.receipt-card{width:100%;max-width:460px;background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 48px -12px rgba(15,35,61,.25)}
-.receipt-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #cbd5e1;padding-bottom:14px;margin-bottom:16px}
+.receipt-card{width:100%;max-width:440px;background:#fff;border-radius:20px;padding:24px}
 .receipt-row{display:flex;justify-content:space-between;margin:8px 0;font-size:14px}
-.receipt-row span:first-child{color:var(--muted)}
-.receipt-row strong{color:var(--navy)}
 
-@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){.stats-grid{grid-template-columns:1fr}.client-top h1{font-size:21px}}
 @media print{
   header,main,.receipt-actions{display:none !important}
   .modal-bg{display:block !important;position:static;background:none;padding:0}
-  .receipt-card{box-shadow:none;border:1px solid #e2e8f0;max-width:100%}
 }
 </style>
 </head>
@@ -107,71 +102,69 @@ td{padding:13px 12px;font-size:13.5px;border-bottom:1px solid #f1f5f9}
       <div class="brand-badge">R</div>
       <div>
         <strong>REDMAS</strong>
-        <small>ESPACE CLIENT</small>
+        <small>ESPACE CLIENTS</small>
       </div>
     </a>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <a href="index.html" class="btn btn-ghost">Accueil</a>
-      <button type="button" class="btn btn-light hidden" id="logoutBtn">Déconnexion</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="index.html" class="btn btn-nav">&larr; Accueil</a>
+      <button type="button" class="btn btn-logout hidden" id="logoutBtn">Déconnexion</button>
     </div>
   </div>
 </header>
 
 <section id="loginSection" class="login-wrap">
   <div class="login-card">
-    <h1>Consulter mon dossier</h1>
-    <p>Saisissez votre matricule REDMAS et votre code secret pour voir vos échéances et reçus.</p>
+    <h1>Connexion Espace Client</h1>
+    <p>Saisissez votre matricule et votre code secret pour consulter votre dossier.</p>
     <div id="loginError" class="error-msg"></div>
     <form id="clientLoginForm">
       <div class="field">
-        <label for="clientCodeInput">Matricule / Code Client</label>
-        <input type="text" id="clientCodeInput" placeholder="Ex. RDM2026002" required autocomplete="username">
+        <label for="clientCodeInput">Matricule</label>
+        <input type="text" id="clientCodeInput" placeholder="Ex. RDM2026005" required autocomplete="username">
       </div>
       <div class="field">
         <label for="clientPinInput">Code secret</label>
         <input type="password" id="clientPinInput" placeholder="Votre code secret" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn btn-orange" id="clientLoginBtn" style="width:100%">Accéder à mon espace</button>
+      <button type="submit" class="btn btn-orange" id="clientLoginBtn" style="width:100%">Se connecter</button>
     </form>
   </div>
 </section>
 
 <main id="clientDashboard" class="container hidden">
-  <div class="client-top">
-    <div>
-      <h1 id="clientGreeting">Bonjour Client</h1>
-      <p id="clientMeta">Matricule • Équipement • Plan</p>
-    </div>
-  </div>
+  <h1 class="welcome-title" id="clientGreeting">Bonjour, Client</h1>
+  <p class="dossier-line" id="clientMeta">Dossier • Bureau d'Ifangni</p>
+  <div class="sync-pill">&bull; Échéancier synchronisé</div>
 
-  <div class="stats-grid tabular">
-    <div class="stat">
-      <small>Montant total</small>
-      <strong id="statTotal">0 FCFA</strong>
+  <section class="equip-card tabular">
+    <div class="equip-top">
+      <span class="equip-label">REDMAS CARTE ÉQUIPEMENT</span>
+      <span class="equip-code" id="equipCodeBadge">RDM2026005</span>
     </div>
-    <div class="stat">
-      <small>Déjà réglé</small>
-      <strong id="statPaid" style="color:#047857">0 FCFA</strong>
+    <div class="equip-name" id="equipName">Équipement</div>
+    <div class="equip-weekly" id="equipWeekly">Versement hebdomadaire : 0 FCFA / semaine</div>
+    <div class="equip-amounts">
+      <div>
+        <small>DÉJÀ RÉGLÉ</small>
+        <strong id="statPaid">0 FCFA</strong>
+      </div>
+      <div>
+        <small>RESTE À PAYER</small>
+        <strong id="statRemain">0 FCFA</strong>
+      </div>
     </div>
-    <div class="stat">
-      <small>Reste à payer</small>
-      <strong id="statRemain" style="color:#c2410c">0 FCFA</strong>
-    </div>
-    <div class="stat">
-      <small>Prochaine échéance</small>
-      <strong id="statNextDate">-</strong>
-    </div>
-  </div>
+  </section>
 
-  <div class="progress-card">
+  <section class="card">
+    <h2>Progression du contrat</h2>
     <div class="progress-head">
-      <span id="progressLabel">Progression : 0 / 32 échéances</span>
+      <span id="progressLabel">0 / 32 semaines réglées</span>
       <span id="progressPercent" class="tabular">0%</span>
     </div>
     <div class="progress-bar">
       <div id="progressFill" class="progress-fill" style="width:0%"></div>
     </div>
-  </div>
+  </section>
 
   <section class="card">
     <h2>Mes reçus de versement</h2>
@@ -215,21 +208,21 @@ td{padding:13px 12px;font-size:13.5px;border-bottom:1px solid #f1f5f9}
 
 <div id="receiptModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="receipt-card" onclick="event.stopPropagation()">
-    <div class="receipt-head">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #cbd5e1;padding-bottom:12px;margin-bottom:14px">
       <div>
-        <strong style="font-size:17px;color:var(--navy)">REÇU OFFICIEL REDMAS</strong>
-        <div style="font-size:12px;color:var(--muted)">Bureau d'Ifangni • Attestation de versement</div>
+        <strong style="font-size:16px;color:var(--navy)">REÇU OFFICIEL REDMAS</strong>
+        <div style="font-size:12px;color:var(--muted)">Bureau d'Ifangni</div>
       </div>
       <span class="badge-paid">PAYÉ</span>
     </div>
     <div id="receiptBody" class="tabular"></div>
-    <div class="receipt-actions" style="display:flex;gap:10px;margin-top:20px">
+    <div class="receipt-actions" style="display:flex;gap:10px;margin-top:18px">
       <button type="button" class="btn btn-orange" style="flex:1" onclick="window.print()">Imprimer / PDF</button>
-      <button type="button" class="btn btn-light" onclick="document.getElementById('receiptModal').classList.remove('open')">Fermer</button>
+      <button type="button" class="btn btn-nav" style="color:var(--navy);background:#f1f5f9" onclick="document.getElementById('receiptModal').classList.remove('open')">Fermer</button>
     </div>
   </div>
-</div>
-<script type="module">
+          </div>
+          <script type="module">
 import { db, doc, getDoc } from "./firebase.js";
 import {
   updateDoc,
@@ -284,8 +277,9 @@ async function recordClientLogin(clientCode) {
       lastLoginAt: serverTimestamp(),
       loginCount: increment(1)
     });
+    alert("OK : Connexion enregistrée pour " + cleanCode);
   } catch (err) {
-    console.warn("Suivi de connexion non enregistré :", err);
+    alert("ERREUR Firestore : " + err.message);
   }
 }
 
@@ -298,9 +292,9 @@ function openReceipt(index) {
     <div class="receipt-row"><span>Équipement</span><strong>${escapeHTML(currentClient.equipment)}</strong></div>
     <div class="receipt-row"><span>Date</span><strong>${escapeHTML(r.date || "-")}</strong></div>
     <div class="receipt-row"><span>Mode</span><strong>${escapeHTML(r.mode || "-")}</strong></div>
-    <div class="receipt-row" style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px">
+    <div class="receipt-row" style="border-top:1px solid #e2e8f0;padding-top:10px;margin-top:10px">
       <span>Montant versé</span>
-      <strong style="font-size:17px;color:#047857">${formatFCFA(r.amount)}</strong>
+      <strong style="font-size:16px;color:#15803d">${formatFCFA(r.amount)}</strong>
     </div>
   `;
   $("receiptModal").classList.add("open");
@@ -312,6 +306,7 @@ function renderDashboard(data, docId) {
   const code = docId || data.code || "";
   const name = data.nomComplet || data.name || code;
   const equipment = data.equipment || data.equipement || "Équipement";
+  const office = data.bureau || data.office || "Bureau d'Ifangni";
   const totalWeeks = Number(data.totalWeeks ?? data.nombreEcheances ?? 32);
   const paidWeeks = Number(data.paidWeeks ?? data.echeancesPayees ?? 0);
   const weeklyAmount = Number(data.weeklyAmount ?? data.montantHebdomadaire ?? 0);
@@ -322,24 +317,25 @@ function renderDashboard(data, docId) {
     ? Math.min(totalAmount, payments.reduce((s, p) => s + (Number(p.amount) || 0), 0))
     : Math.min(totalAmount, paidWeeks * weeklyAmount);
   const remainAmount = Math.max(0, totalAmount - paidAmount);
-  const pct = totalAmount > 0 ? Math.min(100, Math.round((paidAmount / totalAmount) * 100)) : 0;
+  const pct = totalWeeks > 0 ? Math.min(100, Math.round((paidWeeks / totalWeeks) * 100)) : 0;
 
   currentClient = { code, name, equipment };
   currentReceipts = payments;
 
-  $("clientGreeting").textContent = `Bonjour ${name}`;
-  $("clientMeta").textContent = `${code} • ${equipment} • ${data.durationLabel || (totalWeeks + " semaines")}`;
-  $("statTotal").textContent = formatFCFA(totalAmount);
+  $("clientGreeting").textContent = `Bonjour, ${name}`;
+  $("clientMeta").textContent = `Dossier ${code} • ${office}`;
+  $("equipCodeBadge").textContent = code;
+  $("equipName").textContent = equipment;
+  $("equipWeekly").textContent = `Versement hebdomadaire : ${formatFCFA(weeklyAmount)} / semaine`;
   $("statPaid").textContent = formatFCFA(paidAmount);
   $("statRemain").textContent = formatFCFA(remainAmount);
-  $("statNextDate").textContent = remainAmount <= 0 ? "Soldé" : formatDateFR(data.nextDate);
-  $("progressLabel").textContent = `Progression : ${paidWeeks} / ${totalWeeks} échéances`;
+  $("progressLabel").textContent = `${paidWeeks} / ${totalWeeks} semaines réglées`;
   $("progressPercent").textContent = `${pct}%`;
   $("progressFill").style.width = `${pct}%`;
 
   const receiptsBody = $("receiptsBody");
   if (!payments.length) {
-    receiptsBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted)">Aucun reçu enregistré pour l'instant.</td></tr>`;
+    receiptsBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted)">Aucun reçu disponible.</td></tr>`;
   } else {
     receiptsBody.innerHTML = payments.map((r, idx) => `
       <tr>
@@ -355,7 +351,7 @@ function renderDashboard(data, docId) {
   const schedule = Array.isArray(data.paiements) ? data.paiements : [];
   const scheduleBody = $("scheduleBody");
   if (!schedule.length) {
-    scheduleBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted)">Échéancier non généré.</td></tr>`;
+    scheduleBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted)">Aucune échéance.</td></tr>`;
   } else {
     scheduleBody.innerHTML = schedule.map(item => {
       const isPaid = item.statut === "payé" || item.statut === "paye";
@@ -412,7 +408,7 @@ $("clientLoginForm").addEventListener("submit", async e => {
     showError("Erreur de connexion : " + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "Accéder à mon espace";
+    btn.textContent = "Se connecter";
   }
 });
 
