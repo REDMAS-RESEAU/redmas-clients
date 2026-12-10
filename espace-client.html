@@ -227,7 +227,6 @@ td { padding: 15px 12px; font-size: 14px; border-bottom: 1px solid #f1f5f9; vert
 tr:last-child td { border-bottom: 0; }
 .badge-ok { background: var(--green-bg); color: #047857; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
 
-/* Sections d'information publiques REDMAS */
 .info-sections {
   padding: 16px 0 64px;
   display: grid;
@@ -584,13 +583,16 @@ tr:last-child td { border-bottom: 0; }
       <button onclick="hideReceipt()" class="btn btn-light">Fermer</button>
     </div>
   </div>
-  </div>
-  <script type="module">
-import { db, doc, getDoc } from "./firebase.js";
+</div>
+<script type="module">
+import { db, doc, getDoc, updateDoc, increment, serverTimestamp } from "./firebase.js";
+// Si ./firebase.js n'exporte pas updateDoc, increment et serverTimestamp, décommentez la ligne suivante :
+// import { updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let currentClient = null;
 const DEPOSIT_PHONE_DISPLAY = "01 40 49 45 56";
 const CONFIRM_WHATSAPP_WA = "2290166052666";
+const PENALTY_PER_MISSED = 500;
 
 function formatFCFA(n) {
   return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
@@ -624,9 +626,14 @@ function getClientMissedInfo(user) {
     missedWeeks = 1;
   }
 
+  const missedBaseAmount = missedWeeks * weekly;
+  const penaltyAmount = missedWeeks * PENALTY_PER_MISSED;
+
   return {
     missedWeeks,
-    missedAmount: missedWeeks * weekly
+    missedBaseAmount,
+    penaltyAmount,
+    missedAmount: missedBaseAmount + penaltyAmount
   };
 }
 
@@ -634,6 +641,17 @@ function showError(msg) {
   const el = document.getElementById("loginError");
   el.textContent = msg;
   el.classList.remove("hidden");
+}
+
+async function recordClientLogin(clientCode) {
+  try {
+    await updateDoc(doc(db, "clients", clientCode), {
+      lastLoginAt: serverTimestamp(),
+      loginCount: increment(1)
+    });
+  } catch (err) {
+    console.warn("Suivi de connexion non enregistré :", err.message);
+  }
 }
 
 window.copyDepositNumber = async function() {
@@ -649,7 +667,7 @@ window.copyDepositNumber = async function() {
 
 window.notifyDepositWhatsApp = function() {
   if (!currentClient) return;
-  const { missedWeeks, missedAmount } = getClientMissedInfo(currentClient);
+  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(currentClient);
   const amountToReport = missedAmount > 0 ? missedAmount : currentClient.weeklyAmount;
 
   const lines = [
@@ -660,7 +678,7 @@ window.notifyDepositWhatsApp = function() {
     `• Montant déposé : ${formatFCFA(amountToReport)}`
   ];
   if (missedWeeks > 0) {
-    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s))`);
+    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s), dont ${formatFCFA(penaltyAmount)} de pénalité)`);
   } else {
     lines.push(`• Objet : Versement hebdomadaire`);
   }
@@ -693,6 +711,8 @@ window.handleLogin = async function(e) {
       showError("Code secret / PIN incorrect.");
       return;
     }
+
+    await recordClientLogin(snap.id);
 
     const paidWeeks = Number(d.paidWeeks ?? d.echeancesPayees ?? 0);
     const weeklyAmount = Number(d.weeklyAmount ?? d.montantHebdomadaire ?? 0);
@@ -769,13 +789,13 @@ function renderDashboard(user) {
   document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
   document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
 
-  const { missedWeeks, missedAmount } = getClientMissedInfo(user);
+  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(user);
   const overdueEl = document.getElementById("overdueAlert");
   if (missedWeeks > 0) {
     document.getElementById("overdueTitle").textContent =
-      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard / dette en cours`;
+      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard en cours`;
     document.getElementById("overdueDesc").textContent =
-      "Merci de régulariser votre situation auprès de REDMAS afin d'éviter d'accumuler du retard.";
+      `Inclut une pénalité de ${formatFCFA(penaltyAmount)} (${PENALTY_PER_MISSED} FCFA / échéance) selon les conditions de sécurité du contrat.`;
     document.getElementById("overdueAmount").textContent = formatFCFA(missedAmount);
     overdueEl.classList.remove("hidden");
   } else {
