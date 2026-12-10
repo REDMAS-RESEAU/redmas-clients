@@ -1,4 +1,4 @@
-<DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -109,7 +109,7 @@ header {
   display: flex; justify-content: space-between; align-items: center;
   flex-wrap: wrap; gap: 16px; margin-bottom: 28px;
 }
-  .dash-header h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
+.dash-header h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
 .dash-header p { font-size: 14px; color: var(--muted); }
 .status-pill {
   display: inline-flex; align-items: center; gap: 7px;
@@ -227,7 +227,6 @@ td { padding: 15px 12px; font-size: 14px; border-bottom: 1px solid #f1f5f9; vert
 tr:last-child td { border-bottom: 0; }
 .badge-ok { background: var(--green-bg); color: #047857; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
 
-/* Sections d'information publiques REDMAS */
 .info-sections {
   padding: 16px 0 64px;
   display: grid;
@@ -252,7 +251,7 @@ tr:last-child td { border-bottom: 0; }
   border-top: 5px solid var(--emerald);
   background: linear-gradient(180deg, var(--emerald-bg) 0%, var(--white) 140px);
 }
-  .info-tag {
+.info-tag {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
@@ -348,6 +347,7 @@ tr:last-child td { border-bottom: 0; }
     </div>
   </div>
 </header>
+
 <main id="loginSection" class="login-wrap">
   <div class="login-card">
     <h1>Connexion Client</h1>
@@ -358,7 +358,7 @@ tr:last-child td { border-bottom: 0; }
     <form onsubmit="handleLogin(event)">
       <div class="field">
         <label for="clientId">Code Client / Matricule</label>
-        <input type="text" id="clientId" placeholder="Ex. RDM-104" required>
+        <input type="text" id="clientId" placeholder="Ex. RDM2026002" required>
       </div>
       <div class="field">
         <label for="clientPin">Code secret / PIN</label>
@@ -471,6 +471,7 @@ tr:last-child td { border-bottom: 0; }
     <p class="lead">
       REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>.
     </p>
+
     <div class="info-grid-3">
       <div class="mini-box">
         <strong>Option 1 — Machines à coudre</strong>
@@ -558,6 +559,7 @@ tr:last-child td { border-bottom: 0; }
 
     <ul class="info-list">
       <li>Modèle opérationnel en 5 étapes : (1) Identifier les besoins, (2) Acheter les équipements selon devis et budget, (3) Encadrer par contrat écrit, (4) Permettre l'activité génératrice de revenus, et (5) Suivre les paiements, l'état du matériel et les difficultés</li>
+      <li>Conditions de sécurité et retard : chaque contrat est encadré par des règles de sécurité et une pénalité de 500 FCFA par échéance ratée s'applique en cas de retard</li>
       <li>Formes de partenariat : subvention / mécénat, investissement ou financement remboursable, ou partenariat mixte, avec transparence et suivi des indicateurs (fonds, équipements, bénéficiaires, paiements, état du matériel et retours)</li>
     </ul>
 
@@ -582,13 +584,15 @@ tr:last-child td { border-bottom: 0; }
       <button onclick="hideReceipt()" class="btn btn-light">Fermer</button>
     </div>
   </div>
-  </div>
+     </div>
   <script type="module">
 import { db, doc, getDoc } from "./firebase.js";
+import { updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let currentClient = null;
 const DEPOSIT_PHONE_DISPLAY = "01 40 49 45 56";
 const CONFIRM_WHATSAPP_WA = "2290166052666";
+const PENALTY_PER_MISSED = 500;
 
 function formatFCFA(n) {
   return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
@@ -621,47 +625,67 @@ function getClientMissedInfo(user) {
   } else if (user.nextDate && String(user.nextDate) < today) {
     missedWeeks = 1;
   }
-return {
+
+  const missedBaseAmount = missedWeeks * weekly;
+  const penaltyAmount = missedWeeks * PENALTY_PER_MISSED;
+
+  return {
     missedWeeks,
-    missedAmount: missedWeeks * weekly
+    missedBaseAmount,
+    penaltyAmount,
+    missedAmount: missedBaseAmount + penaltyAmount
   };
 }
 
 function showError(msg) {
   const el = document.getElementById("loginError");
+  if (!el) return;
   el.textContent = msg;
   el.classList.remove("hidden");
+}
+
+async function recordClientLogin(clientCode) {
+  try {
+    await updateDoc(doc(db, "clients", clientCode), {
+      lastLoginAt: serverTimestamp(),
+      loginCount: increment(1)
+    });
+  } catch (err) {
+    console.warn("Suivi de connexion non enregistré :", err);
+  }
 }
 
 window.copyDepositNumber = async function() {
   const btn = document.getElementById("copyDepositBtn");
   try {
     await navigator.clipboard.writeText("0140494556");
-    btn.textContent = "Numéro copié ✓";
-    setTimeout(() => { btn.textContent = "Copier numéro"; }, 2500);
+    if (btn) {
+      btn.textContent = "Numéro copié ✓";
+      setTimeout(() => { btn.textContent = "Copier numéro"; }, 2500);
+    }
   } catch (_) {
-    btn.textContent = DEPOSIT_PHONE_DISPLAY;
+    if (btn) btn.textContent = DEPOSIT_PHONE_DISPLAY;
   }
 };
 
 window.notifyDepositWhatsApp = function() {
   if (!currentClient) return;
-  const { missedWeeks, missedAmount } = getClientMissedInfo(currentClient);
+  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(currentClient);
   const amountToReport = missedAmount > 0 ? missedAmount : currentClient.weeklyAmount;
 
   const lines = [
-    `Bonjour REDMAS,`,
+    "Bonjour REDMAS,",
     `Je viens d'effectuer un dépôt Mobile Money sur le ${DEPOSIT_PHONE_DISPLAY}.`,
     `• Client : ${currentClient.name} (${currentClient.code})`,
     `• Équipement : ${currentClient.equipment}`,
     `• Montant déposé : ${formatFCFA(amountToReport)}`
   ];
   if (missedWeeks > 0) {
-    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s))`);
+    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s), dont ${formatFCFA(penaltyAmount)} de pénalité)`);
   } else {
-    lines.push(`• Objet : Versement hebdomadaire`);
+    lines.push("• Objet : Versement hebdomadaire");
   }
-  lines.push(`Merci de bien vouloir valider mon versement.`);
+  lines.push("Merci de bien vouloir valider mon versement.");
 
   const url = `https://wa.me/${CONFIRM_WHATSAPP_WA}?text=${encodeURIComponent(lines.join("\n"))}`;
   window.open(url, "_blank", "noopener");
@@ -678,18 +702,25 @@ window.handleLogin = async function(e) {
   btn.textContent = "Vérification...";
 
   try {
+    if (!code || !pin) {
+      showError("Veuillez saisir votre code client et votre code secret.");
+      return;
+    }
+
     const snap = await getDoc(doc(db, "clients", code));
     if (!snap.exists()) {
       showError("Aucun dossier trouvé avec ce code client.");
       return;
     }
 
-    const d = snap.data();
-    const savedPin = String(d.pin || d.codeSecret || "").trim();
+    const d = snap.data() || {};
+    const savedPin = String(d.pin ?? d.codeSecret ?? "").trim();
     if (!savedPin || savedPin !== pin) {
       showError("Code secret / PIN incorrect.");
       return;
     }
+
+    await recordClientLogin(snap.id);
 
     const paidWeeks = Number(d.paidWeeks ?? d.echeancesPayees ?? 0);
     const weeklyAmount = Number(d.weeklyAmount ?? d.montantHebdomadaire ?? 0);
@@ -732,8 +763,8 @@ window.handleLogin = async function(e) {
 
     renderDashboard(user);
   } catch (err) {
-    console.error(err);
-    showError("Erreur de connexion à la base : " + err.message);
+    console.error("Erreur connexion client :", err);
+    showError("Erreur de connexion : " + (err && err.message ? err.message : "réessayez."));
   } finally {
     btn.disabled = false;
     btn.textContent = "Accéder à mon espace →";
@@ -766,18 +797,19 @@ function renderDashboard(user) {
   document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
   document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
 
-  const { missedWeeks, missedAmount } = getClientMissedInfo(user);
+  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(user);
   const overdueEl = document.getElementById("overdueAlert");
   if (missedWeeks > 0) {
     document.getElementById("overdueTitle").textContent =
-      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard / dette en cours`;
+      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard en cours`;
     document.getElementById("overdueDesc").textContent =
-      "Merci de régulariser votre situation auprès de REDMAS afin d'éviter d'accumuler du retard.";
+      `Inclut une pénalité de ${formatFCFA(penaltyAmount)} (${PENALTY_PER_MISSED} FCFA / échéance) selon les conditions de sécurité du contrat.`;
     document.getElementById("overdueAmount").textContent = formatFCFA(missedAmount);
     overdueEl.classList.remove("hidden");
   } else {
     overdueEl.classList.add("hidden");
   }
+
   const tbody = document.getElementById("txBody");
   if (!user.payments.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun versement enregistré pour l'instant.</td></tr>`;
