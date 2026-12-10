@@ -205,6 +205,26 @@ tr.row-overdue td:first-child{
   padding:3px 8px;
   border-radius:8px;
 }
+.login-badge-ok{
+  display:inline-block;
+  margin-top:4px;
+  background:rgba(16,185,129,.12);
+  color:#047857;
+  font-size:11px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:8px;
+}
+.login-badge-never{
+  display:inline-block;
+  margin-top:4px;
+  background:#fef3c7;
+  color:#92400e;
+  font-size:11px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:8px;
+}
 .plan-badge{
   background:#eff6ff;color:var(--navy);font-size:11.5px;
   font-weight:700;padding:4px 9px;border-radius:8px;display:inline-block;
@@ -256,7 +276,6 @@ tr.row-overdue td:first-child{
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -458,6 +477,7 @@ tr.row-overdue td:first-child{
         <div class="filter-group">
           <button type="button" class="filter-btn active" id="filterAllBtn">Tous</button>
           <button type="button" class="filter-btn" id="filterOverdueBtn">En retard</button>
+          <button type="button" class="filter-btn" id="filterNeverLoggedBtn">Jamais connecté</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -513,7 +533,7 @@ tr.row-overdue td:first-child{
 </div>
 
 <div id="toast" class="toast"></div>
-<script type="module">
+  <script type="module">
 import {
   auth,
   db,
@@ -555,6 +575,39 @@ function formatDateFR(value) {
   const parts = String(value).split("-");
   if (parts.length !== 3) return value;
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function formatLastLoginDate(val) {
+  if (!val) return "";
+  let dateObj = null;
+  if (typeof val.toDate === "function") {
+    dateObj = val.toDate();
+  } else if (val && typeof val.seconds === "number") {
+    dateObj = new Date(val.seconds * 1000);
+  } else {
+    dateObj = new Date(val);
+  }
+  if (!dateObj || isNaN(dateObj.getTime())) return "";
+  return dateObj.toLocaleString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function getLoginBadgeHTML(clientData) {
+  const count = Number(clientData.loginCount || 0);
+  const formatted = formatLastLoginDate(clientData.lastLoginAt);
+  const hasLoggedIn = Boolean(formatted) || Boolean(clientData.lastLoginAt) || count > 0;
+
+  if (!hasLoggedIn) {
+    return `<br><span class="login-badge-never">Jamais connecté</span>`;
+  }
+  const datePart = formatted || "Connecté";
+  const countPart = count > 0 ? ` (${count}x)` : "";
+  return `<br><span class="login-badge-ok">Connecté • ${escapeHTML(datePart)}${escapeHTML(countPart)}</span>`;
 }
 
 function addDaysISO(dateValue, days) {
@@ -767,7 +820,6 @@ async function recordPayment(code, amount, payDateISO, mode) {
   const weekly = Number(item.weeklyAmount) || 1;
   const maxWeeks = Number(item.totalWeeks) || 32;
   const currentPaidWeeks = Number(item.paidWeeks) || 0;
-
   const addedWeeks = Math.max(0, Math.floor(amount / weekly));
   const newPaidWeeks = Math.min(maxWeeks, currentPaidWeeks + (addedWeeks > 0 ? addedWeeks : 0));
   const newNextDate = addedWeeks > 0
@@ -849,7 +901,8 @@ async function copyReminderMessage(code) {
     showToast("Impossible de copier le message.", true);
   }
 }
-  async function addWeeklyPayment(code) {
+
+async function addWeeklyPayment(code) {
   const item = dossiers[code];
   if (!item) return;
   try {
@@ -893,7 +946,14 @@ function setFilterMode(mode) {
   filterMode = mode;
   $("filterAllBtn").classList.toggle("active", mode === "all");
   $("filterOverdueBtn").classList.toggle("active", mode === "overdue");
+  $("filterNeverLoggedBtn").classList.toggle("active", mode === "never");
   renderAdmin();
+}
+
+function isNeverLoggedIn(item) {
+  const count = Number(item.loginCount || 0);
+  const formatted = formatLastLoginDate(item.lastLoginAt);
+  return !formatted && !item.lastLoginAt && count === 0;
 }
 
 function renderAdmin() {
@@ -918,7 +978,6 @@ function renderAdmin() {
       card.style.display = canSeeTotals ? "" : "none";
     }
   });
-
   if (canSeeTotals) {
     $("kpiTotal").textContent = formatFCFA(totalEngaged);
     $("kpiPaid").textContent = formatFCFA(totalPaid);
@@ -927,15 +986,18 @@ function renderAdmin() {
 
   refreshPaymentClientSelect();
 
-  const filteredList = filterMode === "overdue"
-    ? allList.filter(item => getMissedInfo(item).missedWeeks > 0)
-    : allList;
+  let filteredList = allList;
+  if (filterMode === "overdue") {
+    filteredList = allList.filter(item => getMissedInfo(item).missedWeeks > 0);
+  } else if (filterMode === "never") {
+    filteredList = allList.filter(item => isNeverLoggedIn(item));
+  }
 
   const tbody = $("adminTableBody");
   if (!filteredList.length) {
-    const emptyMsg = filterMode === "overdue"
-      ? "Aucun dossier en retard pour le moment."
-      : "Aucun dossier enregistré pour le moment.";
+    let emptyMsg = "Aucun dossier enregistré pour le moment.";
+    if (filterMode === "overdue") emptyMsg = "Aucun dossier en retard pour le moment.";
+    if (filterMode === "never") emptyMsg = "Tous les clients se sont déjà connectés au moins une fois.";
     tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${emptyMsg}</td></tr>`;
     return;
   }
@@ -953,6 +1015,7 @@ function renderAdmin() {
           <strong>${escapeHTML(item.name)}</strong><br>
           <span style="font-size:12px;color:var(--muted)">${escapeHTML(item.code)} • ${escapeHTML(item.equipment)}</span>
           ${phoneDisplay ? `<br><span style="font-size:12px;color:var(--navy)">📞 ${escapeHTML(phoneDisplay)}</span>` : ""}
+          ${getLoginBadgeHTML(item)}
           ${isOverdue ? `<br><span class="badge-overdue">⚠ ${missedWeeks} échéance(s) ratée(s) (${formatFCFA(missedAmount)})</span>` : ""}
         </td>
         <td>
@@ -1025,7 +1088,9 @@ function startFirestoreListener() {
           nextDate: data.nextDate || "",
           paymentMode: data.paymentMode || "Mobile Money",
           payments: Array.isArray(data.payments) ? data.payments : [],
-          paiements: Array.isArray(data.paiements) ? data.paiements : []
+          paiements: Array.isArray(data.paiements) ? data.paiements : [],
+          lastLoginAt: data.lastLoginAt || null,
+          loginCount: Number(data.loginCount || 0)
         };
       });
       setConnectionStatus("Connecté à Firestore — dossiers synchronisés", "online");
@@ -1065,7 +1130,6 @@ async function saveDossier(event) {
     showToast("Veuillez remplir tous les champs obligatoires.", true);
     return;
   }
-
   if (
     !Number.isFinite(totalAmount) || totalAmount < 1000 ||
     !Number.isFinite(weeklyAmount) || weeklyAmount <= 0 ||
@@ -1254,6 +1318,7 @@ $("logoutCollabBtn").addEventListener("click", async () => {
 
 $("filterAllBtn").addEventListener("click", () => setFilterMode("all"));
 $("filterOverdueBtn").addEventListener("click", () => setFilterMode("overdue"));
+$("filterNeverLoggedBtn").addEventListener("click", () => setFilterMode("never"));
 $("durationWeeks").addEventListener("change", recalcPlan);
 $("totalAmount").addEventListener("input", recalcPlan);
 $("weeklyAmount").addEventListener("input", recalcFromWeekly);
