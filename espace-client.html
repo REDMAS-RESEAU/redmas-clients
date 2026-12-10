@@ -4,329 +4,98 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f233d">
-<title>REDMAS CLIENTS | Espace Personnel & Suivi</title>
-
+<title>REDMAS | Mon Espace Client</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
-:root {
-  --navy: #0f233d;
-  --orange: #f58220;
-  --orange-hover: #e06d0c;
-  --teal: #0f766e;
-  --teal-bg: #f0fdfa;
-  --amber: #b45309;
-  --amber-bg: #fffbeb;
-  --emerald: #047857;
-  --emerald-bg: #ecfdf5;
-  --bg: #f8fafc;
-  --white: #ffffff;
-  --text: #1e293b;
-  --muted: #64748b;
-  --border: rgba(15, 35, 61, 0.08);
-  --green: #10b981;
-  --green-bg: rgba(16, 185, 129, 0.12);
-  --shadow-sm: 0 4px 12px rgba(15, 35, 61, 0.04);
-  --shadow-md: 0 12px 32px -8px rgba(15, 35, 61, 0.10);
-  --shadow-lg: 0 24px 48px -12px rgba(15, 35, 61, 0.22);
+:root{
+  --navy:#0f233d;
+  --navy-light:#1e4370;
+  --orange:#f58220;
+  --orange-hover:#e06d0c;
+  --bg:#f8fafc;
+  --white:#fff;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:rgba(15,35,61,.09);
+  --green:#10b981;
+  --shadow-sm:0 4px 12px rgba(15,35,61,.04);
+  --shadow-md:0 12px 30px -8px rgba(15,35,61,.10);
 }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit}
+.container{width:min(1040px,92%);margin:auto}
+.tabular{font-variant-numeric:tabular-nums}
+.hidden{display:none !important}
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-}
-a { text-decoration: none; color: inherit; }
-button, input { font: inherit; }
-.container { width: min(1120px, 92%); margin: auto; }
-.hidden { display: none !important; }
-.tabular { font-variant-numeric: tabular-nums; }
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(255,255,255,.08)}
+.topbar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-badge{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--orange),#ff9f43);display:grid;place-items:center;font-weight:800;font-size:18px}
+.brand strong{font-size:18px;font-weight:800;display:block;line-height:1.1}
+.brand small{font-size:10px;color:#94a3b8;letter-spacing:1.6px;font-weight:600}
 
-header {
-  background: var(--navy);
-  color: var(--white);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-}
-.topbar {
-  min-height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand { display: flex; align-items: center; gap: 11px; }
-.brand-badge {
-  width: 38px; height: 38px; border-radius: 11px;
-  background: linear-gradient(135deg, var(--orange), #ff9f43);
-  color: var(--white); display: grid; place-items: center;
-  font-weight: 800; font-size: 18px;
-}
-.brand strong { font-size: 18px; font-weight: 800; display: block; line-height: 1.1; }
-.brand small { font-size: 10px; color: #94a3b8; letter-spacing: 1.6px; font-weight: 600; }
-.top-actions { display: flex; align-items: center; gap: 12px; }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 8px; padding: 11px 18px; border-radius: 10px;
-  border: 0; font-weight: 600; font-size: 13.5px; cursor: pointer; transition: 0.2s;
-}
-.btn:hover { transform: translateY(-1px); }
-.btn:disabled { opacity: .6; cursor: not-allowed; }
-.btn-orange { background: var(--orange); color: var(--white); }
-.btn-orange:hover { background: var(--orange-hover); }
-.btn-green { background: #059669; color: var(--white); }
-.btn-green:hover { background: #047857; }
-.btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.14); }
-.btn-light { background: #f1f5f9; color: var(--navy); border: 1px solid var(--border); }
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:10px;border:0;font-weight:600;font-size:13px;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-orange:hover{background:var(--orange-hover)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.btn-light{background:#f1f5f9;color:var(--navy);border:1px solid var(--border)}
 
-.login-wrap { padding: 36px 0 24px; display: grid; place-items: center; }
-.login-card {
-  width: 100%; max-width: 440px; background: var(--white);
-  border: 1px solid var(--border); border-radius: 22px;
-  padding: 36px 30px; box-shadow: var(--shadow-md);
-}
-.login-card h1 { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
-.login-card p.sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
-.field { margin-bottom: 18px; }
-.field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 7px; }
-.field input {
-  width: 100%; padding: 13px 15px; border-radius: 11px;
-  border: 1px solid #cbd5e1; font-size: 14.5px; color: var(--text); outline: none;
-}
-.error-msg {
-  background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
-  padding: 10px 13px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;
-}
+.login-wrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:28px 16px}
+.login-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:var(--shadow-md)}
+.login-card h1{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.login-card p{font-size:13.5px;color:var(--muted);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.field input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;outline:none}
+.field input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,35,61,.08)}
+.error-msg{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none}
 
-.dashboard { padding: 36px 0 24px; }
-.dash-header {
-  display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap; gap: 16px; margin-bottom: 28px;
-}
-.dash-header h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
-.dash-header p { font-size: 14px; color: var(--muted); }
-.status-pill {
-  display: inline-flex; align-items: center; gap: 7px;
-  background: var(--green-bg); color: #047857;
-  font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 30px;
-}
-.overdue-alert {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-left: 5px solid #dc2626;
-  color: #991b1b;
-  border-radius: 16px;
-  padding: 16px 20px;
-  margin-bottom: 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.overdue-alert strong {
-  display: block;
-  font-size: 15px;
-  font-weight: 800;
-  color: #b91c1c;
-}
-.overdue-alert span {
-  font-size: 13.5px;
-}
-.overdue-amount {
-  font-size: 16px;
-  font-weight: 800;
-  color: #b91c1c;
-  background: #fee2e2;
-  padding: 6px 12px;
-  border-radius: 10px;
-}
-.dash-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; margin-bottom: 28px; }
-.v-card {
-  background: radial-gradient(circle at top right, #1e4370 0%, var(--navy) 70%);
-  color: var(--white); border-radius: 22px; padding: 28px; box-shadow: var(--shadow-lg);
-  display: flex; flex-direction: column; justify-content: space-between; min-height: 250px;
-}
-.v-top { display: flex; justify-content: space-between; align-items: center; }
-.v-chip { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #ffad60; text-transform: uppercase; }
-.v-code { font-size: 12.5px; color: #cbd5e1; background: rgba(255, 255, 255, 0.08); padding: 4px 10px; border-radius: 8px; }
-.v-equip { font-size: 20px; font-weight: 800; margin-top: 18px; }
-.v-sub { font-size: 13px; color: #cbd5e1; margin-bottom: 22px; }
-.v-amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
-.v-amounts small { display: block; font-size: 11px; color: #94a3b8; text-transform: uppercase; }
-.v-amounts strong { font-size: 20px; font-weight: 800; }
+main{padding:32px 0 64px}
+.client-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.client-top h1{font-size:25px;font-weight:800;color:var(--navy)}
+.client-top p{font-size:14px;color:var(--muted)}
 
-.panel, .table-wrap {
-  background: var(--white); border: 1px solid var(--border);
-  border-radius: 20px; padding: 26px; box-shadow: var(--shadow-sm);
-}
-.panel h2 { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 16px; }
-.progress-meta { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
-.progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
-.progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), #34d399); border-radius: 99px; transition: width 0.4s ease; }
-.next-box {
-  background: #fff7ed; border: 1px solid rgba(245, 130, 32, 0.25);
-  border-radius: 14px; padding: 16px; display: flex; justify-content: space-between;
-  align-items: center; gap: 12px; flex-wrap: wrap;
-}
-.next-box small { color: #9a3412; font-weight: 700; font-size: 11.5px; text-transform: uppercase; display: block; }
-.next-box strong { color: var(--navy); font-size: 18px; font-weight: 800; }
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm)}
+.stat small{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.stat strong{display:block;font-size:20px;font-weight:800;color:var(--navy);margin-top:6px}
 
-.deposit-box {
-  margin-top: 14px;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  border-radius: 14px;
-  padding: 15px 16px;
-}
-.deposit-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-.deposit-head small {
-  color: #065f46;
-  font-weight: 800;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  display: block;
-}
-.deposit-number {
-  font-size: 19px;
-  font-weight: 800;
-  color: var(--navy);
-  letter-spacing: 0.6px;
-}
-.deposit-note {
-  font-size: 12.5px;
-  color: #064e3b;
-  margin-bottom: 12px;
-}
-.deposit-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+.progress-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow-sm);margin-bottom:26px}
+.progress-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:14px;font-weight:700;color:var(--navy)}
+.progress-bar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ff9f43);border-radius:999px;transition:width .35s ease}
 
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 560px; }
-th {
-  text-align: left; font-size: 11.5px; text-transform: uppercase;
-  letter-spacing: 0.8px; color: var(--muted); padding: 0 12px 14px; border-bottom: 1px solid var(--border);
-}
-td { padding: 15px 12px; font-size: 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-tr:last-child td { border-bottom: 0; }
-.badge-ok { background: var(--green-bg); color: #047857; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow-md);margin-bottom:24px}
+.card h2{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:0 12px 12px;border-bottom:1px solid var(--border)}
+td{padding:13px 12px;font-size:13.5px;border-bottom:1px solid #f1f5f9}
+.badge-paid{background:rgba(16,185,129,.12);color:#047857;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-block}
+.badge-pending{background:#fff7ed;color:#c2410c;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-block}
+.receipt-btn{background:#f1f5f9;color:var(--navy);border:1px solid var(--border);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.receipt-btn:hover{background:#e2e8f0}
 
-.info-sections {
-  padding: 16px 0 64px;
-  display: grid;
-  gap: 24px;
-}
-.info-card {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 26px;
-  box-shadow: var(--shadow-sm);
-}
-.info-card.partners {
-  border-top: 5px solid var(--teal);
-  background: linear-gradient(180deg, var(--teal-bg) 0%, var(--white) 140px);
-}
-.info-card.ambassador {
-  border-top: 5px solid var(--orange);
-  background: linear-gradient(180deg, var(--amber-bg) 0%, var(--white) 140px);
-}
-.info-card.company {
-  border-top: 5px solid var(--emerald);
-  background: linear-gradient(180deg, var(--emerald-bg) 0%, var(--white) 140px);
-}
-.info-tag {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  margin-bottom: 10px;
-}
-.info-card.partners .info-tag { background: #ccfbf1; color: var(--teal); }
-.info-card.ambassador .info-tag { background: #ffedd5; color: #c2410c; }
-.info-card.company .info-tag { background: #d1fae5; color: var(--emerald); }
-.info-card h2 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
-.info-card p.lead { font-size: 14px; color: var(--text); margin-bottom: 16px; }
-.info-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin: 14px 0;
-}
-.mini-box {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 15px;
-  font-size: 13px;
-}
-.mini-box strong { display: block; color: var(--navy); font-size: 14px; margin-bottom: 6px; }
-.mini-box ul { padding-left: 16px; color: var(--text); }
-.mini-box li { margin-bottom: 4px; }
-.info-list { padding-left: 18px; font-size: 13.5px; color: var(--text); }
-.info-list li { margin-bottom: 6px; }
-.highlight-strip {
-  margin-top: 14px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: #f1f5f9;
-  font-size: 13px;
-  color: var(--navy);
-}
-.levels-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 14px;
-}
-.level-pill {
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  border: 1px solid rgba(15, 35, 61, 0.08);
-}
-.level-bronze { background: #fef3c7; color: #92400e; }
-.level-silver { background: #e2e8f0; color: #1e293b; }
-.level-gold { background: #fef08a; color: #854d0e; }
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,35,61,.55);place-items:center;padding:16px;z-index:100}
+.modal-bg.open{display:grid}
+.receipt-card{width:100%;max-width:460px;background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 48px -12px rgba(15,35,61,.25)}
+.receipt-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #cbd5e1;padding-bottom:14px;margin-bottom:16px}
+.receipt-row{display:flex;justify-content:space-between;margin:8px 0;font-size:14px}
+.receipt-row span:first-child{color:var(--muted)}
+.receipt-row strong{color:var(--navy)}
 
-.modal-bg {
-  position: fixed; inset: 0; background: rgba(15, 35, 61, 0.55);
-  backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 200;
-}
-.receipt { width: 100%; max-width: 460px; background: var(--white); border-radius: 20px; padding: 28px; box-shadow: var(--shadow-lg); }
-.receipt-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 16px; margin-bottom: 18px; }
-.receipt-row { display: flex; justify-content: space-between; font-size: 14px; margin: 10px 0; }
-.receipt-row span:first-child { color: var(--muted); }
-.receipt-row strong { color: var(--navy); }
-.receipt-actions { display: flex; gap: 10px; margin-top: 22px; }
-
-@media (max-width: 860px) {
-  .dash-grid, .info-grid-3, .levels-row { grid-template-columns: 1fr; }
-}
-@media print {
-  header, .dashboard, .info-sections, .receipt-actions { display: none !important; }
-  .modal-bg { position: static; background: none; padding: 0; }
-  .receipt { box-shadow: none; border: 1px solid #e2e8f0; max-width: 100%; }
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.stats-grid{grid-template-columns:1fr}.client-top h1{font-size:21px}}
+@media print{
+  header,main,.receipt-actions{display:none !important}
+  .modal-bg{display:block !important;position:static;background:none;padding:0}
+  .receipt-card{box-shadow:none;border:1px solid #e2e8f0;max-width:100%}
 }
 </style>
 </head>
@@ -338,115 +107,75 @@ tr:last-child td { border-bottom: 0; }
       <div class="brand-badge">R</div>
       <div>
         <strong>REDMAS</strong>
-        <small>ESPACE CLIENTS</small>
+        <small>ESPACE CLIENT</small>
       </div>
     </a>
-    <div class="top-actions">
-      <a href="index.html" class="btn btn-ghost">← Accueil</a>
-      <button id="logoutBtn" class="btn btn-light hidden" onclick="logout()">Déconnexion</button>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <a href="index.html" class="btn btn-ghost">Accueil</a>
+      <button type="button" class="btn btn-light hidden" id="logoutBtn">Déconnexion</button>
     </div>
   </div>
 </header>
 
-<main id="loginSection" class="login-wrap">
+<section id="loginSection" class="login-wrap">
   <div class="login-card">
-    <h1>Connexion Client</h1>
-    <p class="sub">Consultez votre équipement, votre avancement et vos reçus.</p>
-
-    <div id="loginError" class="error-msg hidden"></div>
-
-    <form onsubmit="handleLogin(event)">
+    <h1>Consulter mon dossier</h1>
+    <p>Saisissez votre matricule REDMAS et votre code secret pour voir vos échéances et reçus.</p>
+    <div id="loginError" class="error-msg"></div>
+    <form id="clientLoginForm">
       <div class="field">
-        <label for="clientId">Code Client / Matricule</label>
-        <input type="text" id="clientId" placeholder="Ex. RDM2026002" required>
+        <label for="clientCodeInput">Matricule / Code Client</label>
+        <input type="text" id="clientCodeInput" placeholder="Ex. RDM2026002" required autocomplete="username">
       </div>
       <div class="field">
-        <label for="clientPin">Code secret / PIN</label>
-        <input type="password" id="clientPin" placeholder="••••" required>
+        <label for="clientPinInput">Code secret</label>
+        <input type="password" id="clientPinInput" placeholder="Votre code secret" required autocomplete="current-password">
       </div>
-      <button type="submit" id="loginSubmitBtn" class="btn btn-orange" style="width:100%">Accéder à mon espace →</button>
+      <button type="submit" class="btn btn-orange" id="clientLoginBtn" style="width:100%">Accéder à mon espace</button>
     </form>
   </div>
-</main>
+</section>
 
-<main id="dashSection" class="dashboard hidden">
-  <div class="container">
-    <div class="dash-header">
-      <div>
-        <h1 id="welcomeTitle">Bonjour, Client</h1>
-        <p id="clientMeta">Bureau d'Ifangni • Dossier actif</p>
-      </div>
-      <span class="status-pill">● Échéancier synchronisé</span>
+<main id="clientDashboard" class="container hidden">
+  <div class="client-top">
+    <div>
+      <h1 id="clientGreeting">Bonjour Client</h1>
+      <p id="clientMeta">Matricule • Équipement • Plan</p>
     </div>
+  </div>
 
-    <div id="overdueAlert" class="overdue-alert hidden tabular">
-      <div>
-        <strong id="overdueTitle">Échéances ratées détectées</strong>
-        <span id="overdueDesc">Vous avez un retard de paiement sur votre contrat.</span>
-      </div>
-      <div id="overdueAmount" class="overdue-amount">0 FCFA</div>
+  <div class="stats-grid tabular">
+    <div class="stat">
+      <small>Montant total</small>
+      <strong id="statTotal">0 FCFA</strong>
     </div>
-
-    <div class="dash-grid">
-      <div class="v-card">
-        <div class="v-top">
-          <span class="v-chip">REDMAS CARTE ÉQUIPEMENT</span>
-          <span id="cardCode" class="v-code"></span>
-        </div>
-        <div>
-          <div id="equipName" class="v-equip"></div>
-          <div id="planInfo" class="v-sub"></div>
-        </div>
-        <div class="v-amounts tabular">
-          <div>
-            <small>Déjà réglé</small>
-            <strong id="paidAmount">0 FCFA</strong>
-          </div>
-          <div>
-            <small>Reste à payer</small>
-            <strong id="remainAmount">0 FCFA</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Progression du contrat</h2>
-        <div class="progress-meta tabular">
-          <span id="weeksText">0 / 32 semaines</span>
-          <span id="percentText">0 %</span>
-        </div>
-        <div class="progress-track">
-          <div id="progressBar" class="progress-fill" style="width:0%"></div>
-        </div>
-
-        <div class="next-box tabular">
-          <div>
-            <small id="nextDateText">Prochaine échéance</small>
-            <strong id="nextAmountText">0 FCFA</strong>
-          </div>
-          <a href="index.html#contact" class="btn btn-light">Contacter REDMAS</a>
-        </div>
-
-        <div class="deposit-box tabular">
-          <div class="deposit-head">
-            <div>
-              <small>Dépôt Mobile Money REDMAS</small>
-              <span class="deposit-number">01 40 49 45 56</span>
-            </div>
-            <button type="button" id="copyDepositBtn" class="btn btn-light" style="padding:7px 12px;font-size:12px" onclick="copyDepositNumber()">Copier numéro</button>
-          </div>
-          <p class="deposit-note">
-            Faites votre dépôt sur le <strong>01 40 49 45 56</strong> en précisant votre code <strong id="depositCodeRef"></strong>, puis confirmez le versement ci-dessous :
-          </p>
-          <div class="deposit-actions">
-            <button type="button" class="btn btn-green" style="width:100%" onclick="notifyDepositWhatsApp()">Confirmer mon dépôt sur WhatsApp →</button>
-          </div>
-        </div>
-      </div>
+    <div class="stat">
+      <small>Déjà réglé</small>
+      <strong id="statPaid" style="color:#047857">0 FCFA</strong>
     </div>
+    <div class="stat">
+      <small>Reste à payer</small>
+      <strong id="statRemain" style="color:#c2410c">0 FCFA</strong>
+    </div>
+    <div class="stat">
+      <small>Prochaine échéance</small>
+      <strong id="statNextDate">-</strong>
+    </div>
+  </div>
 
+  <div class="progress-card">
+    <div class="progress-head">
+      <span id="progressLabel">Progression : 0 / 32 échéances</span>
+      <span id="progressPercent" class="tabular">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div id="progressFill" class="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Mes reçus de versement</h2>
     <div class="table-wrap">
-      <h2 style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:16px">Historique des versements</h2>
       <table>
         <thead>
           <tr>
@@ -454,199 +183,104 @@ tr:last-child td { border-bottom: 0; }
             <th>Date</th>
             <th>Mode</th>
             <th>Montant</th>
-            <th>Statut</th>
             <th>Reçu</th>
           </tr>
         </thead>
-        <tbody id="txBody"></tbody>
+        <tbody id="receiptsBody">
+          <tr><td colspan="5" style="text-align:center;color:var(--muted)">Aucun reçu disponible.</td></tr>
+        </tbody>
       </table>
     </div>
-  </div>
+  </section>
+
+  <section class="card">
+    <h2>Mon échéancier détaillé</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Date prévue</th>
+            <th>Montant</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody">
+          <tr><td colspan="4" style="text-align:center;color:var(--muted)">Aucune échéance.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
-<section class="info-sections container tabular" aria-label="Informations REDMAS">
-  <article class="info-card partners">
-    <span class="info-tag">Partenaires & Financement</span>
-    <h2>Opportunités de Partenariat Financier REDMAS</h2>
-    <p class="lead">
-      REDMAS facilite l'accès aux équipements professionnels par paiement progressif et propose un partenariat financier d'une durée minimale de <strong>12 mois</strong> (financement de référence : <strong>1 000 000 FCFA</strong>), avec partage du bénéfice net à <strong>40 % Investisseur / 60 % REDMAS</strong>.
-    </p>
-
-    <div class="info-grid-3">
-      <div class="mini-box">
-        <strong>Option 1 — Machines à coudre</strong>
-        <ul>
-          <li>Secteur : Couture et confection</li>
-          <li>Versement bénéficiaire : 3 300 FCFA par semaine sur 32 semaines (soit 105 600 FCFA par équipement)</li>
-          <li>Avec 1 000 000 FCFA : 12 machines acquérables (marge brute théorique totale : 343 200 FCFA)</li>
-        </ul>
-      </div>
-      <div class="mini-box">
-        <strong>Option 2 — Motos Bajaj</strong>
-        <ul>
-          <li>Secteur : Transport et activités commerciales</li>
-          <li>Versement bénéficiaire : 10 000 FCFA par semaine sur 78 semaines (soit 780 000 FCFA par équipement)</li>
-          <li>Avec 1 000 000 FCFA : 1 moto acquérable (marge brute théorique unitaire : 250 000 FCFA)</li>
-        </ul>
-      </div>
-      <div class="mini-box">
-        <strong>Option 3 — Moulins à condiments</strong>
-        <ul>
-          <li>Secteur : Transformation agroalimentaire et services de proximité</li>
-          <li>Versement bénéficiaire : 3 750 FCFA par semaine sur 40 semaines (soit 150 000 FCFA par équipement)</li>
-          <li>Avec 1 000 000 FCFA : 9 moulins acquérables (marge brute théorique totale : 405 000 FCFA)</li>
-        </ul>
-      </div>
-    </div>
-
-    <ul class="info-list">
-      <li>Financement mixte : possibilité de combiner plusieurs secteurs (ex. : 1 moto Bajaj + 6 machines à coudre ; 1 moto Bajaj + 4 moulins ; 2 moulins + 10 machines ; 3 moulins + 8 machines ; 12 machines ; ou 9 moulins)</li>
-      <li>Rémunération anticipée et capital : versement anticipé possible dès le 3ᵉ mois selon les modalités convenues, restitution du capital initial à l'issue des 12 mois, et traçabilité complète (reçus, factures, registres et rapports)</li>
-    </ul>
-
-    <div class="highlight-strip">
-      <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868.
-    </div>
-  </article>
-
-  <article class="info-card ambassador">
-    <span class="info-tag">Programme Redmas Ambassadeur</span>
-    <h2>Fidélisation, Parrainage & Opportunités</h2>
-    <p class="lead">
-      REDMAS Ambassadeur reconnaît, valorise et accompagne nos clients autour de trois axes : la fidélisation, le parrainage et le développement des opportunités.
-    </p>
-
-    <div class="info-grid-3">
-      <div class="mini-box">
-        <strong>1. Carte REDMAS Fidélité</strong>
-        <ul>
-          <li>Reconnaissance officielle du client fidèle</li>
-          <li>Accès à des offres spéciales et suivi personnalisé</li>
-          <li>Valorisation de l'ancienneté et de l'engagement</li>
-        </ul>
-      </div>
-      <div class="mini-box">
-        <strong>2. REDMAS Parrainage</strong>
-        <ul>
-          <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
-          <li>Non-membres : participation ouverte, limitée à 10 clients</li>
-          <li>Membres officiels Ambassadeur : accès illimité et récompenses sur chaque parrainage validé</li>
-        </ul>
-      </div>
-      <div class="mini-box">
-        <strong>3. REDMAS Opportunité</strong>
-        <ul>
-          <li>Accompagnement et visibilité des activités des clients</li>
-          <li>Informations professionnelles et commerciales</li>
-          <li>Mise en relation avec des partenaires et initiatives de formation</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="levels-row">
-      <div class="level-pill level-bronze">BRONZE — 1 contrat soldé</div>
-      <div class="level-pill level-silver">ARGENT — 2 contrats soldés</div>
-      <div class="level-pill level-gold">OR — 3 contrats soldés ou plus</div>
-    </div>
-  </article>
-
-  <article class="info-card company">
-    <span class="info-tag">À propos de REDMAS</span>
-    <h2>Réseau d'Espace de Développement à la solution face au chômage de Masse</h2>
-    <p class="lead">
-      REDMAS est une initiative à vocation économique et sociale dédiée à l'emploi et à l'autonomie financière grâce à l'accès progressif aux équipements professionnels (financement recherché : 1 à 3 millions FCFA selon devis et besoins).
-    </p>
-
-    <ul class="info-list">
-      <li>Modèle opérationnel en 5 étapes : (1) Identifier les besoins, (2) Acheter les équipements selon devis et budget, (3) Encadrer par contrat écrit, (4) Permettre l'activité génératrice de revenus, et (5) Suivre les paiements, l'état du matériel et les difficultés</li>
-      <li>Conditions de sécurité et retard : chaque contrat est encadré par des règles de sécurité et une pénalité de 500 FCFA par échéance ratée s'applique en cas de retard</li>
-      <li>Formes de partenariat : subvention / mécénat, investissement ou financement remboursable, ou partenariat mixte, avec transparence et suivi des indicateurs (fonds, équipements, bénéficiaires, paiements, état du matériel et retours)</li>
-    </ul>
-
-    <div class="highlight-strip">
-      <strong>Promoteur et Fondateur :</strong> Mr DJEGUEDE Laurent — Tél. : 01 66 05 26 66 • Activités : Location immobilière, commerce et divers, toute prestation de services.
-    </div>
-  </article>
-</section>
-
-<div id="receiptModal" class="modal-bg hidden" onclick="closeReceipt(event)">
-  <div class="receipt" onclick="event.stopPropagation()">
+<div id="receiptModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="receipt-card" onclick="event.stopPropagation()">
     <div class="receipt-head">
       <div>
-        <strong style="font-size:18px;color:var(--navy)">REÇU OFFICIEL REDMAS</strong>
+        <strong style="font-size:17px;color:var(--navy)">REÇU OFFICIEL REDMAS</strong>
         <div style="font-size:12px;color:var(--muted)">Bureau d'Ifangni • Attestation de versement</div>
       </div>
-      <span class="badge-ok">VALIDÉ</span>
+      <span class="badge-paid">PAYÉ</span>
     </div>
-    <div id="receiptContent" class="tabular"></div>
-    <div class="receipt-actions">
-      <button onclick="window.print()" class="btn btn-orange" style="flex:1">Imprimer / PDF</button>
-      <button onclick="hideReceipt()" class="btn btn-light">Fermer</button>
+    <div id="receiptBody" class="tabular"></div>
+    <div class="receipt-actions" style="display:flex;gap:10px;margin-top:20px">
+      <button type="button" class="btn btn-orange" style="flex:1" onclick="window.print()">Imprimer / PDF</button>
+      <button type="button" class="btn btn-light" onclick="document.getElementById('receiptModal').classList.remove('open')">Fermer</button>
     </div>
   </div>
-     </div>
-  <script type="module">
+</div>
+<script type="module">
 import { db, doc, getDoc } from "./firebase.js";
-import { updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  updateDoc,
+  serverTimestamp,
+  increment
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const COLLECTION_NAME = "clients";
+const $ = id => document.getElementById(id);
 
 let currentClient = null;
-const DEPOSIT_PHONE_DISPLAY = "01 40 49 45 56";
-const CONFIRM_WHATSAPP_WA = "2290166052666";
-const PENALTY_PER_MISSED = 500;
+let currentReceipts = [];
 
-function formatFCFA(n) {
-  return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+function formatFCFA(value) {
+  const n = Number(value) || 0;
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
 }
 
 function formatDateFR(value) {
-  if (!value) return "À définir";
+  if (!value) return "Non définie";
   const parts = String(value).split("-");
   if (parts.length !== 3) return value;
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-function getClientMissedInfo(user) {
-  const now = new Date();
-  const today = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0")
-  ].join("-");
-  const weekly = Number(user.weeklyAmount) || 0;
-  const schedule = Array.isArray(user.paiements) ? user.paiements : [];
-
-  let missedWeeks = 0;
-  if (schedule.length) {
-    missedWeeks = schedule.filter(item => {
-      if (!item || !item.date) return false;
-      const isPaid = item.statut === "payé" || item.statut === "paye";
-      return !isPaid && String(item.date) < today;
-    }).length;
-  } else if (user.nextDate && String(user.nextDate) < today) {
-    missedWeeks = 1;
-  }
-
-  const missedBaseAmount = missedWeeks * weekly;
-  const penaltyAmount = missedWeeks * PENALTY_PER_MISSED;
-
-  return {
-    missedWeeks,
-    missedBaseAmount,
-    penaltyAmount,
-    missedAmount: missedBaseAmount + penaltyAmount
-  };
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
 function showError(msg) {
-  const el = document.getElementById("loginError");
-  if (!el) return;
+  const el = $("loginError");
   el.textContent = msg;
-  el.classList.remove("hidden");
+  el.style.display = "block";
+}
+
+function hideError() {
+  const el = $("loginError");
+  el.style.display = "none";
 }
 
 async function recordClientLogin(clientCode) {
+  const cleanCode = String(clientCode || "").trim().toUpperCase();
+  if (!cleanCode) return;
   try {
-    await updateDoc(doc(db, "clients", clientCode), {
+    await updateDoc(doc(db, COLLECTION_NAME, cleanCode), {
       lastLoginAt: serverTimestamp(),
       loginCount: increment(1)
     });
@@ -655,211 +289,141 @@ async function recordClientLogin(clientCode) {
   }
 }
 
-window.copyDepositNumber = async function() {
-  const btn = document.getElementById("copyDepositBtn");
-  try {
-    await navigator.clipboard.writeText("0140494556");
-    if (btn) {
-      btn.textContent = "Numéro copié ✓";
-      setTimeout(() => { btn.textContent = "Copier numéro"; }, 2500);
-    }
-  } catch (_) {
-    if (btn) btn.textContent = DEPOSIT_PHONE_DISPLAY;
-  }
-};
+function openReceipt(index) {
+  const r = currentReceipts[index];
+  if (!r || !currentClient) return;
+  $("receiptBody").innerHTML = `
+    <div class="receipt-row"><span>Référence</span><strong>${escapeHTML(r.ref || "-")}</strong></div>
+    <div class="receipt-row"><span>Client</span><strong>${escapeHTML(currentClient.name)} (${escapeHTML(currentClient.code)})</strong></div>
+    <div class="receipt-row"><span>Équipement</span><strong>${escapeHTML(currentClient.equipment)}</strong></div>
+    <div class="receipt-row"><span>Date</span><strong>${escapeHTML(r.date || "-")}</strong></div>
+    <div class="receipt-row"><span>Mode</span><strong>${escapeHTML(r.mode || "-")}</strong></div>
+    <div class="receipt-row" style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px">
+      <span>Montant versé</span>
+      <strong style="font-size:17px;color:#047857">${formatFCFA(r.amount)}</strong>
+    </div>
+  `;
+  $("receiptModal").classList.add("open");
+}
 
-window.notifyDepositWhatsApp = function() {
-  if (!currentClient) return;
-  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(currentClient);
-  const amountToReport = missedAmount > 0 ? missedAmount : currentClient.weeklyAmount;
+window.openClientReceipt = openReceipt;
 
-  const lines = [
-    "Bonjour REDMAS,",
-    `Je viens d'effectuer un dépôt Mobile Money sur le ${DEPOSIT_PHONE_DISPLAY}.`,
-    `• Client : ${currentClient.name} (${currentClient.code})`,
-    `• Équipement : ${currentClient.equipment}`,
-    `• Montant déposé : ${formatFCFA(amountToReport)}`
-  ];
-  if (missedWeeks > 0) {
-    lines.push(`• Objet : Régularisation (${missedWeeks} échéance(s), dont ${formatFCFA(penaltyAmount)} de pénalité)`);
+function renderDashboard(data, docId) {
+  const code = docId || data.code || "";
+  const name = data.nomComplet || data.name || code;
+  const equipment = data.equipment || data.equipement || "Équipement";
+  const totalWeeks = Number(data.totalWeeks ?? data.nombreEcheances ?? 32);
+  const paidWeeks = Number(data.paidWeeks ?? data.echeancesPayees ?? 0);
+  const weeklyAmount = Number(data.weeklyAmount ?? data.montantHebdomadaire ?? 0);
+  const totalAmount = Number(data.totalAmount ?? data.montantTotal ?? totalWeeks * weeklyAmount);
+
+  const payments = Array.isArray(data.payments) ? data.payments : [];
+  const paidAmount = payments.length
+    ? Math.min(totalAmount, payments.reduce((s, p) => s + (Number(p.amount) || 0), 0))
+    : Math.min(totalAmount, paidWeeks * weeklyAmount);
+  const remainAmount = Math.max(0, totalAmount - paidAmount);
+  const pct = totalAmount > 0 ? Math.min(100, Math.round((paidAmount / totalAmount) * 100)) : 0;
+
+  currentClient = { code, name, equipment };
+  currentReceipts = payments;
+
+  $("clientGreeting").textContent = `Bonjour ${name}`;
+  $("clientMeta").textContent = `${code} • ${equipment} • ${data.durationLabel || (totalWeeks + " semaines")}`;
+  $("statTotal").textContent = formatFCFA(totalAmount);
+  $("statPaid").textContent = formatFCFA(paidAmount);
+  $("statRemain").textContent = formatFCFA(remainAmount);
+  $("statNextDate").textContent = remainAmount <= 0 ? "Soldé" : formatDateFR(data.nextDate);
+  $("progressLabel").textContent = `Progression : ${paidWeeks} / ${totalWeeks} échéances`;
+  $("progressPercent").textContent = `${pct}%`;
+  $("progressFill").style.width = `${pct}%`;
+
+  const receiptsBody = $("receiptsBody");
+  if (!payments.length) {
+    receiptsBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted)">Aucun reçu enregistré pour l'instant.</td></tr>`;
   } else {
-    lines.push("• Objet : Versement hebdomadaire");
-  }
-  lines.push("Merci de bien vouloir valider mon versement.");
-
-  const url = `https://wa.me/${CONFIRM_WHATSAPP_WA}?text=${encodeURIComponent(lines.join("\n"))}`;
-  window.open(url, "_blank", "noopener");
-};
-
-window.handleLogin = async function(e) {
-  e.preventDefault();
-  const code = document.getElementById("clientId").value.trim().toUpperCase();
-  const pin = document.getElementById("clientPin").value.trim();
-  const btn = document.getElementById("loginSubmitBtn");
-
-  document.getElementById("loginError").classList.add("hidden");
-  btn.disabled = true;
-  btn.textContent = "Vérification...";
-
-  try {
-    if (!code || !pin) {
-      showError("Veuillez saisir votre code client et votre code secret.");
-      return;
-    }
-
-    const snap = await getDoc(doc(db, "clients", code));
-    if (!snap.exists()) {
-      showError("Aucun dossier trouvé avec ce code client.");
-      return;
-    }
-
-    const d = snap.data() || {};
-    const savedPin = String(d.pin ?? d.codeSecret ?? "").trim();
-    if (!savedPin || savedPin !== pin) {
-      showError("Code secret / PIN incorrect.");
-      return;
-    }
-
-    await recordClientLogin(snap.id);
-
-    const paidWeeks = Number(d.paidWeeks ?? d.echeancesPayees ?? 0);
-    const weeklyAmount = Number(d.weeklyAmount ?? d.montantHebdomadaire ?? 0);
-    const paymentMode = d.paymentMode || "Mobile Money";
-
-    let paymentsList = Array.isArray(d.payments) ? [...d.payments] : [];
-    if (!paymentsList.length && Array.isArray(d.paiements)) {
-      paymentsList = d.paiements
-        .filter(item => item && (item.statut === "payé" || item.statut === "paye"))
-        .map(item => ({
-          ref: `ECH-${String(item.semaine || "").padStart(2, "0")}`,
-          date: formatDateFR(item.date),
-          mode: paymentMode,
-          amount: Number(item.montant) || weeklyAmount
-        }));
-    }
-    if (!paymentsList.length && paidWeeks > 0) {
-      for (let i = 1; i <= paidWeeks; i++) {
-        paymentsList.push({
-          ref: `ECH-${String(i).padStart(2, "0")}`,
-          date: "Validé",
-          mode: paymentMode,
-          amount: weeklyAmount
-        });
-      }
-    }
-
-    const user = {
-      code: snap.id,
-      name: d.name || d.nomComplet || snap.id,
-      equipment: d.equipment || d.equipement || "Équipement REDMAS",
-      totalWeeks: Number(d.totalWeeks ?? d.nombreEcheances ?? 32),
-      paidWeeks,
-      weeklyAmount,
-      totalAmount: Number(d.totalAmount ?? d.montantTotal ?? 0),
-      nextDate: d.nextDate || "",
-      payments: paymentsList,
-      paiements: Array.isArray(d.paiements) ? d.paiements : []
-    };
-
-    renderDashboard(user);
-  } catch (err) {
-    console.error("Erreur connexion client :", err);
-    showError("Erreur de connexion : " + (err && err.message ? err.message : "réessayez."));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Accéder à mon espace →";
-  }
-};
-
-function renderDashboard(user) {
-  currentClient = user;
-  document.getElementById("loginSection").classList.add("hidden");
-  document.getElementById("dashSection").classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.remove("hidden");
-
-  const paid = Math.min(user.totalAmount, user.paidWeeks * user.weeklyAmount);
-  const remain = Math.max(0, user.totalAmount - paid);
-  const pct = user.totalWeeks > 0 ? Math.min(100, Math.round((user.paidWeeks / user.totalWeeks) * 100)) : 0;
-
-  document.getElementById("welcomeTitle").textContent = "Bonjour, " + user.name;
-  document.getElementById("clientMeta").textContent = "Dossier " + user.code + " • Bureau d'Ifangni";
-  document.getElementById("cardCode").textContent = user.code;
-  document.getElementById("depositCodeRef").textContent = user.code;
-  document.getElementById("equipName").textContent = user.equipment;
-  document.getElementById("planInfo").textContent = "Versement hebdomadaire : " + formatFCFA(user.weeklyAmount) + " / semaine";
-  document.getElementById("paidAmount").textContent = formatFCFA(paid);
-  document.getElementById("remainAmount").textContent = formatFCFA(remain);
-
-  document.getElementById("weeksText").textContent = user.paidWeeks + " / " + user.totalWeeks + " semaines";
-  document.getElementById("percentText").textContent = pct + " %";
-  document.getElementById("progressBar").style.width = pct + "%";
-
-  document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
-  document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
-
-  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(user);
-  const overdueEl = document.getElementById("overdueAlert");
-  if (missedWeeks > 0) {
-    document.getElementById("overdueTitle").textContent =
-      `Attention : ${missedWeeks} échéance(s) ratée(s) — Retard en cours`;
-    document.getElementById("overdueDesc").textContent =
-      `Inclut une pénalité de ${formatFCFA(penaltyAmount)} (${PENALTY_PER_MISSED} FCFA / échéance) selon les conditions de sécurité du contrat.`;
-    document.getElementById("overdueAmount").textContent = formatFCFA(missedAmount);
-    overdueEl.classList.remove("hidden");
-  } else {
-    overdueEl.classList.add("hidden");
-  }
-
-  const tbody = document.getElementById("txBody");
-  if (!user.payments.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun versement enregistré pour l'instant.</td></tr>`;
-  } else {
-    tbody.innerHTML = user.payments.map((p, idx) => `
+    receiptsBody.innerHTML = payments.map((r, idx) => `
       <tr>
-        <td><strong>${p.ref || "-"}</strong></td>
-        <td>${p.date || "-"}</td>
-        <td>${p.mode || "-"}</td>
-        <td class="tabular"><strong>${formatFCFA(p.amount)}</strong></td>
-        <td><span class="badge-ok">Validé</span></td>
-        <td><button class="btn btn-light" style="padding:7px 12px;font-size:12px" onclick="openReceipt(${idx})">Voir reçu</button></td>
+        <td><strong>${escapeHTML(r.ref || "-")}</strong></td>
+        <td>${escapeHTML(r.date || "-")}</td>
+        <td>${escapeHTML(r.mode || "-")}</td>
+        <td class="tabular"><strong>${formatFCFA(r.amount)}</strong></td>
+        <td><button type="button" class="receipt-btn" onclick="window.openClientReceipt(${idx})">Voir reçu</button></td>
       </tr>
     `).join("");
   }
+
+  const schedule = Array.isArray(data.paiements) ? data.paiements : [];
+  const scheduleBody = $("scheduleBody");
+  if (!schedule.length) {
+    scheduleBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted)">Échéancier non généré.</td></tr>`;
+  } else {
+    scheduleBody.innerHTML = schedule.map(item => {
+      const isPaid = item.statut === "payé" || item.statut === "paye";
+      return `
+        <tr>
+          <td>#${escapeHTML(item.semaine)}</td>
+          <td>${escapeHTML(formatDateFR(item.date))}</td>
+          <td class="tabular">${formatFCFA(item.montant)}</td>
+          <td><span class="${isPaid ? "badge-paid" : "badge-pending"}">${isPaid ? "Payé" : "En attente"}</span></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  $("loginSection").classList.add("hidden");
+  $("clientDashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
 }
 
-window.openReceipt = function(idx) {
-  const p = currentClient.payments[idx];
-  if (!p) return;
-  document.getElementById("receiptContent").innerHTML = `
-    <div class="receipt-row"><span>Référence</span><strong>${p.ref}</strong></div>
-    <div class="receipt-row"><span>Client</span><strong>${currentClient.name} (${currentClient.code})</strong></div>
-    <div class="receipt-row"><span>Équipement</span><strong>${currentClient.equipment}</strong></div>
-    <div class="receipt-row"><span>Date de paiement</span><strong>${p.date}</strong></div>
-    <div class="receipt-row"><span>Mode de règlement</span><strong>${p.mode}</strong></div>
-    <div class="receipt-row" style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:14px">
-      <span>Montant encaissé</span>
-      <strong style="font-size:17px;color:#047857">${formatFCFA(p.amount)}</strong>
-    </div>
-  `;
-  document.getElementById("receiptModal").classList.remove("hidden");
-};
+$("clientLoginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  hideError();
 
-window.hideReceipt = function() {
-  document.getElementById("receiptModal").classList.add("hidden");
-};
+  const code = $("clientCodeInput").value.trim().toUpperCase();
+  const pin = $("clientPinInput").value.trim();
 
-window.closeReceipt = function(e) {
-  if (e.target.id === "receiptModal") window.hideReceipt();
-};
+  if (!code || !pin) {
+    showError("Veuillez saisir votre matricule et votre code secret.");
+    return;
+  }
 
-window.logout = function() {
+  const btn = $("clientLoginBtn");
+  btn.disabled = true;
+  btn.textContent = "Connexion...";
+
+  try {
+    const snap = await getDoc(doc(db, COLLECTION_NAME, code));
+    if (!snap.exists()) {
+      showError("Matricule introuvable.");
+      return;
+    }
+
+    const data = snap.data();
+    const expectedPin = String(data.codeSecret || data.pin || "").trim();
+    if (!expectedPin || pin !== expectedPin) {
+      showError("Code secret incorrect.");
+      return;
+    }
+
+    await recordClientLogin(code);
+    renderDashboard(data, snap.id);
+  } catch (err) {
+    console.error(err);
+    showError("Erreur de connexion : " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Accéder à mon espace";
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => {
   currentClient = null;
-  document.getElementById("dashSection").classList.add("hidden");
-  document.getElementById("logoutBtn").classList.add("hidden");
-  document.getElementById("loginSection").classList.remove("hidden");
-  document.getElementById("clientId").value = "";
-  document.getElementById("clientPin").value = "";
-};
+  currentReceipts = [];
+  $("clientPinInput").value = "";
+  $("clientDashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("loginSection").classList.remove("hidden");
+});
 </script>
 </body>
 </html>
