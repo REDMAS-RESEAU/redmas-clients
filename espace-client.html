@@ -529,7 +529,7 @@ tr:last-child td { border-bottom: 0; }
         <strong>2. REDMAS Parrainage</strong>
         <ul>
           <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
-              <li>Non-membres : participation ouverte, limitée à 10 clients</li>
+             <li>Non-membres : participation ouverte, limitée à 10 clients</li>
           <li>Membres officiels Ambassadeur : accès illimité et récompenses sur chaque parrainage validé</li>
         </ul>
       </div>
@@ -586,8 +586,7 @@ tr:last-child td { border-bottom: 0; }
   </div>
 </div>
 <script type="module">
-import { db, doc, getDoc } from "./firebase.js";
-import { updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { db, doc, getDoc, updateDoc, increment, serverTimestamp } from "./firebase.js";
 
 let currentClient = null;
 const DEPOSIT_PHONE_DISPLAY = "01 40 49 45 56";
@@ -648,11 +647,10 @@ async function recordClientLogin(clientCode) {
   try {
     await updateDoc(doc(db, "clients", clientCode), {
       lastLoginAt: serverTimestamp(),
-      derniereConnexion: serverTimestamp(),
       loginCount: increment(1)
     });
   } catch (err) {
-    console.error("Échec mise à jour lastLoginAt / derniereConnexion :", err);
+    console.error("Échec mise à jour lastLoginAt / loginCount :", err);
   }
 }
 
