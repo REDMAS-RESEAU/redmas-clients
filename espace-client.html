@@ -529,8 +529,7 @@ tr:last-child td { border-bottom: 0; }
         <strong>2. REDMAS Parrainage</strong>
         <ul>
           <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
-            <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
-          <li>Non-membres : participation ouverte, limitée à 10 clients</li>
+              <li>Non-membres : participation ouverte, limitée à 10 clients</li>
           <li>Membres officiels Ambassadeur : accès illimité et récompenses sur chaque parrainage validé</li>
         </ul>
       </div>
@@ -649,10 +648,11 @@ async function recordClientLogin(clientCode) {
   try {
     await updateDoc(doc(db, "clients", clientCode), {
       lastLoginAt: serverTimestamp(),
+      derniereConnexion: serverTimestamp(),
       loginCount: increment(1)
     });
   } catch (err) {
-    console.warn("Suivi de connexion non enregistré :", err);
+    console.error("Échec mise à jour lastLoginAt / derniereConnexion :", err);
   }
 }
 
