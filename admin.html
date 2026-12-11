@@ -533,7 +533,8 @@ tr.row-overdue td:first-child{
 </div>
 
 <div id="toast" class="toast"></div>
-  <script type="module">
+
+<script type="module">
 import {
   auth,
   db,
@@ -577,6 +578,11 @@ function formatDateFR(value) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+function getRawLoginTimestamp(clientData) {
+  if (!clientData) return null;
+  return clientData.lastLoginAt || clientData.derniereConnexion || clientData.lastSeen || null;
+}
+
 function formatLastLoginDate(val) {
   if (!val) return "";
   let dateObj = null;
@@ -597,12 +603,19 @@ function formatLastLoginDate(val) {
   });
 }
 
+function isNeverLoggedIn(item) {
+  const count = Number(item.loginCount || 0);
+  const rawTs = getRawLoginTimestamp(item);
+  const formatted = formatLastLoginDate(rawTs);
+  return !formatted && !rawTs && count === 0;
+}
+
 function getLoginBadgeHTML(clientData) {
   const count = Number(clientData.loginCount || 0);
-  const formatted = formatLastLoginDate(clientData.lastLoginAt);
-  const hasLoggedIn = Boolean(formatted) || Boolean(clientData.lastLoginAt) || count > 0;
+  const rawTs = getRawLoginTimestamp(clientData);
+  const formatted = formatLastLoginDate(rawTs);
 
-  if (!hasLoggedIn) {
+  if (isNeverLoggedIn(clientData)) {
     return `<br><span class="login-badge-never">Jamais connecté</span>`;
   }
   const datePart = formatted || "Connecté";
@@ -757,8 +770,7 @@ function buildSchedule(data, oldSchedule = []) {
   }
   return schedule;
 }
-
-function resetForm() {
+  function resetForm() {
   editingCode = null;
   $("formTitle").textContent = "Configurer un dossier client";
   $("saveButton").textContent = "Enregistrer les échéances";
@@ -900,9 +912,8 @@ async function copyReminderMessage(code) {
     console.error(err);
     showToast("Impossible de copier le message.", true);
   }
-}
-
-async function addWeeklyPayment(code) {
+  }
+  async function addWeeklyPayment(code) {
   const item = dossiers[code];
   if (!item) return;
   try {
@@ -948,12 +959,6 @@ function setFilterMode(mode) {
   $("filterOverdueBtn").classList.toggle("active", mode === "overdue");
   $("filterNeverLoggedBtn").classList.toggle("active", mode === "never");
   renderAdmin();
-}
-
-function isNeverLoggedIn(item) {
-  const count = Number(item.loginCount || 0);
-  const formatted = formatLastLoginDate(item.lastLoginAt);
-  return !formatted && !item.lastLoginAt && count === 0;
 }
 
 function renderAdmin() {
@@ -1090,6 +1095,8 @@ function startFirestoreListener() {
           payments: Array.isArray(data.payments) ? data.payments : [],
           paiements: Array.isArray(data.paiements) ? data.paiements : [],
           lastLoginAt: data.lastLoginAt || null,
+          derniereConnexion: data.derniereConnexion || null,
+          lastSeen: data.lastSeen || null,
           loginCount: Number(data.loginCount || 0)
         };
       });
@@ -1289,8 +1296,7 @@ $("collabForm").addEventListener("submit", async e => {
     showToast("Erreur ajout collaborateur : " + err.message, true);
   }
 });
-
-$("loginForm").addEventListener("submit", async e => {
+  $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const email = $("collabEmail").value.trim();
   const password = $("collabPassword").value;
