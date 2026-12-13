@@ -116,6 +116,35 @@ header {
   background: var(--green-bg); color: #047857;
   font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 30px;
 }
+
+/* === BANNIÈRE PREMIER AMBASSADEUR (CONTRAT TERMINÉ) === */
+.ambassador-banner {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #10b981;
+  border-left: 6px solid #047857;
+  border-radius: 18px;
+  padding: 18px 22px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.ambassador-badge {
+  display: inline-block;
+  background: #047857;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.ambassador-banner p {
+  font-size: 15px;
+  font-weight: 700;
+  color: #064e3b;
+  line-height: 1.5;
+}
+
 .overdue-alert {
   background: #fef2f2;
   border: 1px solid #fecaca;
@@ -379,6 +408,11 @@ tr:last-child td { border-bottom: 0; }
       <span class="status-pill">● Échéancier synchronisé</span>
     </div>
 
+    <div id="ambassadorBanner" class="ambassador-banner hidden" role="status">
+      <div class="ambassador-badge">★ CONTRAT TERMINÉ • AMBASSADEUR REDMAS</div>
+      <p>Félicitations, vous êtes le premier ambassadeur, vous êtes qualifié en tant que premier ambassadeur de Redmass. Félicitations.</p>
+    </div>
+
     <div id="overdueAlert" class="overdue-alert hidden tabular">
       <div>
         <strong id="overdueTitle">Échéances ratées détectées</strong>
@@ -504,7 +538,7 @@ tr:last-child td { border-bottom: 0; }
       <li>Rémunération anticipée et capital : versement anticipé possible dès le 3ᵉ mois selon les modalités convenues, restitution du capital initial à l'issue des 12 mois, et traçabilité complète (reçus, factures, registres et rapports)</li>
     </ul>
 
-    <div class="highlight-strip">
+       <div class="highlight-strip">
       <strong>Contacts & Coordonnées :</strong> Tél. : 01 96 15 97 68 / 01 64 98 26 88 / 01 97 70 43 61 / 01 69 10 83 43 • Compte Ecobank : 111838739001 (Laurent Djeguede) • RCCM : RB/NO/21A23620 • IFU : 0202122881868.
     </div>
   </article>
@@ -528,7 +562,7 @@ tr:last-child td { border-bottom: 0; }
       <div class="mini-box">
         <strong>2. REDMAS Parrainage</strong>
         <ul>
-          <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
+       <li>Récompense : 2 000 FCFA par nouveau client parrainé et validé</li>
              <li>Non-membres : participation ouverte, limitée à 10 clients</li>
           <li>Membres officiels Ambassadeur : accès illimité et récompenses sur chaque parrainage validé</li>
         </ul>
@@ -585,6 +619,7 @@ tr:last-child td { border-bottom: 0; }
     </div>
   </div>
 </div>
+
 <script type="module">
 import { db, doc, getDoc, updateDoc, increment, serverTimestamp } from "./firebase.js";
 
@@ -604,7 +639,22 @@ function formatDateFR(value) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-function getClientMissedInfo(user) {
+function isClientContractCompleted(user, remain = 0) {
+  const paidWeeks = Number(user.paidWeeks) || 0;
+  const totalWeeks = Number(user.totalWeeks) || 0;
+  return Number(remain) <= 0 || (totalWeeks > 0 && paidWeeks >= totalWeeks);
+}
+
+function getClientMissedInfo(user, remain = 0) {
+  if (isClientContractCompleted(user, remain)) {
+    return {
+      missedWeeks: 0,
+      missedBaseAmount: 0,
+      penaltyAmount: 0,
+      missedAmount: 0
+    };
+  }
+
   const now = new Date();
   const today = [
     now.getFullYear(),
@@ -669,7 +719,9 @@ window.copyDepositNumber = async function() {
 
 window.notifyDepositWhatsApp = function() {
   if (!currentClient) return;
-  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(currentClient);
+  const paid = Math.min(currentClient.totalAmount, currentClient.paidWeeks * currentClient.weeklyAmount);
+  const remain = Math.max(0, currentClient.totalAmount - paid);
+  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(currentClient, remain);
   const amountToReport = missedAmount > 0 ? missedAmount : currentClient.weeklyAmount;
 
   const lines = [
@@ -778,7 +830,13 @@ function renderDashboard(user) {
 
   const paid = Math.min(user.totalAmount, user.paidWeeks * user.weeklyAmount);
   const remain = Math.max(0, user.totalAmount - paid);
-  const pct = user.totalWeeks > 0 ? Math.min(100, Math.round((user.paidWeeks / user.totalWeeks) * 100)) : 0;
+  const isCompleted = isClientContractCompleted(user, remain);
+  const displayPaidWeeks = isCompleted ? Math.max(user.paidWeeks, user.totalWeeks) : user.paidWeeks;
+  const pct = isCompleted
+    ? 100
+    : (user.totalWeeks > 0 ? Math.min(100, Math.round((user.paidWeeks / user.totalWeeks) * 100)) : 0);
+
+  document.getElementById("ambassadorBanner").classList.toggle("hidden", !isCompleted);
 
   document.getElementById("welcomeTitle").textContent = "Bonjour, " + user.name;
   document.getElementById("clientMeta").textContent = "Dossier " + user.code + " • Bureau d'Ifangni";
@@ -786,17 +844,22 @@ function renderDashboard(user) {
   document.getElementById("depositCodeRef").textContent = user.code;
   document.getElementById("equipName").textContent = user.equipment;
   document.getElementById("planInfo").textContent = "Versement hebdomadaire : " + formatFCFA(user.weeklyAmount) + " / semaine";
-  document.getElementById("paidAmount").textContent = formatFCFA(paid);
-  document.getElementById("remainAmount").textContent = formatFCFA(remain);
+  document.getElementById("paidAmount").textContent = formatFCFA(isCompleted ? user.totalAmount : paid);
+  document.getElementById("remainAmount").textContent = formatFCFA(isCompleted ? 0 : remain);
 
-  document.getElementById("weeksText").textContent = user.paidWeeks + " / " + user.totalWeeks + " semaines";
+  document.getElementById("weeksText").textContent = displayPaidWeeks + " / " + user.totalWeeks + " semaines";
   document.getElementById("percentText").textContent = pct + " %";
   document.getElementById("progressBar").style.width = pct + "%";
 
-  document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
-  document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
+  if (isCompleted) {
+    document.getElementById("nextDateText").textContent = "Contrat terminé / Soldé à 100%";
+    document.getElementById("nextAmountText").textContent = "0 FCFA";
+  } else {
+    document.getElementById("nextDateText").textContent = "Prochaine échéance : " + formatDateFR(user.nextDate);
+    document.getElementById("nextAmountText").textContent = formatFCFA(user.weeklyAmount);
+  }
 
-  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(user);
+  const { missedWeeks, penaltyAmount, missedAmount } = getClientMissedInfo(user, remain);
   const overdueEl = document.getElementById("overdueAlert");
   if (missedWeeks > 0) {
     document.getElementById("overdueTitle").textContent =
@@ -853,6 +916,7 @@ window.closeReceipt = function(e) {
 
 window.logout = function() {
   currentClient = null;
+  document.getElementById("ambassadorBanner").classList.add("hidden");
   document.getElementById("dashSection").classList.add("hidden");
   document.getElementById("logoutBtn").classList.add("hidden");
   document.getElementById("loginSection").classList.remove("hidden");
