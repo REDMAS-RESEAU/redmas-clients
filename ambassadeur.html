@@ -633,7 +633,41 @@ Répondez-moi ici pour en savoir plus !`;
     });
     alert("Mise à jour enregistrée !");
   };
-</script>
+<script>
+  function basculerMode(mode) {
+    var isAmb = (mode === "ambassadeur");
+    document.getElementById("section-ambassadeur").classList.toggle("hidden", !isAmb);
+    document.getElementById("section-admin").classList.toggle("hidden", isAmb);
+    document.getElementById("btn-mode-amb").classList.toggle("active", isAmb);
+    document.getElementById("btn-mode-admin").classList.toggle("active", !isAmb);
+  }
 
+  function changerOnglet(onglet) {
+    document.getElementById("auth-alert").textContent = "";
+    var isReg = (onglet === "register");
+    document.getElementById("form-register").classList.toggle("hidden", !isReg);
+    document.getElementById("form-login").classList.toggle("hidden", isReg);
+    document.getElementById("tab-register").classList.toggle("active", isReg);
+    document.getElementById("tab-login").classList.toggle("active", !isReg);
+  }
+
+  function verifierAdmin() {
+    var pass = document.getElementById("admin-pass-input").value;
+    if (pass !== "REDMAS2026") {
+      document.getElementById("admin-alert").textContent = "Mot de passe administrateur incorrect.";
+      return;
+    }
+    document.getElementById("admin-alert").textContent = "";
+    document.getElementById("admin-lock").classList.add("hidden");
+    document.getElementById("admin-panel").classList.remove("hidden");
+  }
+
+  function fermerAdmin() {
+    document.getElementById("admin-panel").classList.add("hidden");
+    document.getElementById("admin-lock").classList.remove("hidden");
+    document.getElementById("admin-pass-input").value = "";
+  }
+</script>
+  
 </body>
 </html>
