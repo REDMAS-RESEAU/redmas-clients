@@ -667,6 +667,44 @@ Répondez-moi ici pour en savoir plus !`;
     document.getElementById("admin-lock").classList.remove("hidden");
     document.getElementById("admin-pass-input").value = "";
   }
+<script>
+  (function () {
+    function appliquerMode(mode) {
+      var isAmb = (mode === "ambassadeur");
+      var secAmb = document.getElementById("section-ambassadeur");
+      var secAdm = document.getElementById("section-admin");
+      var btnAmb = document.getElementById("btn-mode-amb");
+      var btnAdm = document.getElementById("btn-mode-admin");
+
+      if (secAmb) {
+        secAmb.classList.toggle("hidden", !isAmb);
+        secAmb.style.setProperty("display", isAmb ? "block" : "none", "important");
+      }
+      if (secAdm) {
+        secAdm.classList.toggle("hidden", isAmb);
+        secAdm.style.setProperty("display", isAmb ? "none" : "block", "important");
+      }
+      if (btnAmb) btnAmb.classList.toggle("active", isAmb);
+      if (btnAdm) btnAdm.classList.toggle("active", !isAmb);
+    }
+
+    window.basculerMode = appliquerMode;
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var btnAdm = document.getElementById("btn-mode-admin");
+      var btnAmb = document.getElementById("btn-mode-amb");
+      if (btnAdm) btnAdm.addEventListener("click", function (e) { e.preventDefault(); appliquerMode("admin"); });
+      if (btnAmb) btnAmb.addEventListener("click", function (e) { e.preventDefault(); appliquerMode("ambassadeur"); });
+    });
+
+    document.addEventListener("click", function (e) {
+      var cible = e.target.closest("#btn-mode-admin, [onclick*=\"basculerMode('admin')\"]");
+      if (cible) {
+        e.preventDefault();
+        appliquerMode("admin");
+      }
+    });
+  })();
 </script>
   
 </body>
