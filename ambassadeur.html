@@ -104,6 +104,20 @@
       font-size: 13px;
     }
 
+    .btn-otp {
+      width: 100%;
+      padding: 11px;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-otp:hover { background: #115e59; }
+
     .btn-green {
       width: 100%;
       padding: 14px;
@@ -291,7 +305,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 1. CÔTÉ AMBASSADEUR (INSCRIPTION + ESPACE AMBASSADEUR)     -->
+  <!-- 1. CÔTÉ AMBASSADEUR (INSCRIPTION + OTP EMAIL + ESPACE)    -->
   <!-- ========================================================= -->
   <div id="section-ambassadeur">
     <div id="bloc-auth">
@@ -302,7 +316,7 @@
 
       <div id="auth-alert" class="alert"></div>
 
-      <!-- Inscription / Postulation -->
+      <!-- Inscription / Postulation avec OTP envoyé par e-mail -->
       <form id="form-register">
         <label>Nom et Prénom</label>
         <input type="text" id="reg-nom" required placeholder="Ex: Jean Koffi" />
@@ -313,11 +327,15 @@
         <label>Adresse E-mail</label>
         <input type="email" id="reg-email" required placeholder="exemple@gmail.com" />
 
+        <button type="button" id="btn-envoyer-otp" class="btn-otp" onclick="envoyerOtpEmail()">
+          📩 Envoyer le code OTP dans mon e-mail
+        </button>
+
         <label>Mot de passe</label>
         <input type="password" id="reg-password" required minlength="6" placeholder="Minimum 6 caractères" />
 
-        <label>Code OTP (Justification d'inscription)</label>
-        <input type="text" id="reg-otp" required placeholder="Entrez votre code OTP" />
+        <label>Code OTP reçu par e-mail</label>
+        <input type="text" id="reg-otp" required placeholder="Allez dans votre e-mail et saisissez le code reçu" />
 
         <button type="submit" class="btn-green">Valider ma candidature</button>
       </form>
@@ -396,9 +414,22 @@
   </div>
 </div>
 
-<!-- Script UI immédiat -->
+<!-- SDK EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<!-- Script UI + Envoi & Vérification OTP EmailJS -->
 <script>
   const MOT_DE_PASSE_ADMIN_UI = "REDMAS2026";
+  const EMAILJS_PUBLIC_KEY = "t3QobDj92EEoh9KBN";
+  const EMAILJS_SERVICE_ID = "service_ohxlqnl";
+  const EMAILJS_TEMPLATE_ID = "template_tbnceea";
+
+  if (window.emailjs && EMAILJS_PUBLIC_KEY) {
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+  }
+
+  let otpGenere = "";
+  let emailOtpDestine = "";
 
   window.basculerMode = function(mode) {
     const isAmb = mode === "ambassadeur";
@@ -438,6 +469,73 @@
     }
     if (tabReg) tabReg.classList.toggle("active", isReg);
     if (tabLog) tabLog.classList.toggle("active", !isReg);
+  };
+
+  window.envoyerOtpEmail = async function() {
+    const nomInput = document.getElementById("reg-nom");
+    const emailInput = document.getElementById("reg-email");
+    const btnOtp = document.getElementById("btn-envoyer-otp");
+    const alertEl = document.getElementById("auth-alert");
+
+    const nom = nomInput ? nomInput.value.trim() : "";
+    const email = emailInput ? emailInput.value.trim() : "";
+
+    if (!email || !email.includes("@")) {
+      if (alertEl) {
+        alertEl.style.color = "#dc2626";
+        alertEl.textContent = "Veuillez d'abord saisir une adresse e-mail valide.";
+      }
+      return;
+    }
+
+    if (!window.emailjs) {
+      if (alertEl) {
+        alertEl.style.color = "#dc2626";
+        alertEl.textContent = "Le service d'envoi d'e-mail n'est pas chargé. Vérifiez votre connexion.";
+      }
+      return;
+    }
+
+    otpGenere = String(Math.floor(100000 + Math.random() * 900000));
+    emailOtpDestine = email.toLowerCase();
+
+    if (btnOtp) btnOtp.disabled = true;
+    if (alertEl) {
+      alertEl.style.color = "#16a34a";
+      alertEl.textContent = "Envoi du code OTP vers " + email + "...";
+    }
+
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email: email,
+        to_name: nom || "Futur Ambassadeur",
+        otp_code: otpGenere
+      });
+
+      if (alertEl) {
+        alertEl.style.color = "#16a34a";
+        alertEl.textContent = "Code OTP envoyé ! Allez consulter votre boîte e-mail (et vos spams) puis saisissez le code.";
+      }
+    } catch (err) {
+      otpGenere = "";
+      emailOtpDestine = "";
+      if (alertEl) {
+        alertEl.style.color = "#dc2626";
+        alertEl.textContent = "Échec d'envoi de l'OTP : " + (err.text || err.message || "erreur");
+      }
+    } finally {
+      if (btnOtp) btnOtp.disabled = false;
+    }
+  };
+
+  window.verifierOtpSaisi = function(emailSaisi, otpSaisi) {
+    if (!otpGenere || emailOtpDestine !== emailSaisi.toLowerCase()) {
+      return { ok: false, message: "Cliquez d'abord sur 'Envoyer le code OTP dans mon e-mail' pour cette adresse." };
+    }
+    if (otpSaisi.trim() !== otpGenere) {
+      return { ok: false, message: "Le code OTP ne correspond pas à celui envoyé dans votre e-mail." };
+    }
+    return { ok: true };
   };
 
   window.verifierAdmin = function() {
@@ -552,7 +650,7 @@
     const badge = document.getElementById("dash-badge");
     const privBox = document.getElementById("dash-privileges");
 
-    if (!data.autorise) {
+if (!data.autorise) {
       badge.className = "badge badge-attente";
       badge.textContent = "⏳ Candidature envoyée (En attente de validation Admin)";
       privBox.className = "info-card privilege-standard";
@@ -630,14 +728,21 @@ Répondez-moi ici pour en savoir plus !`;
     e.stopPropagation();
 
     const alertEl = document.getElementById("auth-alert");
-    alertEl.style.color = "#16a34a";
-    alertEl.textContent = "Enregistrement de votre candidature...";
-
     const nom = document.getElementById("reg-nom").value.trim();
     const telephone = document.getElementById("reg-tel").value.trim();
     const email = document.getElementById("reg-email").value.trim();
     const password = document.getElementById("reg-password").value;
-    const codeOtp = document.getElementById("reg-otp").value.trim().toUpperCase();
+    const codeOtp = document.getElementById("reg-otp").value.trim();
+
+    const checkOtp = window.verifierOtpSaisi(email, codeOtp);
+    if (!checkOtp.ok) {
+      alertEl.style.color = "#dc2626";
+      alertEl.textContent = checkOtp.message;
+      return false;
+    }
+
+    alertEl.style.color = "#16a34a";
+    alertEl.textContent = "Enregistrement de votre candidature...";
 
     try {
       const userCred = await createUserWithEmailAndPassword(auth, email, password);
