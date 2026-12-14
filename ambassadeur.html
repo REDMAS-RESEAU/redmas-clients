@@ -570,6 +570,70 @@
         Votre inscription avec le code OTP <strong>${d.codeOtp}</strong> a bien été transmise à l'administration REDMAS. Vous pouvez déjà partager l'information autour de vous en attendant l'attribution de votre statut (Officiel ou Non Officiel).
       `;
     } else if (d.typeStatut === "officiel") {
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    collection,
+    onSnapshot,
+    updateDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
+    authDomain: "le-client.firebaseapp.com",
+    projectId: "le-client",
+    storageBucket: "le-client.firebasestorage.app",
+    messagingSenderId: "1075520004944",
+    appId: "1:1075520004944:web:46f84532b6860255d88255",
+    measurementId: "G-WCDPBZM3VD"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let texteWhatsApp = "";
+  let unsubscribeAdmin = null;
+
+  function afficherEspaceAmbassadeur(d) {
+    const blocAuth = document.getElementById("bloc-auth");
+    const blocEspace = document.getElementById("bloc-espace-amb");
+
+    if (blocAuth) {
+      blocAuth.classList.add("hidden");
+      blocAuth.style.display = "none";
+    }
+    if (blocEspace) {
+      blocEspace.classList.remove("hidden");
+      blocEspace.style.display = "block";
+    }
+
+    document.getElementById("dash-nom").textContent = "Bienvenue, " + (d.nom || "Ambassadeur");
+    document.getElementById("dash-code").textContent = d.codeAmbassadeur || "RED-0000";
+
+    const badge = document.getElementById("dash-badge");
+    const privBox = document.getElementById("dash-privileges");
+
+    if (!d.autorise) {
+      badge.className = "badge badge-attente";
+      badge.textContent = "⏳ Candidature envoyée (En attente de validation Admin)";
+      privBox.className = "info-card privilege-standard";
+      privBox.innerHTML = `
+        <h3>Statut de votre dossier</h3>
+        Votre inscription avec le code OTP <strong>${d.codeOtp || "-"}</strong> a bien été transmise à l'administration REDMAS. Vous pouvez déjà partager l'information autour de vous en attendant l'attribution de votre statut (Officiel ou Non Officiel).
+      `;
+    } else if (d.typeStatut === "officiel") {
       badge.className = "badge badge-officiel";
       badge.textContent = "⭐ Ambassadeur Officiel REDMAS";
       privBox.className = "info-card privilege-officiel";
@@ -609,13 +673,104 @@ Bonjour ! Avec *REDMAS* (Réseau d'Espace de Développement à la Solution face 
 ✅ Bureau basé à Ifangni
 
 👉 *Pour toute information ou inscription, contactez-moi directement :*
-👤 ${d.nom} (${titreAmbassadeur})
-🔑 Code Ambassadeur : *${d.codeAmbassadeur}*
-📞 Téléphone : *${d.telephone}*
+👤 ${d.nom || "Ambassadeur"} (${titreAmbassadeur})
+🔑 Code Ambassadeur : *${d.codeAmbassadeur || "RED-0000"}*
+📞 Téléphone : *${d.telephone || "-"}*
 
 Répondez-moi ici pour en savoir plus !`;
 
     document.getElementById("dash-msg").textContent = texteWhatsApp;
+  }
+
+  document.getElementById("form-register").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const alertEl = document.getElementById("auth-alert");
+    alertEl.style.color = "#16a34a";
+    alertEl.textContent = "Enregistrement de votre candidature...";
+
+    const nom = document.getElementById("reg-nom").value.trim();
+    const telephone = document.getElementById("reg-tel").value.trim();
+    const email = document.getElementById("reg-email").value.trim();
+    const password = document.getElementById("reg-password").value;
+    const codeOtp = document.getElementById("reg-otp").value.trim().toUpperCase();
+
+    try {
+      const userCred = await createUserWithEmailAndPassword(auth, email, password);
+      const codeAmbassadeur = "RED-" + Math.floor(1000 + Math.random() * 9000);
+
+      const profil = {
+        uid: userCred.user.uid,
+        nom,
+        telephone,
+        email,
+        codeOtp,
+        codeAmbassadeur,
+        autorise: false,
+        typeStatut: "non_officiel",
+        dateInscription: new Date().toISOString()
+      };
+
+      await setDoc(doc(db, "ambassadeurs_redmas", userCred.user.uid), profil);
+      afficherEspaceAmbassadeur(profil);
+    } catch (err) {
+      alertEl.style.color = "#dc2626";
+      if (err.code === "auth/email-already-in-use") {
+        alertEl.innerHTML =
+          'Cet e-mail est déjà inscrit. Cliquez sur <strong>Déjà inscrit (Connexion)</strong> pour accéder à votre espace ou utilisez une autre adresse.';
+      } else {
+        alertEl.textContent = "Erreur : " + err.message;
+      }
+    }
+  });
+
+  document.getElementById("form-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const alertEl = document.getElementById("auth-alert");
+    alertEl.style.color = "#16a34a";
+    alertEl.textContent = "Connexion en cours...";
+
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      const docRef = doc(db, "ambassadeurs_redmas", cred.user.uid);
+      const snap = await getDoc(docRef);
+
+      let profil;
+      if (snap.exists()) {
+        profil = snap.data();
+      } else {
+        profil = {
+          uid: cred.user.uid,
+          nom: email.split("@")[0],
+          telephone: "-",
+          email: cred.user.email || email,
+          codeOtp: "-",
+          codeAmbassadeur: "RED-" + Math.floor(1000 + Math.random() * 9000),
+          autorise: false,
+          typeStatut: "non_officiel",
+          dateInscription: new Date().toISOString()
+        };
+        await setDoc(docRef, profil);
+      }
+
+      alertEl.textContent = "";
+      afficherEspaceAmbassadeur(profil);
+    } catch (err) {
+      alertEl.style.color = "#dc2626";
+      alertEl.textContent = "E-mail ou mot de passe incorrect.";
+    }
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) return;
+
+    const docRef = doc(db, "ambassadeurs_redmas", user.uid);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return;
+
+    afficherEspaceAmbassadeur(snap.data());
   });
 
   window.partagerSurWhatsApp = function() {
@@ -689,6 +844,3 @@ Répondez-moi ici pour en savoir plus !`;
     alert("Mise à jour enregistrée !");
   };
 </script>
-
-</body>
-</html>
