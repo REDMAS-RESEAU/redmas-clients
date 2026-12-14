@@ -366,7 +366,7 @@
   </div>
 </div>
 
-<!-- Script UI immédiat (fonctionne toujours même sans attendre Firebase) -->
+<!-- Script UI immédiat -->
 <script>
   const MOT_DE_PASSE_ADMIN_UI = "REDMAS2026";
 
@@ -454,122 +454,7 @@
   };
 </script>
 
-<!-- Script Firebase Auth & Firestore -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import {
-    getFirestore,
-    doc,
-    setDoc,
-    getDoc,
-    collection,
-    onSnapshot,
-    updateDoc
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
-    authDomain: "le-client.firebaseapp.com",
-    projectId: "le-client",
-    storageBucket: "le-client.firebasestorage.app",
-    messagingSenderId: "1075520004944",
-    appId: "1:1075520004944:web:46f84532b6860255d88255",
-    measurementId: "G-WCDPBZM3VD"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  let texteWhatsApp = "";
-  let unsubscribeAdmin = null;
-
-  document.getElementById("form-register").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const alertEl = document.getElementById("auth-alert");
-    alertEl.style.color = "#16a34a";
-    alertEl.textContent = "Enregistrement de votre candidature...";
-
-    const nom = document.getElementById("reg-nom").value.trim();
-    const telephone = document.getElementById("reg-tel").value.trim();
-    const email = document.getElementById("reg-email").value.trim();
-    const password = document.getElementById("reg-password").value;
-    const codeOtp = document.getElementById("reg-otp").value.trim().toUpperCase();
-
-    try {
-      const userCred = await createUserWithEmailAndPassword(auth, email, password);
-      const codeAmbassadeur = "RED-" + Math.floor(1000 + Math.random() * 9000);
-
-      await setDoc(doc(db, "ambassadeurs_redmas", userCred.user.uid), {
-        uid: userCred.user.uid,
-        nom,
-        telephone,
-        email,
-        codeOtp,
-        codeAmbassadeur,
-        autorise: false,
-        typeStatut: "non_officiel",
-        dateInscription: new Date().toISOString()
-      });
-    } catch (err) {
-      alertEl.style.color = "#dc2626";
-      alertEl.textContent = "Erreur : " + err.message;
-    }
-  });
-
-  document.getElementById("form-login").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const alertEl = document.getElementById("auth-alert");
-    alertEl.style.color = "#dc2626";
-    alertEl.textContent = "";
-
-    const email = document.getElementById("login-email").value.trim();
-    const password = document.getElementById("login-password").value;
-
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (err) {
-      alertEl.style.color = "#dc2626";
-      alertEl.textContent = "E-mail ou mot de passe incorrect.";
-    }
-  });
-
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) return;
-
-    const snap = await getDoc(doc(db, "ambassadeurs_redmas", user.uid));
-    if (!snap.exists()) return;
-
-    const d = snap.data();
-    const blocAuth = document.getElementById("bloc-auth");
-    const blocEspace = document.getElementById("bloc-espace-amb");
-    blocAuth.classList.add("hidden");
-    blocAuth.style.display = "none";
-    blocEspace.classList.remove("hidden");
-    blocEspace.style.display = "block";
-
-    document.getElementById("dash-nom").textContent = "Bienvenue, " + d.nom;
-    document.getElementById("dash-code").textContent = d.codeAmbassadeur;
-
-    const badge = document.getElementById("dash-badge");
-    const privBox = document.getElementById("dash-privileges");
-
-    if (!d.autorise) {
-      badge.className = "badge badge-attente";
-      badge.textContent = "⏳ Candidature envoyée (En attente de validation Admin)";
-      privBox.className = "info-card privilege-standard";
-      privBox.innerHTML = `
-        <h3>Statut de votre dossier</h3>
-        Votre inscription avec le code OTP <strong>${d.codeOtp}</strong> a bien été transmise à l'administration REDMAS. Vous pouvez déjà partager l'information autour de vous en attendant l'attribution de votre statut (Officiel ou Non Officiel).
-      `;
-    } else if (d.typeStatut === "officiel") {
+<!-- Script Firebase Auth & Firestore (unique et propre) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -607,33 +492,44 @@
   let unsubscribeAdmin = null;
 
   function afficherEspaceAmbassadeur(d) {
+    const data = d || {};
     const blocAuth = document.getElementById("bloc-auth");
     const blocEspace = document.getElementById("bloc-espace-amb");
+    const secAmb = document.getElementById("section-ambassadeur");
+    const secAdm = document.getElementById("section-admin");
 
+    if (secAmb) {
+      secAmb.classList.remove("hidden");
+      secAmb.style.setProperty("display", "block", "important");
+    }
+    if (secAdm) {
+      secAdm.classList.add("hidden");
+      secAdm.style.setProperty("display", "none", "important");
+    }
     if (blocAuth) {
       blocAuth.classList.add("hidden");
-      blocAuth.style.display = "none";
+      blocAuth.style.setProperty("display", "none", "important");
     }
     if (blocEspace) {
       blocEspace.classList.remove("hidden");
-      blocEspace.style.display = "block";
+      blocEspace.style.setProperty("display", "block", "important");
     }
 
-    document.getElementById("dash-nom").textContent = "Bienvenue, " + (d.nom || "Ambassadeur");
-    document.getElementById("dash-code").textContent = d.codeAmbassadeur || "RED-0000";
+    document.getElementById("dash-nom").textContent = "Bienvenue, " + (data.nom || "Ambassadeur");
+    document.getElementById("dash-code").textContent = data.codeAmbassadeur || "RED-0000";
 
     const badge = document.getElementById("dash-badge");
     const privBox = document.getElementById("dash-privileges");
 
-    if (!d.autorise) {
+    if (!data.autorise) {
       badge.className = "badge badge-attente";
       badge.textContent = "⏳ Candidature envoyée (En attente de validation Admin)";
       privBox.className = "info-card privilege-standard";
       privBox.innerHTML = `
         <h3>Statut de votre dossier</h3>
-        Votre inscription avec le code OTP <strong>${d.codeOtp || "-"}</strong> a bien été transmise à l'administration REDMAS. Vous pouvez déjà partager l'information autour de vous en attendant l'attribution de votre statut (Officiel ou Non Officiel).
+        Votre inscription avec le code OTP <strong>${data.codeOtp || "-"}</strong> a bien été transmise à l'administration REDMAS. Vous pouvez déjà partager l'information autour de vous en attendant l'attribution de votre statut (Officiel ou Non Officiel).
       `;
-    } else if (d.typeStatut === "officiel") {
+    } else if (data.typeStatut === "officiel") {
       badge.className = "badge badge-officiel";
       badge.textContent = "⭐ Ambassadeur Officiel REDMAS";
       privBox.className = "info-card privilege-officiel";
@@ -659,7 +555,7 @@
       `;
     }
 
-    const titreAmbassadeur = d.typeStatut === "officiel"
+    const titreAmbassadeur = data.typeStatut === "officiel"
       ? "Ambassadeur Officiel REDMAS"
       : "Ambassadeur REDMAS";
 
@@ -673,9 +569,9 @@ Bonjour ! Avec *REDMAS* (Réseau d'Espace de Développement à la Solution face 
 ✅ Bureau basé à Ifangni
 
 👉 *Pour toute information ou inscription, contactez-moi directement :*
-👤 ${d.nom || "Ambassadeur"} (${titreAmbassadeur})
-🔑 Code Ambassadeur : *${d.codeAmbassadeur || "RED-0000"}*
-📞 Téléphone : *${d.telephone || "-"}*
+👤 ${data.nom || "Ambassadeur"} (${titreAmbassadeur})
+🔑 Code Ambassadeur : *${data.codeAmbassadeur || "RED-0000"}*
+📞 Téléphone : *${data.telephone || "-"}*
 
 Répondez-moi ici pour en savoir plus !`;
 
@@ -684,6 +580,8 @@ Répondez-moi ici pour en savoir plus !`;
 
   document.getElementById("form-register").addEventListener("submit", async (e) => {
     e.preventDefault();
+    e.stopPropagation();
+
     const alertEl = document.getElementById("auth-alert");
     alertEl.style.color = "#16a34a";
     alertEl.textContent = "Enregistrement de votre candidature...";
@@ -711,6 +609,7 @@ Répondez-moi ici pour en savoir plus !`;
       };
 
       await setDoc(doc(db, "ambassadeurs_redmas", userCred.user.uid), profil);
+      alertEl.textContent = "";
       afficherEspaceAmbassadeur(profil);
     } catch (err) {
       alertEl.style.color = "#dc2626";
@@ -721,10 +620,13 @@ Répondez-moi ici pour en savoir plus !`;
         alertEl.textContent = "Erreur : " + err.message;
       }
     }
+    return false;
   });
 
   document.getElementById("form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
+    e.stopPropagation();
+
     const alertEl = document.getElementById("auth-alert");
     alertEl.style.color = "#16a34a";
     alertEl.textContent = "Connexion en cours...";
@@ -761,16 +663,16 @@ Répondez-moi ici pour en savoir plus !`;
       alertEl.style.color = "#dc2626";
       alertEl.textContent = "E-mail ou mot de passe incorrect.";
     }
+    return false;
   });
 
   onAuthStateChanged(auth, async (user) => {
     if (!user) return;
-
     const docRef = doc(db, "ambassadeurs_redmas", user.uid);
     const snap = await getDoc(docRef);
-    if (!snap.exists()) return;
-
-    afficherEspaceAmbassadeur(snap.data());
+    if (snap.exists()) {
+      afficherEspaceAmbassadeur(snap.data());
+    }
   });
 
   window.partagerSurWhatsApp = function() {
@@ -844,3 +746,6 @@ Répondez-moi ici pour en savoir plus !`;
     alert("Mise à jour enregistrée !");
   };
 </script>
+
+</body>
+</html>
