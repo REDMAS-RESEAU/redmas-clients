@@ -38,7 +38,6 @@
       color: #64748b;
     }
 
-    /* Sélecteur principal : Côté Ambassadeur / Côté Admin */
     .mode-switch {
       display: flex;
       gap: 8px;
@@ -63,7 +62,6 @@
       color: #ffffff;
     }
 
-    /* Sous-onglets Connexion / Inscription */
     .sub-tabs {
       display: flex;
       gap: 8px;
@@ -91,13 +89,19 @@
       margin-top: 10px;
       color: #334155;
     }
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 11px;
       margin-top: 5px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 15px;
+      font-family: Arial, sans-serif;
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      font-size: 13px;
     }
 
     .btn-green {
@@ -151,7 +155,6 @@
       font-weight: bold;
     }
 
-    /* Badges de statut */
     .badge {
       display: inline-block;
       padding: 6px 12px;
@@ -176,7 +179,6 @@
       border: 1px solid #ef4444;
     }
 
-    /* Cartes d'infos REDMAS */
     .info-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -198,6 +200,13 @@
     .privilege-standard {
       background: #fffbeb;
       border: 1px solid #fde047;
+    }
+    .admin-note-card {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+    }
+    .admin-note-card h3 {
+      color: #1e3a8a;
     }
 
     .msg-box {
@@ -221,10 +230,13 @@
     }
     .admin-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-top: 8px;
+      flex-wrap: wrap;
     }
     .admin-row select {
+      flex: 1;
+      min-width: 110px;
       margin-top: 0;
       padding: 8px;
       font-size: 13px;
@@ -238,6 +250,26 @@
       font-weight: bold;
       cursor: pointer;
     }
+    .btn-clear {
+      padding: 8px 10px;
+      background: #f59e0b;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-clear:hover { background: #d97706; }
+    .btn-delete {
+      padding: 8px 10px;
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-delete:hover { background: #b91c1c; }
   </style>
 </head>
 <body>
@@ -262,8 +294,6 @@
   <!-- 1. CÔTÉ AMBASSADEUR (INSCRIPTION + ESPACE AMBASSADEUR)     -->
   <!-- ========================================================= -->
   <div id="section-ambassadeur">
-
-    <!-- Formulaire Inscription / Connexion -->
     <div id="bloc-auth">
       <div class="sub-tabs">
         <button type="button" id="tab-register" class="sub-tab active" onclick="changerOnglet('register')">Postuler / S'inscrire</button>
@@ -314,10 +344,14 @@
         </p>
       </div>
 
-      <!-- Statut & Privilèges -->
       <div id="dash-privileges" class="info-card"></div>
 
-      <!-- Informations nécessaires sur REDMAS -->
+      <!-- Message personnalisé écrit par l'administration -->
+      <div id="dash-admin-note-box" class="info-card admin-note-card hidden" style="display:none;">
+        <h3>📝 Message de l'administration REDMAS</h3>
+        <div id="dash-admin-note-texte" style="white-space: pre-line;"></div>
+      </div>
+
       <div class="info-card">
         <h3>📌 Informations essentielles sur REDMAS</h3>
         <ul style="margin: 0; padding-left: 18px;">
@@ -328,11 +362,9 @@
         </ul>
       </div>
 
-      <!-- Message WhatsApp pré-rédigé -->
       <label>Message prêt à partager à vos amis :</label>
       <div id="dash-msg" class="msg-box"></div>
 
-      <!-- Bouton WhatsApp qui ouvre la liste des contacts du téléphone -->
       <button type="button" class="btn-whatsapp" onclick="partagerSurWhatsApp()">
         📲 Partager sur WhatsApp (Mes contacts)
       </button>
@@ -342,10 +374,9 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 2. CÔTÉ ADMIN (VALIDATION & OFFICIEL / NON OFFICIEL)      -->
+  <!-- 2. CÔTÉ ADMIN (VALIDATION, MESSAGE, EFFACER & SUPPRIMER)  -->
   <!-- ========================================================= -->
   <div id="section-admin" class="hidden" style="display:none;">
-    <!-- Verrou Admin -->
     <div id="admin-lock">
       <h3 style="margin-top:0; text-align:center;">Accès Administration REDMAS</h3>
       <label>Mot de passe Administrateur</label>
@@ -354,11 +385,10 @@
       <button type="button" class="btn-green" onclick="verifierAdmin()">Ouvrir la liste des inscriptions</button>
     </div>
 
-    <!-- Liste des ambassadeurs inscrits -->
     <div id="admin-panel" class="hidden" style="display:none;">
       <h3 style="margin-top:0;">Inscriptions & Statuts Ambassadeurs</h3>
       <p style="font-size:13px; color:#64748b; margin-top:0;">
-        Chaque nouvel inscrit apparaît automatiquement ici. Autorisez son compte et choisissez son statut.
+        Choisissez le statut, écrivez un message destiné à l'ambassadeur puis cliquez sur OK. Utilisez « Effacer texte » pour vider le message ou « Supprimer » pour retirer la fiche.
       </p>
       <div id="liste-inscrits">Chargement...</div>
       <button type="button" class="btn-gray" onclick="fermerAdmin()">Fermer l'espace admin</button>
@@ -454,7 +484,7 @@
   };
 </script>
 
-<!-- Script Firebase Auth & Firestore (unique et propre) -->
+<!-- Script Firebase Auth & Firestore -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -471,7 +501,8 @@
     getDoc,
     collection,
     onSnapshot,
-    updateDoc
+    updateDoc,
+    deleteDoc
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -555,6 +586,22 @@
       `;
     }
 
+    const noteBox = document.getElementById("dash-admin-note-box");
+    const noteTexte = document.getElementById("dash-admin-note-texte");
+    const noteAdmin = (data.noteAdmin || "").trim();
+
+    if (noteBox && noteTexte) {
+      if (noteAdmin) {
+        noteTexte.textContent = noteAdmin;
+        noteBox.classList.remove("hidden");
+        noteBox.style.display = "block";
+      } else {
+        noteTexte.textContent = "";
+        noteBox.classList.add("hidden");
+        noteBox.style.display = "none";
+      }
+    }
+
     const titreAmbassadeur = data.typeStatut === "officiel"
       ? "Ambassadeur Officiel REDMAS"
       : "Ambassadeur REDMAS";
@@ -605,6 +652,7 @@ Répondez-moi ici pour en savoir plus !`;
         codeAmbassadeur,
         autorise: false,
         typeStatut: "non_officiel",
+        noteAdmin: "",
         dateInscription: new Date().toISOString()
       };
 
@@ -652,6 +700,7 @@ Répondez-moi ici pour en savoir plus !`;
           codeAmbassadeur: "RED-" + Math.floor(1000 + Math.random() * 9000),
           autorise: false,
           typeStatut: "non_officiel",
+          noteAdmin: "",
           dateInscription: new Date().toISOString()
         };
         await setDoc(docRef, profil);
@@ -705,6 +754,11 @@ Répondez-moi ici pour en savoir plus !`;
         snap.forEach((docSnap) => {
           const d = docSnap.data();
           const id = docSnap.id;
+          const nomSafe = (d.nom || "cet ambassadeur").replace(/'/g, "\\'");
+          const noteSafe = (d.noteAdmin || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
 
           html += `
             <div class="admin-item">
@@ -712,6 +766,10 @@ Répondez-moi ici pour en savoir plus !`;
               📞 ${d.telephone || "-"} | ✉️ ${d.email || "-"}<br>
               🔑 <strong>Code OTP :</strong> ${d.codeOtp || "-"} |
               État : <strong>${d.autorise ? "✅ Autorisé" : "⏳ En attente"}</strong>
+
+              <label style="margin-top:8px;">Message / Instruction pour l'ambassadeur :</label>
+              <textarea id="note-${id}" placeholder="Écrivez ici un message qui s'affichera dans son espace...">${noteSafe}</textarea>
+
               <div class="admin-row">
                 <select id="statut-${id}">
                   <option value="non_officiel" ${d.typeStatut !== "officiel" ? "selected" : ""}>Non Officiel</option>
@@ -722,6 +780,8 @@ Répondez-moi ici pour en savoir plus !`;
                   <option value="true" ${d.autorise ? "selected" : ""}>Autoriser</option>
                 </select>
                 <button type="button" class="btn-mini" onclick="validerAmbassadeur('${id}')">OK</button>
+                <button type="button" class="btn-clear" onclick="effacerTexteAdmin('${id}')">🧹 Effacer texte</button>
+                <button type="button" class="btn-delete" onclick="supprimerAmbassadeur('${id}', '${nomSafe}')">🗑️ Supprimer</button>
               </div>
             </div>
           `;
@@ -738,12 +798,36 @@ Répondez-moi ici pour en savoir plus !`;
   window.validerAmbassadeur = async function(id) {
     const typeStatut = document.getElementById(`statut-${id}`).value;
     const autorise = document.getElementById(`auto-${id}`).value === "true";
+    const noteAdmin = document.getElementById(`note-${id}`).value.trim();
 
     await updateDoc(doc(db, "ambassadeurs_redmas", id), {
       typeStatut,
-      autorise
+      autorise,
+      noteAdmin
     });
-    alert("Mise à jour enregistrée !");
+    alert("Statut, autorisation et message enregistrés !");
+  };
+
+  window.effacerTexteAdmin = async function(id) {
+    const zone = document.getElementById(`note-${id}`);
+    if (zone) zone.value = "";
+
+    await updateDoc(doc(db, "ambassadeurs_redmas", id), {
+      noteAdmin: ""
+    });
+    alert("Texte effacé !");
+  };
+
+  window.supprimerAmbassadeur = async function(id, nom) {
+    const confirme = confirm(`Voulez-vous vraiment supprimer définitivement la fiche de ${nom} ?`);
+    if (!confirme) return;
+
+    try {
+      await deleteDoc(doc(db, "ambassadeurs_redmas", id));
+      alert("Ambassadeur supprimé de la liste !");
+    } catch (err) {
+      alert("Erreur lors de la suppression : " + err.message);
+    }
   };
 </script>
 
