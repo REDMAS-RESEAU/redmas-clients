@@ -250,10 +250,10 @@
 
   <!-- CHOIX : CÔTÉ AMBASSADEUR / CÔTÉ ADMIN -->
   <div class="mode-switch">
-    <button id="btn-mode-amb" class="mode-btn active" onclick="basculerMode('ambassadeur')">
+    <button type="button" id="btn-mode-amb" class="mode-btn active" onclick="basculerMode('ambassadeur')">
       👤 Côté Ambassadeur
     </button>
-    <button id="btn-mode-admin" class="mode-btn" onclick="basculerMode('admin')">
+    <button type="button" id="btn-mode-admin" class="mode-btn" onclick="basculerMode('admin')">
       🔐 Côté Admin
     </button>
   </div>
@@ -262,12 +262,12 @@
   <!-- 1. CÔTÉ AMBASSADEUR (INSCRIPTION + ESPACE AMBASSADEUR)     -->
   <!-- ========================================================= -->
   <div id="section-ambassadeur">
-    
+
     <!-- Formulaire Inscription / Connexion -->
     <div id="bloc-auth">
       <div class="sub-tabs">
-        <button id="tab-register" class="sub-tab active" onclick="changerOnglet('register')">Postuler / S'inscrire</button>
-        <button id="tab-login" class="sub-tab" onclick="changerOnglet('login')">Déjà inscrit (Connexion)</button>
+        <button type="button" id="tab-register" class="sub-tab active" onclick="changerOnglet('register')">Postuler / S'inscrire</button>
+        <button type="button" id="tab-login" class="sub-tab" onclick="changerOnglet('login')">Déjà inscrit (Connexion)</button>
       </div>
 
       <div id="auth-alert" class="alert"></div>
@@ -293,7 +293,7 @@
       </form>
 
       <!-- Connexion -->
-      <form id="form-login" class="hidden">
+      <form id="form-login" class="hidden" style="display:none;">
         <label>Adresse E-mail</label>
         <input type="email" id="login-email" required placeholder="exemple@gmail.com" />
 
@@ -305,7 +305,7 @@
     </div>
 
     <!-- Espace Ambassadeur une fois inscrit / connecté -->
-    <div id="bloc-espace-amb" class="hidden">
+    <div id="bloc-espace-amb" class="hidden" style="display:none;">
       <div style="text-align: center;">
         <h2 style="margin: 0; font-size: 20px;" id="dash-nom">Bienvenue</h2>
         <span id="dash-badge" class="badge"></span>
@@ -333,39 +333,128 @@
       <div id="dash-msg" class="msg-box"></div>
 
       <!-- Bouton WhatsApp qui ouvre la liste des contacts du téléphone -->
-      <button class="btn-whatsapp" onclick="partagerSurWhatsApp()">
+      <button type="button" class="btn-whatsapp" onclick="partagerSurWhatsApp()">
         📲 Partager sur WhatsApp (Mes contacts)
       </button>
 
-      <button class="btn-gray" onclick="deconnexionAmb()">Se déconnecter</button>
+      <button type="button" class="btn-gray" onclick="deconnexionAmb()">Se déconnecter</button>
     </div>
   </div>
 
   <!-- ========================================================= -->
   <!-- 2. CÔTÉ ADMIN (VALIDATION & OFFICIEL / NON OFFICIEL)      -->
   <!-- ========================================================= -->
-  <div id="section-admin" class="hidden">
+  <div id="section-admin" class="hidden" style="display:none;">
     <!-- Verrou Admin -->
     <div id="admin-lock">
       <h3 style="margin-top:0; text-align:center;">Accès Administration REDMAS</h3>
       <label>Mot de passe Administrateur</label>
       <input type="password" id="admin-pass-input" placeholder="Entrez le mot de passe admin" />
       <div id="admin-alert" class="alert"></div>
-      <button class="btn-green" onclick="verifierAdmin()">Ouvrir la liste des inscriptions</button>
+      <button type="button" class="btn-green" onclick="verifierAdmin()">Ouvrir la liste des inscriptions</button>
     </div>
 
     <!-- Liste des ambassadeurs inscrits -->
-    <div id="admin-panel" class="hidden">
+    <div id="admin-panel" class="hidden" style="display:none;">
       <h3 style="margin-top:0;">Inscriptions & Statuts Ambassadeurs</h3>
       <p style="font-size:13px; color:#64748b; margin-top:0;">
         Chaque nouvel inscrit apparaît automatiquement ici. Autorisez son compte et choisissez son statut.
       </p>
       <div id="liste-inscrits">Chargement...</div>
-      <button class="btn-gray" onclick="fermerAdmin()">Fermer l'espace admin</button>
+      <button type="button" class="btn-gray" onclick="fermerAdmin()">Fermer l'espace admin</button>
     </div>
   </div>
 </div>
 
+<!-- Script UI immédiat (fonctionne toujours même sans attendre Firebase) -->
+<script>
+  const MOT_DE_PASSE_ADMIN_UI = "REDMAS2026";
+
+  window.basculerMode = function(mode) {
+    const isAmb = mode === "ambassadeur";
+    const secAmb = document.getElementById("section-ambassadeur");
+    const secAdm = document.getElementById("section-admin");
+    const btnAmb = document.getElementById("btn-mode-amb");
+    const btnAdm = document.getElementById("btn-mode-admin");
+
+    if (secAmb) {
+      secAmb.classList.toggle("hidden", !isAmb);
+      secAmb.style.display = isAmb ? "block" : "none";
+    }
+    if (secAdm) {
+      secAdm.classList.toggle("hidden", isAmb);
+      secAdm.style.display = isAmb ? "none" : "block";
+    }
+    if (btnAmb) btnAmb.classList.toggle("active", isAmb);
+    if (btnAdm) btnAdm.classList.toggle("active", !isAmb);
+  };
+
+  window.changerOnglet = function(onglet) {
+    const alertEl = document.getElementById("auth-alert");
+    if (alertEl) alertEl.textContent = "";
+    const isReg = onglet === "register";
+    const formReg = document.getElementById("form-register");
+    const formLog = document.getElementById("form-login");
+    const tabReg = document.getElementById("tab-register");
+    const tabLog = document.getElementById("tab-login");
+
+    if (formReg) {
+      formReg.classList.toggle("hidden", !isReg);
+      formReg.style.display = isReg ? "block" : "none";
+    }
+    if (formLog) {
+      formLog.classList.toggle("hidden", isReg);
+      formLog.style.display = isReg ? "none" : "block";
+    }
+    if (tabReg) tabReg.classList.toggle("active", isReg);
+    if (tabLog) tabLog.classList.toggle("active", !isReg);
+  };
+
+  window.verifierAdmin = function() {
+    const input = document.getElementById("admin-pass-input");
+    const alertEl = document.getElementById("admin-alert");
+    const lockEl = document.getElementById("admin-lock");
+    const panelEl = document.getElementById("admin-panel");
+
+    const pass = input ? input.value.trim() : "";
+    if (pass !== MOT_DE_PASSE_ADMIN_UI) {
+      if (alertEl) alertEl.textContent = "Mot de passe administrateur incorrect.";
+      return;
+    }
+
+    if (alertEl) alertEl.textContent = "";
+    if (lockEl) {
+      lockEl.classList.add("hidden");
+      lockEl.style.display = "none";
+    }
+    if (panelEl) {
+      panelEl.classList.remove("hidden");
+      panelEl.style.display = "block";
+    }
+
+    if (typeof window.chargerInscriptionsAdmin === "function") {
+      window.chargerInscriptionsAdmin();
+    }
+  };
+
+  window.fermerAdmin = function() {
+    const lockEl = document.getElementById("admin-lock");
+    const panelEl = document.getElementById("admin-panel");
+    const input = document.getElementById("admin-pass-input");
+
+    if (panelEl) {
+      panelEl.classList.add("hidden");
+      panelEl.style.display = "none";
+    }
+    if (lockEl) {
+      lockEl.classList.remove("hidden");
+      lockEl.style.display = "block";
+    }
+    if (input) input.value = "";
+  };
+</script>
+
+<!-- Script Firebase Auth & Firestore -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -385,46 +474,23 @@
     updateDoc
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // ⚠️ 1. METTEZ VOTRE CONFIGURATION FIREBASE REDMAS ICI
   const firebaseConfig = {
-  apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
-  authDomain: "le-client.firebaseapp.com",
-  projectId: "le-client",
-  storageBucket: "le-client.firebasestorage.app",
-  messagingSenderId: "1075520004944",
-  appId: "1:1075520004944:web:46f84532b6860255d88255",
-  measurementId: "G-WCDPBZM3VD"
-};
-
-  // ⚠️ 2. CHOISISSEZ VOTRE MOT DE PASSE POUR LE CÔTÉ ADMIN DE CETTE PAGE
-  const MOT_DE_PASSE_ADMIN = "REDMAS2026";
+    apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
+    authDomain: "le-client.firebaseapp.com",
+    projectId: "le-client",
+    storageBucket: "le-client.firebasestorage.app",
+    messagingSenderId: "1075520004944",
+    appId: "1:1075520004944:web:46f84532b6860255d88255",
+    measurementId: "G-WCDPBZM3VD"
+  };
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
 
   let texteWhatsApp = "";
+  let unsubscribeAdmin = null;
 
-  // Basculer entre Côté Ambassadeur et Côté Admin
-  window.basculerMode = (mode) => {
-    const isAmb = mode === "ambassadeur";
-    document.getElementById("section-ambassadeur").classList.toggle("hidden", !isAmb);
-    document.getElementById("section-admin").classList.toggle("hidden", isAmb);
-    document.getElementById("btn-mode-amb").classList.toggle("active", isAmb);
-    document.getElementById("btn-mode-admin").classList.toggle("active", !isAmb);
-  };
-
-  // Basculer entre Postuler/S'inscrire et Connexion
-  window.changerOnglet = (onglet) => {
-    document.getElementById("auth-alert").textContent = "";
-    const isReg = onglet === "register";
-    document.getElementById("form-register").classList.toggle("hidden", !isReg);
-    document.getElementById("form-login").classList.toggle("hidden", isReg);
-    document.getElementById("tab-register").classList.toggle("active", isReg);
-    document.getElementById("tab-login").classList.toggle("active", !isReg);
-  };
-
-  // INSCRIPTION / POSTULATION AMBASSADEUR
   document.getElementById("form-register").addEventListener("submit", async (e) => {
     e.preventDefault();
     const alertEl = document.getElementById("auth-alert");
@@ -448,8 +514,8 @@
         email,
         codeOtp,
         codeAmbassadeur,
-        autorise: false,              // L'admin validera côté Admin
-        typeStatut: "non_officiel",   // "officiel" ou "non_officiel"
+        autorise: false,
+        typeStatut: "non_officiel",
         dateInscription: new Date().toISOString()
       });
     } catch (err) {
@@ -458,10 +524,10 @@
     }
   });
 
-  // CONNEXION AMBASSADEUR
   document.getElementById("form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
     const alertEl = document.getElementById("auth-alert");
+    alertEl.style.color = "#dc2626";
     alertEl.textContent = "";
 
     const email = document.getElementById("login-email").value.trim();
@@ -475,7 +541,6 @@
     }
   });
 
-  // AFFICHAGE AUTOMATIQUE DE L'ESPACE AMBASSADEUR
   onAuthStateChanged(auth, async (user) => {
     if (!user) return;
 
@@ -483,8 +548,12 @@
     if (!snap.exists()) return;
 
     const d = snap.data();
-    document.getElementById("bloc-auth").classList.add("hidden");
-    document.getElementById("bloc-espace-amb").classList.remove("hidden");
+    const blocAuth = document.getElementById("bloc-auth");
+    const blocEspace = document.getElementById("bloc-espace-amb");
+    blocAuth.classList.add("hidden");
+    blocAuth.style.display = "none";
+    blocEspace.classList.remove("hidden");
+    blocEspace.style.display = "block";
 
     document.getElementById("dash-nom").textContent = "Bienvenue, " + d.nom;
     document.getElementById("dash-code").textContent = d.codeAmbassadeur;
@@ -549,81 +618,67 @@ Répondez-moi ici pour en savoir plus !`;
     document.getElementById("dash-msg").textContent = texteWhatsApp;
   });
 
-  // BOUTON WHATSAPP : OUVRE LA LISTE DES CONTACTS DU TÉLÉPHONE
-  window.partagerSurWhatsApp = () => {
+  window.partagerSurWhatsApp = function() {
     const url = "https://wa.me/?text=" + encodeURIComponent(texteWhatsApp);
     window.open(url, "_blank");
   };
 
-  window.deconnexionAmb = async () => {
+  window.deconnexionAmb = async function() {
     await signOut(auth);
     location.reload();
   };
 
-  // =========================================================
-  // LOGIQUE CÔTÉ ADMIN (INTÉGRÉE DANS LE MÊME FICHIER)
-  // =========================================================
-  window.verifierAdmin = () => {
-    const pass = document.getElementById("admin-pass-input").value;
-    if (pass !== MOT_DE_PASSE_ADMIN) {
-      document.getElementById("admin-alert").textContent = "Mot de passe administrateur incorrect.";
-      return;
+  window.chargerInscriptionsAdmin = function() {
+    const container = document.getElementById("liste-inscrits");
+    if (!container) return;
+
+    if (unsubscribeAdmin) {
+      unsubscribeAdmin();
     }
-    document.getElementById("admin-alert").textContent = "";
-    document.getElementById("admin-lock").classList.add("hidden");
-    document.getElementById("admin-panel").classList.remove("hidden");
-    chargerInscriptionsAdmin();
-  };
 
-  window.fermerAdmin = () => {
-    document.getElementById("admin-panel").classList.add("hidden");
-    document.getElementById("admin-lock").classList.remove("hidden");
-    document.getElementById("admin-pass-input").value = "";
-  };
+    unsubscribeAdmin = onSnapshot(
+      collection(db, "ambassadeurs_redmas"),
+      (snap) => {
+        if (snap.empty) {
+          container.innerHTML = "<p>Aucune inscription pour le moment.</p>";
+          return;
+        }
 
-  function chargerInscriptionsAdmin() {
-    onSnapshot(collection(db, "ambassadeurs_redmas"), (snap) => {
-      const container = document.getElementById("liste-inscrits");
-      if (snap.empty) {
-        container.innerHTML = "<p>Aucune inscription pour le moment.</p>";
-        return;
-      }
-      container.innerHTML = "";
+        let html = "";
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          const id = docSnap.id;
 
-      snap.forEach((docSnap) => {
-        const d = docSnap.data();
-        const id = docSnap.id;
-
-        container.innerHTML = "";
-
-      snap.forEach((docSnap) => {
-        const d = docSnap.data();
-        const id = docSnap.id;
-
-        container.innerHTML += `
-          <div class="admin-item">
-            <strong>${d.nom}</strong> — <span style="color:#16a34a;">${d.codeAmbassadeur}</span><br>
-            📞 ${d.telephone} | ✉️ ${d.email}<br>
-            🔑 <strong>Code OTP :</strong> ${d.codeOtp || "-"} |
-            État : <strong>${d.autorise ? "✅ Autorisé" : "⏳ En attente"}</strong>
-            <div class="admin-row">
-              <select id="statut-${id}">
-                <option value="non_officiel" ${d.typeStatut !== "officiel" ? "selected" : ""}>Non Officiel</option>
-                <option value="officiel" ${d.typeStatut === "officiel" ? "selected" : ""}>Officiel</option>
-              </select>
-              <select id="auto-${id}">
-                <option value="false" ${!d.autorise ? "selected" : ""}>En attente</option>
-                <option value="true" ${d.autorise ? "selected" : ""}>Autoriser</option>
-              </select>
-              <button class="btn-mini" onclick="validerAmbassadeur('${id}')">OK</button>
+          html += `
+            <div class="admin-item">
+              <strong>${d.nom || "-"}</strong> — <span style="color:#16a34a;">${d.codeAmbassadeur || "-"}</span><br>
+              📞 ${d.telephone || "-"} | ✉️ ${d.email || "-"}<br>
+              🔑 <strong>Code OTP :</strong> ${d.codeOtp || "-"} |
+              État : <strong>${d.autorise ? "✅ Autorisé" : "⏳ En attente"}</strong>
+              <div class="admin-row">
+                <select id="statut-${id}">
+                  <option value="non_officiel" ${d.typeStatut !== "officiel" ? "selected" : ""}>Non Officiel</option>
+                  <option value="officiel" ${d.typeStatut === "officiel" ? "selected" : ""}>Officiel</option>
+                </select>
+                <select id="auto-${id}">
+                  <option value="false" ${!d.autorise ? "selected" : ""}>En attente</option>
+                  <option value="true" ${d.autorise ? "selected" : ""}>Autoriser</option>
+                </select>
+                <button type="button" class="btn-mini" onclick="validerAmbassadeur('${id}')">OK</button>
+              </div>
             </div>
-          </div>
-        `;
-      });
-    });
-  }
+          `;
+        });
 
-  window.validerAmbassadeur = async (id) => {
+        container.innerHTML = html;
+      },
+      (err) => {
+        container.innerHTML = `<p style="color:#dc2626;">Erreur de chargement : ${err.message}</p>`;
+      }
+    );
+  };
+
+  window.validerAmbassadeur = async function(id) {
     const typeStatut = document.getElementById(`statut-${id}`).value;
     const autorise = document.getElementById(`auto-${id}`).value === "true";
 
@@ -633,79 +688,7 @@ Répondez-moi ici pour en savoir plus !`;
     });
     alert("Mise à jour enregistrée !");
   };
-<script>
-  function basculerMode(mode) {
-    var isAmb = (mode === "ambassadeur");
-    document.getElementById("section-ambassadeur").classList.toggle("hidden", !isAmb);
-    document.getElementById("section-admin").classList.toggle("hidden", isAmb);
-    document.getElementById("btn-mode-amb").classList.toggle("active", isAmb);
-    document.getElementById("btn-mode-admin").classList.toggle("active", !isAmb);
-  }
-
-  function changerOnglet(onglet) {
-    document.getElementById("auth-alert").textContent = "";
-    var isReg = (onglet === "register");
-    document.getElementById("form-register").classList.toggle("hidden", !isReg);
-    document.getElementById("form-login").classList.toggle("hidden", isReg);
-    document.getElementById("tab-register").classList.toggle("active", isReg);
-    document.getElementById("tab-login").classList.toggle("active", !isReg);
-  }
-
-  function verifierAdmin() {
-    var pass = document.getElementById("admin-pass-input").value;
-    if (pass !== "REDMAS2026") {
-      document.getElementById("admin-alert").textContent = "Mot de passe administrateur incorrect.";
-      return;
-    }
-    document.getElementById("admin-alert").textContent = "";
-    document.getElementById("admin-lock").classList.add("hidden");
-    document.getElementById("admin-panel").classList.remove("hidden");
-  }
-
-  function fermerAdmin() {
-    document.getElementById("admin-panel").classList.add("hidden");
-    document.getElementById("admin-lock").classList.remove("hidden");
-    document.getElementById("admin-pass-input").value = "";
-  }
-<script>
-  (function () {
-    function appliquerMode(mode) {
-      var isAmb = (mode === "ambassadeur");
-      var secAmb = document.getElementById("section-ambassadeur");
-      var secAdm = document.getElementById("section-admin");
-      var btnAmb = document.getElementById("btn-mode-amb");
-      var btnAdm = document.getElementById("btn-mode-admin");
-
-      if (secAmb) {
-        secAmb.classList.toggle("hidden", !isAmb);
-        secAmb.style.setProperty("display", isAmb ? "block" : "none", "important");
-      }
-      if (secAdm) {
-        secAdm.classList.toggle("hidden", isAmb);
-        secAdm.style.setProperty("display", isAmb ? "none" : "block", "important");
-      }
-      if (btnAmb) btnAmb.classList.toggle("active", isAmb);
-      if (btnAdm) btnAdm.classList.toggle("active", !isAmb);
-    }
-
-    window.basculerMode = appliquerMode;
-
-    document.addEventListener("DOMContentLoaded", function () {
-      var btnAdm = document.getElementById("btn-mode-admin");
-      var btnAmb = document.getElementById("btn-mode-amb");
-      if (btnAdm) btnAdm.addEventListener("click", function (e) { e.preventDefault(); appliquerMode("admin"); });
-      if (btnAmb) btnAmb.addEventListener("click", function (e) { e.preventDefault(); appliquerMode("ambassadeur"); });
-    });
-
-    document.addEventListener("click", function (e) {
-      var cible = e.target.closest("#btn-mode-admin, [onclick*=\"basculerMode('admin')\"]");
-      if (cible) {
-        e.preventDefault();
-        appliquerMode("admin");
-      }
-    });
-  })();
 </script>
-  
+
 </body>
 </html>
