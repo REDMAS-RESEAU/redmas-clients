@@ -1075,6 +1075,9 @@ footer p{font-size:12px;margin-top:7px}
       <a href="espace-client.html" class="btn btn-orange">
         Accéder à mon espace client →
       </a>
+            <button type="button" id="openPartnerModalBtn" class="btn-partner-hero" onclick="openPartnerApplyModal()">
+        Devenir Partenaire
+            </button>
     </div>
   </div>
 </section>
@@ -1176,6 +1179,198 @@ function closeMenu(){
   document.getElementById("navLinks").classList.remove("open");
 }
 </script>
+  <style>
+  .partner-modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;padding:16px;overflow-y:auto;align-items:center;justify-content:center}
+  .partner-modal-backdrop.open{display:flex}
+  .partner-modal-card{width:100%;max-width:560px;background:#fff;color:#0f172a;border-radius:16px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .partner-modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .partner-modal-header h3{margin:0 0 4px;font-size:19px}
+  .partner-modal-sub{margin:0;font-size:13px;color:#64748b}
+  .partner-close-btn{background:#f1f5f9;color:#334155;border:none;width:34px;height:34px;border-radius:8px;font-size:16px;cursor:pointer;flex-shrink:0}
+  .partner-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .partner-full{grid-column:1/-1}
+  .partner-field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  .partner-field input,.partner-field select,.partner-field textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;font-family:inherit}
+  .partner-feedback{display:none;padding:10px 12px;border-radius:9px;font-size:13.5px}
+  .partner-feedback.show{display:block}
+  .partner-feedback.success{background:#dcfce7;color:#166534}
+  .partner-feedback.error{background:#fee2e2;color:#991b1b}
+  .partner-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+  .partner-btn-cancel{background:#f1f5f9;color:#334155;border:none;padding:11px 16px;border-radius:10px;font-weight:600;cursor:pointer}
+  @media(max-width:540px){.partner-form-grid{grid-template-columns:1fr}}
+</style>
+
+<div id="partnerApplyModal" class="partner-modal-backdrop" aria-hidden="true" onclick="handlePartnerBackdropClick(event)">
+  <div class="partner-modal-card" role="dialog" aria-modal="true" aria-labelledby="partnerModalTitle">
+    <div class="partner-modal-header">
+      <div>
+        <h3 id="partnerModalTitle">Devenir Partenaire REDMAS</h3>
+        <p class="partner-modal-sub">
+          Soumettez votre candidature. Une fois acceptée dans REDMAS Admin, votre dossier passe au suivi des partenaires validés et des contributions.
+        </p>
+      </div>
+      <button type="button" class="partner-close-btn" aria-label="Fermer" onclick="closePartnerApplyModal()">✕</button>
+    </div>
+
+    <form id="partnerApplyForm" class="partner-form-grid">
+      <div class="partner-field">
+        <label for="partNom">Nom complet ou organisation *</label>
+        <input type="text" id="partNom" name="nom" required placeholder="Ex. Koffi Jean / Atelier Soleil">
+      </div>
+
+      <div class="partner-field">
+        <label for="partTelephone">Téléphone / WhatsApp *</label>
+        <input type="tel" id="partTelephone" name="telephone" required placeholder="Ex. +229 01 90 00 00 00">
+      </div>
+
+      <div class="partner-field">
+        <label for="partEmail">E-mail (optionnel)</label>
+        <input type="email" id="partEmail" name="email" placeholder="exemple@domaine.com">
+      </div>
+
+      <div class="partner-field">
+        <label for="partLocalite">Localité / Ville *</label>
+        <input type="text" id="partLocalite" name="localite" required placeholder="Ex. Ifangni, Porto-Novo...">
+      </div>
+
+      <div class="partner-field partner-full">
+        <label for="partType">Type de partenariat *</label>
+        <select id="partType" name="type" required>
+          <option value="">-- Choisir un type --</option>
+          <option value="Apport financier / investissement">Apport financier / investissement</option>
+          <option value="Fourniture d'équipements / matériels">Fourniture d'équipements / matériels</option>
+          <option value="Accompagnement / formation / expertise">Accompagnement / formation / expertise</option>
+          <option value="Apport commercial / réseau / distribution">Apport commercial / réseau / distribution</option>
+          <option value="Sponsoring / visibilité / communication">Sponsoring / visibilité / communication</option>
+          <option value="Autre partenariat">Autre partenariat</option>
+        </select>
+      </div>
+
+      <div class="partner-field partner-full">
+        <label for="partContribution">Contribution envisagée (montant, matériel ou appui)</label>
+        <input type="text" id="partContribution" name="contribution" placeholder="Ex. 200 000 FCFA, machines, formations...">
+      </div>
+
+      <div class="partner-field partner-full">
+        <label for="partProposition">Présentation de votre proposition *</label>
+        <textarea id="partProposition" name="proposition" rows="3" required placeholder="Décrivez comment vous souhaitez collaborer avec REDMAS..."></textarea>
+      </div>
+
+      <div id="partnerApplyFeedback" class="partner-feedback partner-full" role="status"></div>
+
+      <div class="partner-actions partner-full">
+        <button type="button" class="partner-btn-cancel" onclick="closePartnerApplyModal()">Annuler</button>
+        <button type="submit" id="partnerApplySubmitBtn" class="btn-partner-hero">
+          Envoyer ma candidature
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+  import { db } from "./firebase.js";
+  import {
+    collection,
+    addDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const modal = document.getElementById("partnerApplyModal");
+  const form = document.getElementById("partnerApplyForm");
+  const feedback = document.getElementById("partnerApplyFeedback");
+  const submitBtn = document.getElementById("partnerApplySubmitBtn");
+
+  function setPartnerFeedback(message, type) {
+    if (!feedback) return;
+    feedback.textContent = message;
+    feedback.className = "partner-feedback partner-full show " + type;
+  }
+
+  function clearPartnerFeedback() {
+    if (!feedback) return;
+    feedback.textContent = "";
+    feedback.className = "partner-feedback partner-full";
+  }
+
+  window.openPartnerApplyModal = function () {
+    clearPartnerFeedback();
+    if (modal) {
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+    setTimeout(() => document.getElementById("partNom")?.focus(), 50);
+  };
+
+  window.closePartnerApplyModal = function () {
+    if (modal) {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+  };
+
+  window.handlePartnerBackdropClick = function (event) {
+    if (event.target === modal) {
+      window.closePartnerApplyModal();
+    }
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal?.classList.contains("open")) {
+      window.closePartnerApplyModal();
+    }
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearPartnerFeedback();
+
+    const nom = document.getElementById("partNom").value.trim();
+    const telephone = document.getElementById("partTelephone").value.trim();
+    const email = document.getElementById("partEmail").value.trim();
+    const localite = document.getElementById("partLocalite").value.trim();
+    const type = document.getElementById("partType").value.trim();
+    const contribution = document.getElementById("partContribution").value.trim();
+    const proposition = document.getElementById("partProposition").value.trim();
+
+    if (!nom || !telephone || !localite || !type || !proposition) {
+      setPartnerFeedback("Veuillez renseigner tous les champs obligatoires (*).", "error");
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      await addDoc(collection(db, "partenaires"), {
+        nom,
+        telephone,
+        email,
+        localite,
+        type,
+        contribution,
+        proposition,
+        statut: "En attente",
+        dateCreation: serverTimestamp(),
+        dateMiseAJour: serverTimestamp()
+      });
+
+      form.reset();
+      setPartnerFeedback(
+        "Votre candidature a bien été enregistrée. Notre équipe l'examinera prochainement.",
+        "success"
+      );
+    } catch (err) {
+      console.error("Erreur envoi candidature partenaire :", err);
+      setPartnerFeedback(
+        "Impossible d'envoyer la candidature pour le moment. Réessayez plus tard.",
+        "error"
+      );
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+</script>
+  
 
 </body>
                                      </html>
