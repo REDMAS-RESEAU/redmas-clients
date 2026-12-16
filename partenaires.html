@@ -9,7 +9,6 @@
       --bleu-nuit: #0f294a;
       --bleu-fonce: #163a66;
       --orange: #e86a17;
-      --orange-fonce: #c9560c;
       --vert: #16a34a;
       --vert-fonce: #15803d;
       --fond: #f4f7fb;
@@ -203,6 +202,15 @@
 
     .steps-list li {
       margin-bottom: 8px;
+    }
+
+    .ratio-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: var(--texte);
     }
 
     .cta-box {
@@ -405,7 +413,7 @@
       <ol class="steps-list">
         <li><strong>Soumission de candidature :</strong> vous renseignez vos coordonnées, votre type de partenariat et votre proposition.</li>
         <li><strong>Étude du dossier :</strong> l'équipe REDMAS examine votre demande depuis le tableau de bord administratif.</li>
-        <li><strong>Validation &amp; convention :</strong> une fois accepté, votre profil passe au suivi des partenaires validés avec convention et suivi des contributions.</li>
+        <li><strong>Validation &amp; convention :</strong> une fois accepté, votre profil passe au suivi des partenaires validés avec convention et suivi des contributions (logique 40 % / 60 %).</li>
       </ol>
     </section>
 
@@ -432,48 +440,54 @@
         </button>
       </div>
 
-      <form id="partnerApplyForm" class="form-grid">
+      <form id="partnerApplyForm" class="form-grid" novalidate>
         <div class="field">
           <label for="partNom">Nom complet ou organisation *</label>
-          <input type="text" id="partNom" name="nom" required placeholder="Ex. Koffi Jean / Atelier Soleil" />
+          <input type="text" id="partNom" name="nom" maxlength="140" required placeholder="Ex. Koffi Jean / Atelier Soleil" />
         </div>
 
         <div class="field">
           <label for="partTelephone">Téléphone / WhatsApp *</label>
-          <input type="tel" id="partTelephone" name="telephone" required placeholder="Ex. +229 01 90 00 00 00" />
+          <input type="tel" id="partTelephone" name="telephone" maxlength="35" required placeholder="Ex. +229 01 90 00 00 00" />
         </div>
 
         <div class="field">
           <label for="partEmail">E-mail (optionnel)</label>
-          <input type="email" id="partEmail" name="email" placeholder="exemple@domaine.com" />
+          <input type="email" id="partEmail" name="email" maxlength="120" placeholder="exemple@domaine.com" />
         </div>
 
         <div class="field">
           <label for="partLocalite">Localité / Ville *</label>
-          <input type="text" id="partLocalite" name="localite" required placeholder="Ex. Ifangni, Porto-Novo..." />
+          <input type="text" id="partLocalite" name="localite" maxlength="110" required placeholder="Ex. Ifangni, Porto-Novo..." />
         </div>
 
         <div class="field full">
           <label for="partType">Type de partenariat *</label>
           <select id="partType" name="type" required>
             <option value="">-- Choisir un type --</option>
-            <option value="Apport financier / investissement">Apport financier / investissement</option>
-            <option value="Fourniture d'équipements / matériels">Fourniture d'équipements / matériels</option>
-            <option value="Accompagnement / formation / expertise">Accompagnement / formation / expertise</option>
-            <option value="Apport commercial / réseau / distribution">Apport commercial / réseau / distribution</option>
-            <option value="Sponsoring / visibilité / communication">Sponsoring / visibilité / communication</option>
+            <option value="Apport financier">Apport financier</option>
+            <option value="Fourniture d'équipements">Fourniture d'équipements</option>
+            <option value="Formation / expertise">Formation / expertise</option>
+            <option value="Réseau / distribution">Réseau / distribution</option>
+            <option value="Sponsoring / visibilité">Sponsoring / visibilité</option>
             <option value="Autre partenariat">Autre partenariat</option>
           </select>
         </div>
 
         <div class="field full">
           <label for="partContribution">Contribution envisagée (montant, matériel ou appui)</label>
-          <input type="text" id="partContribution" name="contribution" placeholder="Ex. 200 000 FCFA, machines, formations..." />
+          <input type="text" id="partContribution" name="contribution" maxlength="250" placeholder="Ex. 100000 ou 200 000 FCFA, machines, formations..." />
+        </div>
+
+        <div class="field full">
+          <div id="ratioPreview" class="ratio-box">
+            Repère de répartition <strong>40 % / 60 %</strong> : saisissez un montant numérique dans « Contribution envisagée » pour voir l'aperçu (ex. 100 000 → <strong>40 000</strong> / <strong>60 000</strong>).
+          </div>
         </div>
 
         <div class="field full">
           <label for="partProposition">Présentation de votre proposition *</label>
-          <textarea id="partProposition" name="proposition" rows="4" required placeholder="Décrivez comment vous souhaitez collaborer avec REDMAS..."></textarea>
+          <textarea id="partProposition" name="proposition" rows="4" maxlength="1800" required placeholder="Décrivez comment vous souhaitez collaborer avec REDMAS..."></textarea>
         </div>
 
         <div id="partnerApplyFeedback" class="feedback full" role="status"></div>
@@ -498,8 +512,35 @@
 
     const candidatureSection = document.getElementById("candidatureSection");
     const form = document.getElementById("partnerApplyForm");
+    const contributionInput = document.getElementById("partContribution");
+    const ratioPreview = document.getElementById("ratioPreview");
     const feedback = document.getElementById("partnerApplyFeedback");
     const submitBtn = document.getElementById("partnerApplySubmitBtn");
+
+    function parseMontant(valeurTexte) {
+      if (!valeurTexte) return null;
+      const nettoyee = valeurTexte.replace(/\s+/g, "").replace(",", ".");
+      const match = nettoyee.match(/\d+(\.\d+)?/);
+      if (!match) return null;
+      const montant = Number(match[0]);
+      return Number.isFinite(montant) && montant > 0 ? montant : null;
+    }
+
+    function updateRatioPreview() {
+      if (!ratioPreview) return;
+      const montant = parseMontant(contributionInput?.value || "");
+      if (!montant) {
+        ratioPreview.innerHTML =
+          "Repère de répartition <strong>40 % / 60 %</strong> : saisissez un montant numérique dans « Contribution envisagée » pour voir l'aperçu (ex. 100 000 → <strong>40 000</strong> / <strong>60 000</strong>).";
+        return;
+      }
+      const part40 = Math.round(montant * 0.4);
+      const part60 = Math.round(montant * 0.6);
+      ratioPreview.innerHTML =
+        `Aperçu sur <strong>${montant.toLocaleString("fr-FR")}</strong> : part <strong>40 %</strong> = <strong>${part40.toLocaleString("fr-FR")}</strong> • part <strong>60 %</strong> = <strong>${part60.toLocaleString("fr-FR")}</strong>.`;
+    }
+
+    contributionInput?.addEventListener("input", updateRatioPreview);
 
     function setFeedback(message, type) {
       if (!feedback) return;
@@ -542,6 +583,10 @@
         return;
       }
 
+      const montantEstime = parseMontant(contribution);
+      const part40 = montantEstime ? Math.round(montantEstime * 0.4) : null;
+      const part60 = montantEstime ? Math.round(montantEstime * 0.6) : null;
+
       if (submitBtn) submitBtn.disabled = true;
 
       try {
@@ -552,6 +597,13 @@
           localite,
           type,
           contribution,
+          montantEstime,
+          repartition: {
+            ratio40Pourcent: 40,
+            ratio60Pourcent: 60,
+            montant40: part40,
+            montant60: part60
+          },
           proposition,
           statut: "En attente",
           dateCreation: serverTimestamp(),
@@ -559,6 +611,7 @@
         });
 
         form.reset();
+        updateRatioPreview();
         setFeedback(
           "Votre candidature a bien été enregistrée. Notre équipe l'examinera prochainement.",
           "success"
