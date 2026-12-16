@@ -502,13 +502,13 @@
     </section>
   </main>
 
-  <script type="module">
+  <  <script type="module">
     import { db } from "./firebase.js";
     import {
       collection,
       addDoc,
       serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
     const candidatureSection = document.getElementById("candidatureSection");
     const form = document.getElementById("partnerApplyForm");
@@ -619,7 +619,7 @@
       } catch (err) {
         console.error("Erreur envoi candidature partenaire :", err);
         setFeedback(
-          "Impossible d'envoyer la candidature pour le moment. Réessayez plus tard.",
+          "Erreur : " + (err?.code || err?.message || String(err)),
           "error"
         );
       } finally {
