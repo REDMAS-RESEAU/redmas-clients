@@ -1239,6 +1239,13 @@ async function gpUpdateStatus(docId, candidateName, newStatus) {
     }
 
     await updateDoc(doc(db, PARTNERS_COLLECTION, docId), payload);
+    if (newStatus === "Acceptée") {
+  const candEntry = partenairesItems.find(item => item.id === docId);
+  if (candEntry) {
+    await upsertValidatedPartnerFromCandidature(docId, candEntry.data, decisionNote);
+  }
+    }
+    
     gpShowNotice(`Candidature de « ${candidateName} » passée au statut « ${newStatus} ».`, "success");
     showToast(`Statut partenaire mis à jour : ${newStatus}`);
   } catch (err) {
