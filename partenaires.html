@@ -5,178 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>REDMAS PARTENAIRES</title>
 <style>
-:root{
-  --orange:#f47b20;
-  --orange-light:#ff9d4d;
-  --navy:#0d2544;
-  --blue:#1768a8;
-  --teal:#1f8a8c;
-  --bg:#f2f6fa;
-  --muted:#5f7087;
-  --border:#dce5f0
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#172033}
-
-header{
-  background:
-    radial-gradient(circle at 88% 18%, rgba(244,123,32,.22), transparent 36%),
-    radial-gradient(circle at 12% 85%, rgba(31,138,140,.22), transparent 40%),
-    linear-gradient(125deg, var(--navy) 0%, #133f68 58%, var(--blue) 100%);
-  color:#fff;
-  padding:32px 18px 30px;
-  border-bottom:4px solid var(--orange)
-}
+:root{--orange:#f47b20;--navy:#102b4e;--blue:#1976b9;--bg:#f4f7fb;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#172033}
+header{background:linear-gradient(120deg,var(--navy),#174c78);color:#fff;padding:26px 18px}
 .wrap{max-width:1050px;margin:auto;padding:0 16px}
-.top-bar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:10px
-}
-.brand{
-  font-weight:800;
-  letter-spacing:1.2px;
-  color:var(--orange-light);
-  font-size:26px
-}
-.tag-space{
-  background:rgba(255,255,255,.12);
-  border:1px solid rgba(255,255,255,.22);
-  color:#fff;
-  padding:6px 12px;
-  border-radius:999px;
-  font-size:12px;
-  font-weight:700;
-  letter-spacing:.4px
-}
-.hero-grid{
-  display:grid;
-  grid-template-columns:1.45fr 1fr;
-  gap:22px;
-  align-items:start;
-  margin-top:18px
-}
-header h1{
-  margin:0 0 10px;
-  font-size:clamp(26px,4.5vw,38px);
-  line-height:1.15
-}
-.hero-lead{
-  max-width:680px;
-  line-height:1.65;
-  color:#e7eff8;
-  margin:0 0 12px;
-  font-size:15px
-}
-.hero-welcome{
-  max-width:680px;
-  line-height:1.6;
-  color:#cfe0f2;
-  margin:0;
-  font-size:14px
-}
-.hero-aside{
-  background:rgba(9,24,45,.42);
-  border:1px solid rgba(255,255,255,.16);
-  border-radius:14px;
-  padding:16px
-}
-.hero-aside h2{
-  color:var(--orange-light);
-  font-size:15px;
-  margin:0 0 10px
-}
-.hero-aside ul{
-  margin:0;
-  padding-left:18px;
-  color:#e6eff9;
-  font-size:13.5px;
-  line-height:1.6
-}
-.hero-aside li{margin-bottom:5px}
-.hero-aside li:last-child{margin-bottom:0}
-
+.brand{font-weight:800;letter-spacing:1px;color:#ff9b43;font-size:25px}
+header h1{margin:14px 0 8px;font-size:clamp(25px,5vw,38px)}
+header p{max-width:720px;line-height:1.6;color:#e4edf6;margin:0}
 main{max-width:1050px;margin:24px auto;padding:0 16px}
-.card{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 6px 24px #0d254412;border:1px solid #eef3f9}
-h2{color:var(--navy);margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:#1b2c44}
-input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
-textarea{min-height:110px;resize:vertical}
-.full{grid-column:1/-1}
+.card{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 5px 22px #102b4e12}
+h2{color:var(--navy);margin-top:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5deea;border-radius:9px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}.full{grid-column:1/-1}
 button,.btn{border:0;border-radius:9px;background:var(--orange);color:#fff;padding:13px 18px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
-button:hover{filter:brightness(1.04)}
-button:disabled{opacity:.6;cursor:wait}
-.muted{color:var(--muted);font-size:13px;line-height:1.5}
+button:disabled{opacity:.6;cursor:wait}.muted{color:var(--muted);font-size:13px;line-height:1.5}
 .notice{padding:12px;border-radius:9px;background:#fff5e9;color:#81400c;margin-top:12px;display:none}
-.success{background:#eaf8ef;color:#176534}
-.danger{background:#fff0f0;color:#9b2020}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
-.pill{
-  background:rgba(255,255,255,.13);
-  border:1px solid rgba(255,255,255,.2);
-  color:#fff;
-  border-radius:30px;
-  padding:8px 13px;
-  font-size:13px;
-  font-weight:700
-}
+.success{background:#eaf8ef;color:#176534}.danger{background:#fff0f0;color:#9b2020}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.pill{background:#edf4fa;color:#174c78;border-radius:30px;padding:8px 12px;font-size:13px;font-weight:700}
 .item{border:1px solid #e1e8f0;border-radius:12px;padding:14px;margin:12px 0}
-.item h3{margin:0 0 8px;color:var(--navy)}
-.item p{margin:5px 0;line-height:1.5}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.actions button{padding:9px 12px;font-size:13px}
-.secondary{background:var(--navy)}
-.light{background:#e9eff6;color:var(--navy)}
-.status{font-weight:700;color:#a65a00}
-.hidden{display:none}
-
-@media(max-width:820px){
-  .hero-grid{grid-template-columns:1fr}
-}
-@media(max-width:650px){
-  .grid{grid-template-columns:1fr}
-  .full{grid-column:auto}
-  .card{padding:17px}
-}
+.item h3{margin:0 0 8px;color:var(--navy)}.item p{margin:5px 0;line-height:1.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{padding:9px 12px;font-size:13px}
+.secondary{background:var(--navy)}.light{background:#e9eff6;color:var(--navy)}
+.status{font-weight:700;color:#a65a00}.hidden{display:none}
+.contact-head{margin-top:20px;padding:15px 17px;border:1px solid #ffffff45;border-radius:12px;background:#ffffff12;max-width:760px}
+.contact-title{font-size:12px;letter-spacing:1.2px;font-weight:800;color:#ffb36e;margin-bottom:10px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.contact-grid strong{display:block;font-size:14px;line-height:1.7;color:#fff;font-weight:600}
+.contact-label{display:block;font-size:12px;color:#c9d9e8;margin-bottom:4px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:17px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top-bar">
-    <div class="brand">REDMAS</div>
-    <span class="tag-space">Espace Partenaires · Emploi &amp; Autonomie</span>
-  </div>
-
-  <div class="hero-grid">
-    <div>
-      <h1>Bienvenue dans l’Espace Partenaires REDMAS</h1>
-      <p class="hero-lead">REDMAS œuvre pour l’emploi, l’autonomie économique et le développement durable des initiatives locales. Nous accueillons avec intérêt les organisations, entreprises, institutions et porteurs de ressources souhaitant bâtir des synergies utiles et concrètes.</p>
-      <p class="hero-welcome">Que vous souhaitiez soutenir nos actions, partager une expertise, élargir l’accès au marché ou co-construire des projets à fort impact, cet espace est conçu pour recueillir et étudier votre proposition.</p>
+  <div class="brand">REDMAS</div>
+  <h1>Espace Partenaires</h1>
+  <p><strong>La solution pour l’emploi et l’autonomie.</strong><br>Construisons ensemble des solutions concrètes pour l’emploi, l’autonomie et le développement des activités. Présentez votre proposition de partenariat à REDMAS.</p>
+  <div class="contact-head">
+    <div class="contact-title">CONTACTS &amp; ADRESSE</div>
+    <div class="contact-grid">
+      <div><span class="contact-label">Téléphones</span><strong>+229 01 69 10 83 43</strong><strong>+229 01 96 15 97 68</strong><strong>+229 01 97 07 43 61</strong><strong>+229 01 54 26 00 50</strong></div>
+      <div><span class="contact-label">Bureau d’Ifangni</span><strong>Nouveau marché d’Ifangni</strong><strong>Vers Ita Soumba</strong><strong>Boutique Afa Ridwane</strong></div>
     </div>
-
-    <aside class="hero-aside">
-      <h2>Pourquoi collaborer avec REDMAS ?</h2>
-      <ul>
-        <li><strong>Impact concret :</strong> soutenir des actions orientées vers l’emploi et l’autonomie.</li>
-        <li><strong>Collaboration souple :</strong> modèles financiers, techniques, commerciaux ou mixtes.</li>
-        <li><strong>Suivi structuré :</strong> chaque candidature est examinée avec attention par l’équipe REDMAS.</li>
-      </ul>
-    </aside>
   </div>
-
-  <div class="pills">
-    <span class="pill">Partenaire financier</span>
-    <span class="pill">Partenaire commercial</span>
-    <span class="pill">Partenaire technique</span>
-    <span class="pill">Partenaire mixte</span>
-    <span class="pill">Sponsor &amp; soutien</span>
-  </div>
+  <div class="pills"><span class="pill">Partenaire financier</span><span class="pill">Partenaire commercial</span><span class="pill">Partenaire technique</span><span class="pill">Partenaire mixte</span></div>
 </div></header>
-
 <main>
 <section class="card">
   <h2>Proposer un partenariat</h2>
@@ -322,4 +195,5 @@ onAuthStateChanged(auth, user => {
 $("refreshBtn").addEventListener("click", loadApplications);
 </script>
 </body>
-</html>
+  </html>
+  
