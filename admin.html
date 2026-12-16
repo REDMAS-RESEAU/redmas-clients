@@ -650,7 +650,68 @@ tr.contrat-termine td:last-child{
     <div id="gpNotice" class="gp-notice" role="status"></div>
     <div id="gpList"><p class="empty-state">En attente de connexion...</p></div>
   </section>
+  <section id="partenairesValidesSection" class="card" style="margin-top:24px">
+    <div class="gp-header">
+      <div>
+        <h2>Partenaires validés &amp; Suivi des contributions</h2>
+        <p style="font-size:13.5px;color:var(--muted)">
+          Retrouvez les partenaires acceptés et enregistrez le suivi de leurs contributions.
+        </p>
+      </div>
+      <div class="pv-actions no-print">
+        <button type="button" class="btn btn-light" onclick="exportPartnersReportCSV()">Exporter CSV</button>
+      </div>
+    </div>
 
+    <form id="contribForm" class="form-grid" style="margin-bottom:18px;padding:16px;background:#f8fafc;border:1px solid var(--border);border-radius:14px">
+      <div class="field">
+        <label for="contribPartnerSelect">Partenaire validé</label>
+        <select id="contribPartnerSelect" required>
+          <option value="">-- Choisir un partenaire validé --</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="contribType">Nature de la contribution</label>
+        <select id="contribType">
+          <option value="Apport financier">Apport financier</option>
+          <option value="Équipements / matériels">Équipements / matériels</option>
+          <option value="Compétences / accompagnement">Compétences / accompagnement</option>
+          <option value="Réseau commercial / clientèle">Réseau commercial / clientèle</option>
+          <option value="Communication / sponsoring">Communication / sponsoring</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="contribAmount">Montant / Valeur (FCFA, optionnel)</label>
+        <input type="number" id="contribAmount" min="0" step="1" placeholder="Ex. 150000 ou 0">
+      </div>
+
+      <div class="field">
+        <label for="contribDate">Date de la contribution</label>
+        <input type="date" id="contribDate">
+      </div>
+
+      <div class="field full">
+        <label for="contribDesc">Détails / Référence de la contribution</label>
+        <input type="text" id="contribDesc" placeholder="Ex. Versement tranche 1, matériel, accompagnement..." required>
+      </div>
+
+      <div class="field full">
+        <button type="submit" id="contribSubmitBtn" class="btn btn-green">
+          + Enregistrer la contribution
+        </button>
+      </div>
+    </form>
+
+    <div id="contribNotice" class="gp-notice" role="status"></div>
+    <div id="validatedPartnersList">
+      <p class="empty-state">Aucun partenaire validé pour le moment.</p>
+    </div>
+    <div id="partnerConventionBox" class="card" style="display:none;margin-top:18px;border:2px solid var(--navy);background:#fff"></div>
+  </section>
+  
   <section class="card" style="margin-top:24px">
     <h2>Collaborateurs REDMAS</h2>
     <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px">
