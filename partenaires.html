@@ -1,486 +1,578 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>REDMAS PARTENAIRES</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --orange:#e8721a;
-  --orange-soft:#ff9e4f;
-  --navy:#0c223f;
-  --navy-mid:#14385c;
-  --gold:#d9a441;
-  --bg:#f3f6fa;
-  --surface:#ffffff;
-  --ink:#172234;
-  --muted:#5d6e85;
-  --border:#dbe4ef
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:"Plus Jakarta Sans",Arial,sans-serif;
-  background:var(--bg);
-  color:var(--ink);
-  line-height:1.55
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Partenaire — REDMAS</title>
+  <style>
+    :root {
+      --bleu-nuit: #0f294a;
+      --bleu-fonce: #163a66;
+      --orange: #e86a17;
+      --orange-fonce: #c9560c;
+      --vert: #16a34a;
+      --vert-fonce: #15803d;
+      --fond: #f4f7fb;
+      --carte: #ffffff;
+      --texte: #1e293b;
+      --muted: #64748b;
+      --bordure: #e2e8f0;
+    }
 
-/* En-tête classique, élégant et imposant */
-header{
-  background:
-    linear-gradient(135deg, rgba(12,34,63,.97) 0%, rgba(20,56,92,.95) 58%, rgba(24,74,115,.92) 100%);
-  color:#fff;
-  padding:42px 18px 46px;
-  border-bottom:4px solid var(--gold);
-  box-shadow:0 10px 30px rgba(12,34,63,.16)
-}
-.wrap{max-width:1050px;margin:auto;padding:0 16px}
-.header-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:12px;
-  padding-bottom:16px;
-  border-bottom:1px solid rgba(255,255,255,.16)
-}
-.brand{
-  font-family:"Cormorant Garamond",Georgia,serif;
-  font-weight:700;
-  letter-spacing:2.5px;
-  color:var(--orange-soft);
-  font-size:clamp(28px,4vw,36px);
-  line-height:1
-}
-.header-kicker{
-  font-size:12px;
-  letter-spacing:1.6px;
-  text-transform:uppercase;
-  color:#f2d699;
-  font-weight:700
-}
-.hero-block{
-  padding-top:26px;
-  max-width:860px
-}
-header h1{
-  font-family:"Cormorant Garamond",Georgia,serif;
-  margin:0 0 12px;
-  font-size:clamp(38px,6.5vw,58px);
-  font-weight:700;
-  line-height:1.06;
-  letter-spacing:.4px;
-  color:#ffffff
-}
-.hero-motto{
-  font-size:17px;
-  font-weight:700;
-  color:var(--orange-soft);
-  margin:0 0 12px;
-  letter-spacing:.3px
-}
-.hero-lead{
-  max-width:780px;
-  line-height:1.7;
-  color:#e8eff7;
-  margin:0 0 12px;
-  font-size:15.5px
-}
-.hero-welcome{
-  max-width:780px;
-  line-height:1.68;
-  color:#cbd9e8;
-  margin:0;
-  font-size:14.5px
-}
+    * {
+      box-sizing: border-box;
+    }
 
-.pills{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin:22px 0 0
-}
-.pill{
-  background:rgba(255,255,255,.11);
-  color:#fff;
-  border-radius:30px;
-  padding:10px 16px;
-  font-size:13.5px;
-  font-weight:700;
-  border:1px solid rgba(255,255,255,.24);
-  cursor:pointer;
-  transition:background .2s,border-color .2s,transform .15s
-}
-.pill:hover{
-  background:rgba(255,255,255,.2);
-  border-color:var(--gold);
-  transform:translateY(-1px)
-}
-.pill[aria-pressed="true"]{
-  background:var(--orange);
-  color:#fff;
-  border-color:#ffd1ad
-}
-.partner-info{
-  display:none;
-  margin-top:16px;
-  padding:16px 18px;
-  border-radius:12px;
-  background:#ffffff;
-  color:#173451;
-  line-height:1.6;
-  font-size:14px;
-  border-left:4px solid var(--orange);
-  box-shadow:0 8px 20px rgba(8,22,42,.18);
-  max-width:860px
-}
-.partner-info.visible{display:block}
-.partner-info strong{
-  display:block;
-  margin-bottom:5px;
-  color:var(--navy);
-  font-size:15px
-}
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--fond);
+      color: var(--texte);
+      line-height: 1.6;
+    }
 
-main{max-width:1050px;margin:28px auto 12px;padding:0 16px}
-.card{
-  background:var(--surface);
-  border-radius:16px;
-  padding:24px;
-  margin-bottom:20px;
-  box-shadow:0 6px 24px rgba(12,34,63,.07);
-  border:1px solid #e7edf5
-}
-h2{
-  font-family:"Cormorant Garamond",Georgia,serif;
-  color:var(--navy);
-  margin-top:0;
-  font-size:clamp(26px,3.5vw,32px);
-  font-weight:700
-}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--navy)}
-input,select,textarea{
-  width:100%;
-  padding:12px 13px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  font:inherit;
-  background:#fff;
-  color:var(--ink)
-}
-input:focus,select:focus,textarea:focus{
-  outline:none;
-  border-color:var(--navy-mid);
-  box-shadow:0 0 0 3px rgba(20,56,92,.1)
-}
-textarea{min-height:115px;resize:vertical}
-.full{grid-column:1/-1}
-button,.btn{
-  border:0;
-  border-radius:9px;
-  background:var(--orange);
-  color:#fff;
-  padding:13px 20px;
-  font-weight:700;
-  font-size:15px;
-  cursor:pointer;
-  text-decoration:none;
-  display:inline-block;
-  transition:filter .18s,transform .15s
-}
-button:hover{filter:brightness(1.05)}
-button:disabled{opacity:.6;cursor:wait}
-.muted{color:var(--muted);font-size:13.5px;line-height:1.55}
-.notice{padding:12px 14px;border-radius:9px;background:#fff5e9;color:#81400c;margin-top:12px;display:none}
-.success{background:#eaf8ef;color:#176534}
-.danger{background:#fff0f0;color:#9b2020}
+    header.top-bar {
+      background: linear-gradient(135deg, var(--bleu-nuit), var(--bleu-fonce));
+      color: #ffffff;
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--orange);
+    }
 
-.item{border:1px solid #e1e8f0;border-radius:12px;padding:15px;margin:12px 0;background:#fcfdff}
-.item h3{margin:0 0 8px;color:var(--navy);font-size:18px}
-.item p{margin:5px 0;line-height:1.5}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.actions button{padding:9px 13px;font-size:13px}
-.secondary{background:var(--navy)}
-.light{background:#e9eff6;color:var(--navy)}
-.status{font-weight:700;color:#a65a00}
-.hidden{display:none}
+    .top-bar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-/* Pied de page classique avec coordonnées et adresse en bas */
-footer.site-footer{
-  background:var(--navy);
-  color:#e4edf6;
-  margin-top:34px;
-  padding:34px 18px 26px;
-  border-top:4px solid var(--gold)
-}
-.footer-grid{
-  display:grid;
-  grid-template-columns:1.2fr 1fr 1fr;
-  gap:24px;
-  padding-bottom:24px;
-  border-bottom:1px solid rgba(255,255,255,.14)
-}
-.footer-brand{
-  font-family:"Cormorant Garamond",Georgia,serif;
-  font-size:26px;
-  font-weight:700;
-  letter-spacing:2px;
-  color:var(--orange-soft);
-  margin-bottom:8px
-}
-.footer-desc{
-  margin:0;
-  font-size:13.5px;
-  line-height:1.65;
-  color:#cbd9e8
-}
-.footer-col h3{
-  margin:0 0 10px;
-  font-size:13px;
-  text-transform:uppercase;
-  letter-spacing:1.2px;
-  color:#f2d699
-}
-.footer-line{
-  display:block;
-  font-size:14px;
-  line-height:1.75;
-  color:#ffffff;
-  font-weight:500
-}
-.footer-bottom{
-  padding-top:16px;
-  text-align:center;
-  font-size:13px;
-  color:#b6c7da
-}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #ffffff;
+    }
 
-@media(max-width:820px){
-  .footer-grid{grid-template-columns:1fr}
-}
-@media(max-width:650px){
-  .grid{grid-template-columns:1fr}
-  .full{grid-column:auto}
-  .card{padding:18px}
-  header{padding:32px 16px 36px}
-}
-</style>
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-outline-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-green {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--vert);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-green:hover {
+      background: var(--vert-fonce);
+      transform: translateY(-1px);
+    }
+
+    .btn-green:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero-partner {
+      background: linear-gradient(135deg, var(--bleu-nuit), #1d4ed8);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 28px rgba(15, 41, 74, 0.14);
+    }
+
+    .pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffedd5;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero-partner h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+
+    .hero-partner p {
+      margin: 0 0 18px;
+      color: #e2e8f0;
+      max-width: 720px;
+      font-size: 15px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--carte);
+      border: 1px solid var(--bordure);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2,
+    .card h3 {
+      margin-top: 0;
+      color: var(--bleu-nuit);
+    }
+
+    .card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--texte);
+      font-size: 14.5px;
+    }
+
+    .steps-list li {
+      margin-bottom: 8px;
+    }
+
+    .cta-box {
+      background: #ffffff;
+      border: 2px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .cta-box h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: var(--bleu-nuit);
+    }
+
+    .cta-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    #candidatureSection {
+      display: none;
+      margin-top: 8px;
+    }
+
+    #candidatureSection.active {
+      display: block;
+    }
+
+    .form-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--bordure);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--texte);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--texte);
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--bleu-fonce);
+    }
+
+    .feedback {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 780px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-partner h1 {
+        font-size: 23px;
+      }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="header-top">
-      <div class="brand">REDMAS</div>
-      <div class="header-kicker">Programme de Partenariat Institutionnel &amp; Économique</div>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge">R</div>
+        <div>
+          <div class="brand-title">REDMAS</div>
+          <div class="brand-sub">Bureau d'Ifangni • Espace Partenaire</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn-outline-light">← Retour à l'accueil</a>
+        <a href="espace-client.html" class="btn-outline-light">Espace Client</a>
+      </div>
     </div>
+  </header>
 
-    <div class="hero-block">
-      <h1>REDMAS Partenaire</h1>
-      <p class="hero-motto">La solution pour l’emploi et l’autonomie.</p>
-      <p class="hero-lead">Soyez les bienvenus dans l’espace dédié aux partenaires de REDMAS. Nous réunissons des acteurs engagés — financiers, commerciaux, techniques ou sponsors — autour d’initiatives concrètes favorisant l’accès aux outils de travail, la création d’activité et l’autonomie durable.</p>
-      <p class="hero-welcome">Découvrez ci-dessous les formes de collaboration possibles, puis soumettez votre proposition en toute simplicité à notre équipe.</p>
-    </div>
+  <main class="container">
+    <section class="hero-partner">
+      <span class="pill">PARTENARIATS ÉCONOMIQUES &amp; SOCIAUX</span>
+      <h1>Construisons l'autonomie économique avec REDMAS</h1>
+      <p>
+        REDMAS accompagne l'accès progressif aux équipements professionnels et aux activités génératrices de revenus.
+        Découvrez d'abord les modalités de partenariat, puis soumettez votre candidature lorsque vous êtes prêt.
+      </p>
+      <button type="button" class="btn-green" onclick="showCandidatureForm()">
+        Remplir le formulaire de candidature
+      </button>
+    </section>
 
-    <div class="pills" aria-label="Découvrir les types de partenariat">
-      <button class="pill" type="button" data-partner="financier" aria-pressed="false">Partenaire financier</button>
-      <button class="pill" type="button" data-partner="commercial" aria-pressed="false">Partenaire commercial</button>
-      <button class="pill" type="button" data-partner="technique" aria-pressed="false">Partenaire technique</button>
-      <button class="pill" type="button" data-partner="mixte" aria-pressed="false">Partenaire mixte</button>
-    </div>
-    <div id="partnerInfo" class="partner-info" role="status" aria-live="polite"></div>
-  </div>
-</header>
+    <section class="grid-3">
+      <article class="card">
+        <h3>Apport financier &amp; matériel</h3>
+        <p>
+          Soutenez le financement d'équipements de travail, l'approvisionnement ou le développement des programmes d'insertion.
+        </p>
+      </article>
 
-<main>
-<section class="card">
-  <h2>Proposer un partenariat</h2>
-  <p class="muted">Remplissez ce formulaire. Votre proposition sera étudiée par l’équipe REDMAS. L’envoi du formulaire ne vaut pas acceptation ni engagement financier.</p>
-  <form id="applicationForm">
-    <div class="grid">
-      <div><label for="fullName">Nom et prénom / Organisation *</label><input id="fullName" required maxlength="120" autocomplete="name"></div>
-      <div><label for="phone">Téléphone *</label><input id="phone" required maxlength="30" autocomplete="tel"></div>
-      <div><label for="email">Adresse e-mail</label><input id="email" type="email" maxlength="150" autocomplete="email"></div>
-      <div><label for="location">Ville / Localité *</label><input id="location" required maxlength="100"></div>
-      <div><label for="kind">Type de partenariat *</label><select id="kind" required><option value="">Choisir…</option><option>Financier</option><option>Commercial</option><option>Technique</option><option>Mixte</option><option>Sponsor</option><option>Autre</option></select></div>
-      <div><label for="contribution">Contribution envisagée</label><select id="contribution"><option value="">Choisir…</option><option>Apport financier</option><option>Équipements / matériels</option><option>Compétences / accompagnement</option><option>Réseau commercial / clientèle</option><option>Communication / sponsoring</option><option>Autre</option></select></div>
-      <div class="full"><label for="proposal">Présentez votre proposition *</label><textarea id="proposal" required maxlength="3000" placeholder="Expliquez votre idée, votre contribution et ce que vous souhaitez construire avec REDMAS."></textarea></div>
-    </div>
-    <p style="margin:16px 0 10px"><button id="sendBtn" type="submit">Envoyer ma candidature</button></p>
-    <div id="formMessage" class="notice" role="status"></div>
-  </form>
-</section>
+      <article class="card">
+        <h3>Expertise &amp; accompagnement</h3>
+        <p>
+          Partagez vos compétences techniques, formations professionnelles, conseils de gestion ou appui opérationnel sur le terrain.
+        </p>
+      </article>
 
-<section class="card">
-  <h2>Suivi des candidatures — Administration</h2>
-  <p class="muted">Cette zone est réservée au compte administrateur REDMAS déjà connecté dans Firebase. Ouvrez d’abord la page d’administration habituelle si vous n’êtes pas connecté.</p>
-  <div id="adminState" class="muted">Vérification de la session…</div>
-  <div id="adminArea" class="hidden">
-    <div class="actions"><button id="refreshBtn" class="secondary" type="button">Actualiser les candidatures</button></div>
-    <div id="applicationsList"></div>
-  </div>
-</section>
-</main>
+      <article class="card">
+        <h3>Réseau &amp; visibilité</h3>
+        <p>
+          Collaborez sur des actions locales, la mise en relation commerciale ou le rayonnement des initiatives REDMAS.
+        </p>
+      </article>
+    </section>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
+    <section class="card" style="margin-bottom: 24px;">
+      <h2>Comment se déroule votre partenariat ?</h2>
+      <ol class="steps-list">
+        <li><strong>Soumission de candidature :</strong> vous renseignez vos coordonnées, votre type de partenariat et votre proposition.</li>
+        <li><strong>Étude du dossier :</strong> l'équipe REDMAS examine votre demande depuis le tableau de bord administratif.</li>
+        <li><strong>Validation &amp; convention :</strong> une fois accepté, votre profil passe au suivi des partenaires validés avec convention et suivi des contributions.</li>
+      </ol>
+    </section>
+
+    <section class="cta-box">
       <div>
-        <div class="footer-brand">REDMAS</div>
-        <p class="footer-desc">Construisons ensemble des solutions concrètes pour l’emploi, l’autonomie et le développement des activités locales.</p>
+        <h2>Prêt à proposer un partenariat ?</h2>
+        <p>Cliquez ci-contre pour afficher le formulaire de candidature et transmettre votre dossier.</p>
       </div>
-      <div class="footer-col">
-        <h3>Téléphones</h3>
-        <span class="footer-line">+229 01 69 10 83 43</span>
-        <span class="footer-line">+229 01 96 15 97 68</span>
-        <span class="footer-line">+229 01 97 07 43 61</span>
-        <span class="footer-line">+229 01 54 26 00 50</span>
+      <button type="button" class="btn-green" onclick="showCandidatureForm()">
+        Accéder au formulaire
+      </button>
+    </section>
+
+    <section id="candidatureSection" class="card" aria-labelledby="formTitle">
+      <div class="form-header">
+        <div>
+          <h2 id="formTitle" style="margin: 0 0 4px;">Formulaire de candidature partenaire</h2>
+          <p style="margin: 0; color: var(--muted); font-size: 13.5px;">
+            Les champs marqués d'un astérisque (*) sont obligatoires.
+          </p>
+        </div>
+        <button type="button" class="btn-secondary" onclick="hideCandidatureForm()">
+          Masquer le formulaire
+        </button>
       </div>
-      <div class="footer-col">
-        <h3>Bureau d’Ifangni</h3>
-        <span class="footer-line">Nouveau marché d’Ifangni</span>
-        <span class="footer-line">Vers Ita Soumba</span>
-        <span class="footer-line">Boutique Afa Ridwane</span>
-      </div>
-    </div>
-    <div class="footer-bottom">REDMAS — La solution pour l’emploi et l’autonomie</div>
-  </div>
-</footer>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, updateDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+      <form id="partnerApplyForm" class="form-grid">
+        <div class="field">
+          <label for="partNom">Nom complet ou organisation *</label>
+          <input type="text" id="partNom" name="nom" required placeholder="Ex. Koffi Jean / Atelier Soleil" />
+        </div>
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
-  authDomain: "le-client.firebaseapp.com",
-  projectId: "le-client",
-  storageBucket: "le-client.firebasestorage.app",
-  messagingSenderId: "1075520004944",
-  appId: "1:1075520004944:web:46f84532b6860255d88255",
-  measurementId: "G-WCDPBZM3VD"
-};
-const ADMIN_UID = "DnYLPOi8nwOkR5gvdjxpxY3XWRj1";
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const $ = id => document.getElementById(id);
-const form = $("applicationForm");
-const message = $("formMessage");
+        <div class="field">
+          <label for="partTelephone">Téléphone / WhatsApp *</label>
+          <input type="tel" id="partTelephone" name="telephone" required placeholder="Ex. +229 01 90 00 00 00" />
+        </div>
 
-// Chaque bouton présente sa définition et sélectionne le type correspondant dans le formulaire.
-const partnerDefinitions = {
-  financier: { title: "Partenaire financier", text: "Apporte des ressources financières pour permettre à REDMAS d’acquérir des équipements professionnels ou de développer ses activités. Les modalités, la durée, les risques et le partage éventuel des bénéfices doivent être définis dans une convention écrite. Aucun rendement n’est garanti par cette présentation." , value: "Financier"},
-  commercial: { title: "Partenaire commercial", text: "Contribue au développement des activités de REDMAS grâce à son réseau, à la mise en relation avec des clients, à la prospection, à la distribution ou à des opportunités commerciales. Les missions et éventuelles commissions sont convenues à l’avance.", value: "Commercial"},
-  technique: { title: "Partenaire technique", text: "Met à disposition des compétences, des services, une expertise, de la formation, de la maintenance ou un accompagnement technique utile au fonctionnement et à la qualité des services REDMAS. Les responsabilités et livrables sont précisés dans un accord.", value: "Technique"},
-  mixte: { title: "Partenaire mixte", text: "Associe plusieurs formes de contribution, par exemple un apport financier accompagné d’un soutien technique ou commercial. La convention précise séparément chaque contribution, les responsabilités, la durée et les conditions de collaboration.", value: "Mixte"}
-};
-document.querySelectorAll("[data-partner]").forEach(button => {
-  button.addEventListener("click", () => {
-    const definition = partnerDefinitions[button.dataset.partner];
-    document.querySelectorAll("[data-partner]").forEach(other => other.setAttribute("aria-pressed", String(other === button)));
-    $("partnerInfo").innerHTML = `<strong>${definition.title}</strong>${definition.text}`;
-    $("partnerInfo").classList.add("visible");
-    $("kind").value = definition.value;
-  });
-});
+        <div class="field">
+          <label for="partEmail">E-mail (optionnel)</label>
+          <input type="email" id="partEmail" name="email" placeholder="exemple@domaine.com" />
+        </div>
 
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = $("sendBtn");
-  button.disabled = true;
-  message.style.display = "block";
-  message.className = "notice";
-  message.textContent = "Envoi en cours…";
-  const data = {
-    nom: $("fullName").value.trim(),
-    telephone: $("phone").value.trim(),
-    email: $("email").value.trim(),
-    localite: $("location").value.trim(),
-    type: $("kind").value,
-    contribution: $("contribution").value,
-    proposition: $("proposal").value.trim(),
-    statut: "En attente",
-    dateCreation: serverTimestamp()
-  };
-  try {
-    await addDoc(collection(db, "partenaires"), data);
-    form.reset();
-    message.className = "notice success";
-    message.textContent = "Votre candidature a bien été transmise à REDMAS. Merci pour votre intérêt.";
-  } catch (error) {
-    console.error(error);
-    message.className = "notice danger";
-    message.textContent = "L’envoi a échoué. Vérifiez les règles de sécurité Firestore et réessayez. (" + error.code + ")";
-  } finally {
-    button.disabled = false;
-  }
-});
+        <div class="field">
+          <label for="partLocalite">Localité / Ville *</label>
+          <input type="text" id="partLocalite" name="localite" required placeholder="Ex. Ifangni, Porto-Novo..." />
+        </div>
 
-function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-async function loadApplications() {
-  const list = $("applicationsList");
-  list.textContent = "Chargement…";
-  try {
-    const snap = await getDocs(query(collection(db, "partenaires"), orderBy("dateCreation", "desc")));
-    if (snap.empty) { list.innerHTML = '<p class="muted">Aucune candidature pour le moment.</p>'; return; }
-    list.innerHTML = "";
-    snap.forEach(entry => {
-      const d = entry.data();
-      const item = document.createElement("article");
-      item.className = "item";
-      item.innerHTML = `
-        <h3>${safe(d.nom)}</h3>
-        <p><b>Type :</b> ${safe(d.type)} · <b>Statut :</b> <span class="status">${safe(d.statut || "En attente")}</span></p>
-        <p><b>Téléphone :</b> ${safe(d.telephone)} · <b>E-mail :</b> ${safe(d.email || "Non renseigné")}</p>
-        <p><b>Localité :</b> ${safe(d.localite)} · <b>Contribution :</b> ${safe(d.contribution || "Non précisée")}</p>
-        <p><b>Proposition :</b><br>${safe(d.proposition).replace(/\n/g,"<br>")}</p>
-        <div class="actions">
-          <button type="button" data-id="${entry.id}" data-status="À étudier" class="light">À étudier</button>
-          <button type="button" data-id="${entry.id}" data-status="Acceptée">Accepter</button>
-          <button type="button" data-id="${entry.id}" data-status="Refusée" class="secondary">Refuser</button>
-        </div>`;
-      list.appendChild(item);
+        <div class="field full">
+          <label for="partType">Type de partenariat *</label>
+          <select id="partType" name="type" required>
+            <option value="">-- Choisir un type --</option>
+            <option value="Apport financier / investissement">Apport financier / investissement</option>
+            <option value="Fourniture d'équipements / matériels">Fourniture d'équipements / matériels</option>
+            <option value="Accompagnement / formation / expertise">Accompagnement / formation / expertise</option>
+            <option value="Apport commercial / réseau / distribution">Apport commercial / réseau / distribution</option>
+            <option value="Sponsoring / visibilité / communication">Sponsoring / visibilité / communication</option>
+            <option value="Autre partenariat">Autre partenariat</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="partContribution">Contribution envisagée (montant, matériel ou appui)</label>
+          <input type="text" id="partContribution" name="contribution" placeholder="Ex. 200 000 FCFA, machines, formations..." />
+        </div>
+
+        <div class="field full">
+          <label for="partProposition">Présentation de votre proposition *</label>
+          <textarea id="partProposition" name="proposition" rows="4" required placeholder="Décrivez comment vous souhaitez collaborer avec REDMAS..."></textarea>
+        </div>
+
+        <div id="partnerApplyFeedback" class="feedback full" role="status"></div>
+
+        <div class="form-actions full">
+          <button type="button" class="btn-secondary" onclick="hideCandidatureForm()">Annuler</button>
+          <button type="submit" id="partnerApplySubmitBtn" class="btn-green">
+            Envoyer ma candidature
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { db } from "./firebase.js";
+    import {
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const candidatureSection = document.getElementById("candidatureSection");
+    const form = document.getElementById("partnerApplyForm");
+    const feedback = document.getElementById("partnerApplyFeedback");
+    const submitBtn = document.getElementById("partnerApplySubmitBtn");
+
+    function setFeedback(message, type) {
+      if (!feedback) return;
+      feedback.textContent = message;
+      feedback.className = "feedback full show " + type;
+    }
+
+    function clearFeedback() {
+      if (!feedback) return;
+      feedback.textContent = "";
+      feedback.className = "feedback full";
+    }
+
+    window.showCandidatureForm = function () {
+      if (!candidatureSection) return;
+      candidatureSection.classList.add("active");
+      candidatureSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => document.getElementById("partNom")?.focus(), 200);
+    };
+
+    window.hideCandidatureForm = function () {
+      if (!candidatureSection) return;
+      candidatureSection.classList.remove("active");
+    };
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearFeedback();
+
+      const nom = document.getElementById("partNom").value.trim();
+      const telephone = document.getElementById("partTelephone").value.trim();
+      const email = document.getElementById("partEmail").value.trim();
+      const localite = document.getElementById("partLocalite").value.trim();
+      const type = document.getElementById("partType").value.trim();
+      const contribution = document.getElementById("partContribution").value.trim();
+      const proposition = document.getElementById("partProposition").value.trim();
+
+      if (!nom || !telephone || !localite || !type || !proposition) {
+        setFeedback("Veuillez renseigner tous les champs obligatoires (*).", "error");
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        await addDoc(collection(db, "partenaires"), {
+          nom,
+          telephone,
+          email,
+          localite,
+          type,
+          contribution,
+          proposition,
+          statut: "En attente",
+          dateCreation: serverTimestamp(),
+          dateMiseAJour: serverTimestamp()
+        });
+
+        form.reset();
+        setFeedback(
+          "Votre candidature a bien été enregistrée. Notre équipe l'examinera prochainement.",
+          "success"
+        );
+      } catch (err) {
+        console.error("Erreur envoi candidature partenaire :", err);
+        setFeedback(
+          "Impossible d'envoyer la candidature pour le moment. Réessayez plus tard.",
+          "error"
+        );
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
-    list.querySelectorAll("button[data-id]").forEach(button => {
-      button.addEventListener("click", async () => {
-        button.disabled = true;
-        try {
-          await updateDoc(doc(db, "partenaires", button.dataset.id), {
-            statut: button.dataset.status,
-            dateMiseAJour: serverTimestamp()
-          });
-          await loadApplications();
-        } catch (error) {
-          alert("Modification impossible : " + error.code + ". Vérifiez les règles Firestore.");
-          button.disabled = false;
-        }
-      });
-    });
-  } catch (error) {
-    console.error(error);
-    list.textContent = "Impossible de charger les candidatures. Vérifiez les règles Firestore (" + error.code + ").";
-  }
-}
-onAuthStateChanged(auth, user => {
-  if (user && user.uid === ADMIN_UID) {
-    $("adminState").textContent = "Session administrateur reconnue.";
-    $("adminArea").classList.remove("hidden");
-    loadApplications();
-  } else {
-    $("adminState").textContent = user
-      ? "Vous êtes connecté, mais ce compte n’a pas accès à la gestion des partenaires."
-      : "Aucun administrateur connecté. Connectez-vous sur la page admin REDMAS, puis revenez ici.";
-  }
-});
-$("refreshBtn").addEventListener("click", loadApplications);
-</script>
+  </script>
 </body>
 </html>
