@@ -308,6 +308,65 @@ tr.contrat-termine td:last-child{
 .toast.error{background:#991b1b}
 .loading{text-align:center;color:var(--muted);padding:25px}
 
+/* === GESTION DES PARTENAIRES === */
+.gp-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  flex-wrap:wrap;gap:12px;margin-bottom:16px;
+}
+.gp-header h2{margin-bottom:4px}
+.gp-toolbar{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:10px;padding:12px;
+  background:#f8fafc;border:1px solid var(--border);
+  border-radius:12px;margin-bottom:14px;
+}
+#gpSearchInput{
+  max-width:260px;padding:8px 12px;border-radius:9px;
+  border:1px solid #cbd5e1;font-size:13.5px;
+  color:var(--text);background:white;outline:none;
+}
+#gpSearchInput:focus{
+  border-color:var(--navy);
+  box-shadow:0 0 0 3px rgba(15,35,61,.08);
+}
+.gp-stats{
+  display:flex;gap:8px;flex-wrap:wrap;
+  margin-bottom:14px;font-size:12.5px;font-weight:700;color:var(--navy);
+}
+.gp-stat{
+  background:#eff6ff;padding:5px 10px;border-radius:8px;
+}
+.gp-notice{
+  padding:11px 14px;border-radius:10px;font-size:13px;font-weight:600;
+  margin-bottom:12px;display:none;
+}
+.gp-notice.show{display:block}
+.gp-notice.success{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.gp-notice.danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.gp-item{
+  border:1px solid var(--border);border-radius:14px;
+  padding:16px;margin-bottom:12px;background:#fcfdff;
+}
+.gp-item-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:10px;flex-wrap:wrap;margin-bottom:8px;
+}
+.gp-item h3{font-size:16px;font-weight:800;color:var(--navy)}
+.gp-status-badge{
+  font-size:12px;font-weight:700;padding:4px 10px;
+  border-radius:20px;background:#fff7ed;color:#9a3412;
+}
+.gp-status-badge.acceptee{background:#ecfdf5;color:#047857}
+.gp-status-badge.refusee{background:#fef2f2;color:#b91c1c}
+.gp-status-badge.etude{background:#eff6ff;color:var(--navy)}
+.gp-meta{font-size:13px;color:var(--text);margin:4px 0}
+.gp-proposal{
+  margin-top:8px;padding:10px 12px;border-radius:10px;
+  background:#f8fafc;border:1px solid #eef2f6;
+  font-size:13.5px;color:var(--text);line-height:1.5;
+}
+.gp-item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
 .modal-bg{
   display:none;position:fixed;inset:0;background:rgba(15,35,61,.55);
   place-items:center;padding:16px;z-index:200;
@@ -543,7 +602,7 @@ tr.contrat-termine td:last-child{
           <button type="button" class="filter-btn active" id="filterAllBtn">Tous</button>
           <button type="button" class="filter-btn" id="filterOverdueBtn">En retard</button>
           <button type="button" class="filter-btn" id="filterNeverLoggedBtn">Jamais connecté</button>
-        </div>
+     </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -564,6 +623,33 @@ tr.contrat-termine td:last-child{
     </section>
 
   </div>
+
+  <section id="gestionPartenairesSection" class="card" style="margin-top:24px">
+    <div class="gp-header">
+      <div>
+        <h2>Gestion des partenaires</h2>
+        <p style="font-size:13.5px;color:var(--muted)">
+          Consultez les candidatures reçues depuis l'Espace Partenaires et mettez à jour leur statut.
+        </p>
+      </div>
+      <button type="button" class="btn btn-light" id="gpRefreshBtn">Actualiser</button>
+    </div>
+
+    <div class="gp-toolbar">
+      <div class="filter-group" role="group" aria-label="Filtrer les candidatures partenaires">
+        <button type="button" class="filter-btn active" data-gp-filter="Tous">Tous</button>
+        <button type="button" class="filter-btn" data-gp-filter="En attente">En attente</button>
+        <button type="button" class="filter-btn" data-gp-filter="À étudier">À étudier</button>
+        <button type="button" class="filter-btn" data-gp-filter="Acceptée">Acceptée</button>
+        <button type="button" class="filter-btn" data-gp-filter="Refusée">Refusée</button>
+      </div>
+      <input type="search" id="gpSearchInput" placeholder="Rechercher nom, ville, type...">
+    </div>
+
+    <div id="gpStats" class="gp-stats"></div>
+    <div id="gpNotice" class="gp-notice" role="status"></div>
+    <div id="gpList"><p class="empty-state">En attente de connexion...</p></div>
+  </section>
 
   <section class="card" style="margin-top:24px">
     <h2>Collaborateurs REDMAS</h2>
@@ -588,7 +674,7 @@ tr.contrat-termine td:last-child{
       </div>
       <span style="background:rgba(16,185,129,.12);color:#047857;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px">PAYÉ</span>
     </div>
-    <div id="adminReceiptBody" class="tabular"></div>
+<div id="adminReceiptBody" class="tabular"></div>
     <div class="receipt-actions" style="display:flex;gap:10px;margin-top:20px">
       <button type="button" class="btn btn-orange" style="flex:1" onclick="window.print()">Imprimer / PDF</button>
       <button type="button" class="btn btn-light" onclick="document.getElementById('adminReceiptModal').classList.remove('open')">Fermer</button>
@@ -616,10 +702,14 @@ import {
 } from "./firebase.js";
 
 import {
-  onSnapshot
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const COLLECTION_NAME = "clients";
+const PARTNERS_COLLECTION = "partenaires";
 
 let dossiers = {};
 let editingCode = null;
@@ -627,6 +717,10 @@ let toastTimer = null;
 let unsubscribeClients = null;
 let currentUser = null;
 let filterMode = "all";
+
+let partenairesItems = [];
+let gpActiveFilter = "Tous";
+let gpSearchTerm = "";
 
 const $ = id => document.getElementById(id);
 
@@ -787,8 +881,7 @@ function getMissedInfo(data) {
     missedAmount: missedWeeks * weekly
   };
 }
-
-function updateSummaryBox() {
+  function updateSummaryBox() {
   const weeks = Number($("durationWeeks").value) || 32;
   const total = Number($("totalAmount").value) || 0;
   const weekly = Number($("weeklyAmount").value) || 0;
@@ -948,9 +1041,8 @@ function openBalanceReceipt(code) {
     amount: Number(item.totalAmount) || 0,
     recordedBy: "Clôture de contrat (100%)"
   });
-}
-
-async function archiveCompletedDossier(code) {
+  }
+  async function archiveCompletedDossier(code) {
   const item = dossiers[code];
   if (!item || !currentUser) return;
   try {
@@ -1003,8 +1095,7 @@ async function recordPayment(code, amount, payDateISO, mode) {
     updatedBy: currentUser.email || "",
     updatedAt: new Date().toISOString()
   });
-
-  showToast(`Paiement enregistré (${receipt.ref}).`);
+showToast(`Paiement enregistré (${receipt.ref}).`);
   openAdminReceipt(item, receipt);
 }
 
@@ -1081,6 +1172,126 @@ async function removeDossier(code) {
   } catch (err) {
     console.error(err);
     showToast("Suppression refusée : " + err.message, true);
+  }
+}
+
+/* === GESTION DES PARTENAIRES (ADMIN) === */
+function gpShowNotice(msg, type = "") {
+  const box = $("gpNotice");
+  if (!box) return;
+  box.textContent = msg;
+  box.className = "gp-notice show" + (type ? " " + type : "");
+}
+
+function gpStatusClass(status) {
+  if (status === "Acceptée") return "acceptee";
+  if (status === "Refusée") return "refusee";
+  if (status === "À étudier") return "etude";
+  return "";
+}
+
+function gpRenderStats() {
+  const statsEl = $("gpStats");
+  if (!statsEl) return;
+  const counts = { "En attente": 0, "À étudier": 0, "Acceptée": 0, "Refusée": 0 };
+  partenairesItems.forEach(({ data }) => {
+    const st = data.statut || "En attente";
+    if (counts[st] !== undefined) counts[st]++;
+  });
+  statsEl.innerHTML = `
+    <span class="gp-stat">Total : ${partenairesItems.length}</span>
+    <span class="gp-stat">En attente : ${counts["En attente"]}</span>
+    <span class="gp-stat">À étudier : ${counts["À étudier"]}</span>
+    <span class="gp-stat">Acceptées : ${counts["Acceptée"]}</span>
+    <span class="gp-stat">Refusées : ${counts["Refusée"]}</span>
+  `;
+}
+
+function gpRenderList() {
+  const listEl = $("gpList");
+  if (!listEl) return;
+  gpRenderStats();
+
+  const q = gpSearchTerm.trim().toLowerCase();
+  const filtered = partenairesItems.filter(({ data: d }) => {
+    const st = d.statut || "En attente";
+    const matchStatus = gpActiveFilter === "Tous" || st === gpActiveFilter;
+    const hay = `${d.nom || ""} ${d.localite || ""} ${d.type || ""} ${d.telephone || ""} ${d.contribution || ""}`.toLowerCase();
+    const matchSearch = !q || hay.includes(q);
+    return matchStatus && matchSearch;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<p class="empty-state">Aucune candidature partenaire trouvée pour ce filtre.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(({ id, data: d }) => {
+    const st = d.statut || "En attente";
+    return `
+      <article class="gp-item">
+        <div class="gp-item-top">
+          <h3>${escapeHTML(d.nom)}</h3>
+          <span class="gp-status-badge ${gpStatusClass(st)}">${escapeHTML(st)}</span>
+        </div>
+        <p class="gp-meta"><strong>Type :</strong> ${escapeHTML(d.type || "-")} · <strong>Contribution :</strong> ${escapeHTML(d.contribution || "Non précisée")}</p>
+        <p class="gp-meta"><strong>Téléphone :</strong> ${escapeHTML(d.telephone || "-")} · <strong>E-mail :</strong> ${escapeHTML(d.email || "Non renseigné")} · <strong>Localité :</strong> ${escapeHTML(d.localite || "-")}</p>
+        <div class="gp-proposal"><strong>Proposition :</strong><br>${escapeHTML(d.proposition || "").replace(/\n/g, "<br>")}</div>
+        <div class="gp-item-actions">
+          <button type="button" class="btn btn-light" style="padding:7px 12px;font-size:12px" data-gp-id="${escapeHTML(id)}" data-gp-status="À étudier">À étudier</button>
+          <button type="button" class="btn btn-green" style="padding:7px 12px;font-size:12px" data-gp-id="${escapeHTML(id)}" data-gp-status="Acceptée">Accepter</button>
+          <button type="button" class="btn btn-danger" style="padding:7px 12px;font-size:12px" data-gp-id="${escapeHTML(id)}" data-gp-status="Refusée">Refuser</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  listEl.querySelectorAll("button[data-gp-id]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!currentUser) {
+        gpShowNotice("Connectez-vous d'abord.", "danger");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await updateDoc(doc(db, PARTNERS_COLLECTION, btn.dataset.gpId), {
+          statut: btn.dataset.gpStatus,
+          dateMiseAJour: serverTimestamp(),
+          updatedBy: currentUser.email || ""
+        });
+        gpShowNotice(`Candidature marquée comme « ${btn.dataset.gpStatus} ».`, "success");
+        await loadPartenaires();
+      } catch (err) {
+        console.error(err);
+        gpShowNotice("Mise à jour impossible : " + (err.code || err.message), "danger");
+        btn.disabled = false;
+      }
+    });
+  });
+  }
+  async function loadPartenaires() {
+  const listEl = $("gpList");
+  const refreshBtn = $("gpRefreshBtn");
+  if (!listEl) return;
+  if (refreshBtn) refreshBtn.disabled = true;
+  listEl.innerHTML = `<p class="loading">Chargement des candidatures partenaires...</p>`;
+
+  try {
+    let snap;
+    try {
+      snap = await getDocs(query(collection(db, PARTNERS_COLLECTION), orderBy("dateCreation", "desc")));
+    } catch (_) {
+      snap = await getDocs(collection(db, PARTNERS_COLLECTION));
+    }
+    partenairesItems = [];
+    snap.forEach(docSnap => partenairesItems.push({ id: docSnap.id, data: docSnap.data() }));
+    gpRenderList();
+  } catch (err) {
+    console.error(err);
+    listEl.innerHTML = `<p class="empty-state">Impossible de charger les candidatures (${escapeHTML(err.code || err.message)}).</p>`;
+    gpShowNotice("Vérifiez les règles Firestore pour la collection partenaires.", "danger");
+  } finally {
+    if (refreshBtn) refreshBtn.disabled = false;
   }
 }
 
@@ -1457,6 +1668,21 @@ $("encaissementForm").addEventListener("submit", async e => {
   }
 });
 
+document.querySelectorAll("[data-gp-filter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    gpActiveFilter = btn.dataset.gpFilter;
+    document.querySelectorAll("[data-gp-filter]").forEach(b => b.classList.toggle("active", b === btn));
+    gpRenderList();
+  });
+});
+
+$("gpSearchInput").addEventListener("input", e => {
+  gpSearchTerm = e.target.value;
+  gpRenderList();
+});
+
+$("gpRefreshBtn").addEventListener("click", loadPartenaires);
+
 $("collabForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (!currentUser) {
@@ -1482,8 +1708,7 @@ $("collabForm").addEventListener("submit", async e => {
     showToast("Erreur ajout collaborateur : " + err.message, true);
   }
 });
-
-$("loginForm").addEventListener("submit", async e => {
+  $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const email = $("collabEmail").value.trim();
   const password = $("collabPassword").value;
@@ -1531,6 +1756,7 @@ onAuthStateChanged(auth, user => {
     $("collabBadge").textContent = user.email || "Collaborateur";
     resetForm();
     startFirestoreListener();
+    loadPartenaires();
     loadCollaborators();
   } else {
     if (unsubscribeClients) {
@@ -1538,6 +1764,7 @@ onAuthStateChanged(auth, user => {
       unsubscribeClients = null;
     }
     dossiers = {};
+    partenairesItems = [];
     $("adminApp").classList.add("hidden");
     $("authSection").classList.remove("hidden");
     $("logoutCollabBtn").classList.add("hidden");
@@ -1547,3 +1774,4 @@ onAuthStateChanged(auth, user => {
 </script>
 </body>
 </html>
+  
