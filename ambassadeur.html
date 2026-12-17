@@ -653,7 +653,7 @@
     const badge = document.getElementById("dash-badge");
     const privBox = document.getElementById("dash-privileges");
 
-if (!data.autorise) {
+    if (!data.autorise) {
       badge.className = "badge badge-attente";
       badge.textContent = "⏳ Candidature envoyée (En attente de validation Admin)";
       privBox.className = "info-card privilege-standard";
@@ -805,7 +805,7 @@ Répondez-moi ici pour en savoir plus !`;
           telephone: "-",
           email: cred.user.email || email,
           codeOtp: "-",
-          const codeAmbassadeur = "AMB/RED-" + Math.floor(1000 + Math.random() * 9000);
+          codeAmbassadeur: "AMB/RED-" + Math.floor(1000 + Math.random() * 9000),
           autorise: false,
           typeStatut: "non_officiel",
           noteAdmin: "",
@@ -949,4 +949,3 @@ Répondez-moi ici pour en savoir plus !`;
 </script>
 </body>
 </html>
-
