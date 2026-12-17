@@ -749,7 +749,7 @@ Répondez-moi ici pour en savoir plus !`;
 
     try {
       const userCred = await createUserWithEmailAndPassword(auth, email, password);
-      const codeAmbassadeur = "RED-" + Math.floor(1000 + Math.random() * 9000);
+      const codeAmbassadeur = "AMB/RED-" + Math.floor(1000 + Math.random() * 9000);
 
       const profil = {
         uid: userCred.user.uid,
@@ -805,7 +805,7 @@ Répondez-moi ici pour en savoir plus !`;
           telephone: "-",
           email: cred.user.email || email,
           codeOtp: "-",
-          codeAmbassadeur: "RED-" + Math.floor(1000 + Math.random() * 9000),
+          const codeAmbassadeur = "AMB/RED-" + Math.floor(1000 + Math.random() * 9000);
           autorise: false,
           typeStatut: "non_officiel",
           noteAdmin: "",
