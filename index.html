@@ -1701,6 +1701,93 @@ function closeMenu() {
       if (submitBtn) submitBtn.disabled = false;
     }
   });
+    let derniereQuestionVisiteur = "";
+
+  function reponseRedmasLocale(question) {
+    const q = (question || "").toLowerCase();
+
+    if (q.includes("moto") || q.includes("couture") || q.includes("machine") || q.includes("moulin") || q.includes("motopompe") || q.includes("equip") || q.includes("matériel") || q.includes("materiel")) {
+      return "REDMAS facilite l'accès à des équipements professionnels (motos, machines à coudre, moulins à condiments, motopompes et autres selon disponibilité) avec paiement progressif selon contrat.";
+    }
+    if (q.includes("bureau") || q.includes("ifangni") || q.includes("adresse") || q.includes("où") || q.includes("ou ")) {
+      return "Le bureau d'accueil REDMAS est situé à Ifangni (Bénin). Laissez votre nom et votre numéro WhatsApp ci-dessous pour être contacté(e) par un conseiller.";
+    }
+    if (q.includes("ambassadeur") || q.includes("code") || q.includes("parrain") || q.includes("inscri")) {
+      return "Vous pouvez postuler dans l'espace Ambassadeur REDMAS pour recevoir votre code (format AMB/RED-XXXX) et partager l'opportunité autour de vous.";
+    }
+    if (q.includes("paiement") || q.includes("tranche") || q.includes("échelon") || q.includes("echelon") || q.includes("prix") || q.includes("combien")) {
+      return "Le règlement est échelonné selon un échéancier contractuel clair. Les montants exacts sont confirmés lors de l'étude de votre dossier. Laissez votre WhatsApp ci-dessous pour qu'un conseiller vous réponde.";
+    }
+    return "Merci pour votre message ! Je suis l'assistant automatique REDMAS. Un responsable ou un ambassadeur vous répondra dès sa reconnexion. Indiquez l'équipement souhaité et laissez votre numéro WhatsApp ci-dessous.";
+  }
+
+  window.envoyerQuestionRedmasAI = async function() {
+    const input = document.getElementById("redmas-ai-input");
+    const log = document.getElementById("redmas-ai-log");
+    if (!input || !log) return;
+
+    const texte = input.value.trim();
+    if (!texte) return;
+
+    derniereQuestionVisiteur = texte;
+    const texteSafe = texte.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const rep = reponseRedmasLocale(texte);
+
+    log.innerHTML += `<div style="margin-top:8px;"><strong>Vous :</strong> ${texteSafe}</div>`;
+    log.innerHTML += `<div style="margin-top:4px;color:#14532d;"><strong>Assistant :</strong> ${rep}</div>`;
+    input.value = "";
+    log.scrollTop = log.scrollHeight;
+
+    try {
+      await addDoc(collection(db, "assistant_leads"), {
+        question: texte,
+        reponseAuto: rep,
+        nom: "",
+        telephone: "",
+        type: "question",
+        traite: false,
+        createdAt: serverTimestamp()
+      });
+    } catch (err) {
+      console.error("Assistant REDMAS (log) :", err);
+    }
+  };
+
+  window.enregistrerDemandeRappelRedmas = async function() {
+    const nomInput = document.getElementById("redmas-lead-nom");
+    const telInput = document.getElementById("redmas-lead-tel");
+    const status = document.getElementById("redmas-lead-status");
+
+    const nom = (nomInput?.value || "").trim();
+    const telephone = (telInput?.value || "").trim();
+
+    if (!telephone) {
+      status.style.color = "#dc2626";
+      status.textContent = "Veuillez saisir votre numéro WhatsApp.";
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "assistant_leads"), {
+        question: derniereQuestionVisiteur || "Demande de rappel",
+        reponseAuto: "",
+        nom: nom || "Visiteur",
+        telephone,
+        type: "rappel",
+        traite: false,
+        createdAt: serverTimestamp()
+      });
+
+      status.style.color = "#16a34a";
+      status.textContent = "Merci ! Votre demande a bien été enregistrée. Notre équipe vous contactera sur WhatsApp.";
+      if (nomInput) nomInput.value = "";
+      if (telInput) telInput.value = "";
+    } catch (err) {
+      status.style.color = "#dc2626";
+      status.textContent = "Erreur d'enregistrement : " + err.message;
+    }
+  };
+
 </script>
 
 <script>
@@ -1712,6 +1799,36 @@ function closeMenu() {
     });
   }
 </script>
+<!-- ASSISTANT D'ACCUEIL REDMAS 24H/24 -->
+<div id="redmas-ai-widget" style="max-width:540px;margin:20px auto;border:1px solid #cbd5e1;border-radius:14px;padding:16px;background:#ffffff;font-family:Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+  <div style="font-weight:bold;color:#14532d;font-size:15px;margin-bottom:8px;">
+    🤖 Assistant REDMAS (Réponse automatique 24h/24)
+  </div>
+
+  <div id="redmas-ai-log" style="max-height:220px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;font-size:13px;line-height:1.45;">
+    <div><strong>Assistant :</strong> Bonjour ! Je peux vous renseigner sur les équipements REDMAS, le paiement échelonné, le bureau d'Ifangni ou le programme Ambassadeur.</div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-top:10px;">
+    <input id="redmas-ai-input" type="text" placeholder="Posez votre question..." style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+    <button type="button" onclick="envoyerQuestionRedmasAI()" style="padding:10px 14px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">
+      Envoyer
+    </button>
+  </div>
+
+  <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:12px;color:#475569;">
+    <strong>Besoin d'être rappelé(e) ?</strong> Laissez votre WhatsApp :
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+      <input id="redmas-lead-nom" type="text" placeholder="Votre nom" style="flex:1;min-width:110px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" />
+      <input id="redmas-lead-tel" type="tel" placeholder="N° WhatsApp" style="flex:1;min-width:120px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" />
+      <button type="button" onclick="enregistrerDemandeRappelRedmas()" style="padding:8px 12px;background:#0f233d;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">
+        Être rappelé
+      </button>
+    </div>
+    <div id="redmas-lead-status" style="margin-top:6px;font-weight:bold;"></div>
+  </div>
+</div>
+
 </body>
 </html>
 
