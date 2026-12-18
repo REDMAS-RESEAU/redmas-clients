@@ -150,6 +150,40 @@
     }
     .btn-whatsapp:hover { background: #1ebe57; }
 
+    .social-share-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-facebook {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px;
+      background: #1877F2;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-facebook:hover { background: #1565d8; }
+
+    .btn-instagram {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px;
+      background: #E1306C;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-instagram:hover { background: #c2255b; }
+
     .btn-gray {
       width: 100%;
       padding: 10px;
@@ -389,6 +423,15 @@
       <button type="button" class="btn-whatsapp" onclick="partagerSurWhatsApp()">
         📲 Partager sur WhatsApp (Mes contacts)
       </button>
+
+      <div class="social-share-row">
+        <button type="button" class="btn-facebook" onclick="partagerSurFacebook()">
+          📘 Facebook
+        </button>
+        <button type="button" class="btn-instagram" onclick="partagerSurInstagram()">
+          📸 Instagram
+        </button>
+      </div>
 
       <button type="button" class="btn-gray" onclick="deconnexionAmb()">Se déconnecter</button>
     </div>
@@ -630,7 +673,7 @@
     const secAmb = document.getElementById("section-ambassadeur");
     const secAdm = document.getElementById("section-admin");
 
-    if (secAmb) {
+  if (secAmb) {
       secAmb.classList.remove("hidden");
       secAmb.style.setProperty("display", "block", "important");
     }
@@ -703,25 +746,51 @@
       }
     }
 
-    const titreAmbassadeur = data.typeStatut === "officiel"
-      ? "Ambassadeur Officiel REDMAS"
-      : "Ambassadeur REDMAS";
+    const nomAmbassadeur = (data.nom || "Ambassadeur").trim();
+    const codeAmb = (data.codeAmbassadeur || "AMB/RED-0000").trim();
+    const telBrut = (data.telephone || "").trim();
+    const telAffichage = (!telBrut || telBrut === "-")
+      ? "À compléter (non renseigné lors de l'inscription)"
+      : telBrut;
 
     texteWhatsApp =
-`🌟 *OPPORTUNITÉ D'ÉQUIPEMENT AVEC REDMAS* 🌟
+`🌟 OPPORTUNITÉ D'ÉQUIPEMENT PROFESSIONNEL AVEC REDMAS ! 🌟
 
-Bonjour ! Avec *REDMAS* (Réseau d'Espace de Développement à la Solution face au Chômage de Masse), obtenez vos équipements de travail (motos, machines, matériel professionnel...) et payez petit à petit en toute tranquillité.
+Vous avez un projet d'activité ou souhaitez développer votre activité actuelle, mais vous ne disposez pas immédiatement des moyens nécessaires pour acheter vos équipements ?
 
-✅ Paiement échelonné flexible
-✅ Accompagnement sérieux et transparent
-✅ Bureau basé à Ifangni
+REDMAS vous accompagne !
 
-👉 *Pour toute information ou inscription, contactez-moi directement :*
-👤 ${data.nom || "Ambassadeur"} (${titreAmbassadeur})
-🔑 Code Ambassadeur : *${data.codeAmbassadeur || "RED-0000"}*
-📞 Téléphone : *${data.telephone || "-"}*
+Grâce à notre programme d'accès aux équipements professionnels, vous pouvez obtenir le matériel nécessaire à votre activité et régler progressivement selon les modalités prévues dans votre contrat.
 
-Répondez-moi ici pour en savoir plus !`;
+🛠️ QUELS ÉQUIPEMENTS SONT ACCESSIBLES ?
+
+- Motos et moyens de déplacement professionnels ;
+- Machines à coudre et équipements de couture ;
+- Moulins à condiments ;
+- Motopompes et matériels agricoles ;
+- Autres équipements professionnels selon disponibilité.
+
+POURQUOI CHOISIR REDMAS ?
+
+✅ Paiement échelonné selon un échéancier contractuel.
+✅ Conditions clairement définies.
+✅ Accompagnement et suivi des bénéficiaires.
+✅ Un dispositif orienté vers l'autonomie économique.
+✅ Un bureau d'accueil à Ifangni.
+
+📍 CONTACT AMBASSADEUR REDMAS
+
+👤 Ambassadeur : ${nomAmbassadeur}
+🔑 Code ambassadeur : ${codeAmb}
+📞 Téléphone : ${telAffichage}
+
+📩 Vous souhaitez en savoir davantage ou démarrer votre démarche ?
+
+Écrivez-nous directement en répondant à ce message.
+
+REDMAS – La solution pour l'emploi et l'autonomie.
+
+Ensemble, facilitons l'accès aux équipements et développons les opportunités économiques !`;
 
     document.getElementById("dash-msg").textContent = texteWhatsApp;
   }
@@ -822,7 +891,6 @@ Répondez-moi ici pour en savoir plus !`;
     }
     return false;
   });
-
   onAuthStateChanged(auth, async (user) => {
     if (!user) return;
     const docRef = doc(db, "ambassadeurs_redmas", user.uid);
@@ -832,9 +900,53 @@ Répondez-moi ici pour en savoir plus !`;
     }
   });
 
+  async function copierTextePartage() {
+    if (!texteWhatsApp) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(texteWhatsApp);
+        return true;
+      }
+    } catch (_) {}
+
+    const zone = document.createElement("textarea");
+    zone.value = texteWhatsApp;
+    zone.style.position = "fixed";
+    zone.style.opacity = "0";
+    document.body.appendChild(zone);
+    zone.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (_) {}
+    document.body.removeChild(zone);
+    return ok;
+  }
+
   window.partagerSurWhatsApp = function() {
     const url = "https://wa.me/?text=" + encodeURIComponent(texteWhatsApp);
     window.open(url, "_blank");
+  };
+
+  window.partagerSurFacebook = async function() {
+    await copierTextePartage();
+    const urlPartage = encodeURIComponent(window.location.href);
+    const quote = encodeURIComponent(texteWhatsApp);
+    window.open(
+      `https://www.facebook.com/sharer/sharer.php?u=${urlPartage}&quote=${quote}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  window.partagerSurInstagram = async function() {
+    const copieOk = await copierTextePartage();
+    alert(
+      copieOk
+        ? "Message copié ! Instagram va s'ouvrir : collez le texte dans votre publication, story ou message."
+        : "Instagram va s'ouvrir : sélectionnez et copiez le message affiché ci-dessus avant de le coller."
+    );
+    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
   };
 
   window.deconnexionAmb = async function() {
