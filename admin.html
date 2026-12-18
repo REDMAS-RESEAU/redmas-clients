@@ -469,6 +469,23 @@ tr.contrat-termine td:last-child{
       <strong id="kpiRemain" style="color:#c2410c">0 FCFA</strong>
     </div>
   </div>
+<!-- DEMANDES ASSISTANT REDMAS (24h/24) -->
+<section id="admin-assistant-leads" class="card" style="margin-bottom:24px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+    <h2 style="margin:0;">Leads Assistant REDMAS (24h/24)</h2>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <select id="filtre-leads-statut" onchange="chargerLeadsAssistantRedmas()" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;">
+        <option value="non_traites">Non traités</option>
+        <option value="tous">Tous</option>
+        <option value="traites">Traités</option>
+      </select>
+      <button type="button" class="btn btn-light" onclick="chargerLeadsAssistantRedmas()">Actualiser</button>
+    </div>
+  </div>
+  <div id="liste-assistant-leads" style="font-size:14px;color:#334155;">
+    Cliquez sur « Actualiser » pour charger les demandes.
+  </div>
+</section>
 
   <section class="card" style="margin-bottom:24px">
     <h2>Encaisser un versement du jour & délivrer un reçu</h2>
@@ -1887,6 +1904,78 @@ onAuthStateChanged(auth, user => {
       $("collabBadge").classList.add("hidden");
     }
   });
+  function normaliserWhatsAppBenin(tel) {
+  const chiffres = String(tel || "").replace(/\D/g, "");
+  if (!chiffres) return "";
+  if (chiffres.startsWith("229")) return chiffres;
+  if (chiffres.startsWith("01") && chiffres.length === 10) return "229" + chiffres;
+  return "229" + chiffres;
+}
+
+window.chargerLeadsAssistantRedmas = async function () {
+  const container = document.getElementById("liste-assistant-leads");
+  const filtre = document.getElementById("filtre-leads-statut")?.value || "non_traites";
+  if (!container) return;
+
+  container.innerHTML = "Chargement...";
+
+  try {
+    const q = query(collection(db, "assistant_leads"), orderBy("createdAt", "desc"));
+    const snap = await getDocs(q);
+
+    const rows = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      const estTraite = Boolean(d.traite);
+      if (filtre === "non_traites" && estTraite) return;
+      if (filtre === "traites" && !estTraite) return;
+
+      const waNum = normaliserWhatsAppBenin(d.telephone);
+      const texteWa = encodeURIComponent(
+        `Bonjour ${d.nom || ""}, ici REDMAS (Bureau Ifangni). Nous faisons suite à votre message sur notre site : "${d.question || ""}".`
+      );
+      const lienWa = waNum ? `https://wa.me/${waNum}?text=${texteWa}` : "";
+
+      rows.push(`
+        <div style="border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:10px;background:${estTraite ? "#f8fafc" : "#ffffff"};">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong>${(d.nom || "Visiteur").replace(/</g, "&lt;")}</strong>
+            <span style="font-size:12px;padding:2px 8px;border-radius:999px;background:${estTraite ? "#dcfce7" : "#fef3c7"};color:${estTraite ? "#166534" : "#92400e"};">
+              ${estTraite ? "Traité" : "À rappeler"}
+            </span>
+          </div>
+          <div style="margin-top:4px;"><strong>${(d.telephone || "Non renseigné").replace(/</g, "&lt;")}</strong> · Type : ${d.type || "question"}</div>
+          <div style="margin-top:6px;color:#0f172a;">${(d.question || "").replace(/</g, "&lt;")}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            ${
+              lienWa
+                ? `<a href="${lienWa}" target="_blank" rel="noopener" style="padding:6px 10px;background:#16a34a;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold;font-size:13px;">WhatsApp</a>`
+                : ""
+            }
+            <button type="button" onclick="basculerLeadTraite('${docSnap.id}', ${!estTraite})" style="padding:6px 10px;background:#0f233d;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px;">
+              ${estTraite ? "Remettre à traiter" : "Marquer traité"}
+            </button>
+          </div>
+        </div>
+      `);
+    });
+
+    container.innerHTML = rows.length ? rows.join("") : "<p>Aucune demande dans ce filtre.</p>";
+  } catch (err) {
+    console.error("Erreur chargement leads:", err);
+    container.innerHTML = `<p style="color:#dc2626;">Erreur : ${err.message}</p>`;
+  }
+};
+
+window.basculerLeadTraite = async function (docId, nouvelEtat) {
+  try {
+    await updateDoc(doc(db, "assistant_leads", docId), { traite: nouvelEtat });
+    await window.chargerLeadsAssistantRedmas();
+  } catch (err) {
+    alert("Erreur mise à jour : " + err.message);
+  }
+};
+
 </script>
 <script>
   if ("serviceWorker" in navigator) {
