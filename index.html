@@ -1828,6 +1828,60 @@ function closeMenu() {
     <div id="redmas-lead-status" style="margin-top:6px;font-weight:bold;"></div>
   </div>
 </div>
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
+    authDomain: "le-client.firebaseapp.com",
+    projectId: "le-client",
+    storageBucket: "le-client.firebasestorage.app",
+    messagingSenderId: "1075520004944",
+    appId: "1:1075520004944:web:46f84532b6860255d88255",
+    measurementId: "G-WCDPBZM3VD"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  function esc(v) {
+    return String(v || "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  const qAccueil = query(collection(db, "dossiers_redmas"), where("routing", "==", "accueil"));
+
+  onSnapshot(qAccueil, (snap) => {
+    let box = document.getElementById("redmas-accueil-dossiers-box");
+    if (snap.empty) {
+      if (box) box.remove();
+      return;
+    }
+
+    if (!box) {
+      box = document.createElement("section");
+      box.id = "redmas-accueil-dossiers-box";
+      box.style.cssText = "max-width:960px;margin:24px auto;padding:16px 20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;font-family:Arial,sans-serif;";
+      const footer = document.querySelector("footer");
+      if (footer) footer.parentNode.insertBefore(box, footer);
+      else document.body.appendChild(box);
+    }
+
+    const rows = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      const statut = d.validationStatus === "approved" ? "✅ Validé" : d.validationStatus === "rejected" ? "❌ Rejeté" : "⏳ En attente";
+      rows.push(`<li style="margin:6px 0;"><strong>${esc(d.clientNom || "Client")}</strong> — ${esc(d.equipement || "")} <em>(${statut})</em></li>`);
+    });
+
+    box.innerHTML = `
+      <h3 style="margin:0 0 8px;color:#14532d;font-size:16px;">📥 Dossiers plateforme d'accueil (sans code ambassadeur)</h3>
+      <ul style="margin:0;padding-left:18px;font-size:14px;">${rows.join("")}</ul>
+    `;
+  });
+</script>
 
 </body>
 </html>
