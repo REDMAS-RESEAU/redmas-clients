@@ -270,6 +270,45 @@
       margin-top: 8px;
     }
 
+    /* Dossiers Ambassadeur */
+    .dossier-stats {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .dossier-item {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .dossier-item.pending { border-left-color: #f59e0b; }
+    .dossier-item.rejected { border-left-color: #dc2626; }
+    .dossier-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #dcfce7; color: #166534; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+    .status-accueil { background: #e2e8f0; color: #334155; }
+
     /* Cartes côté Admin */
     .admin-item {
       border: 1px solid #cbd5e1;
@@ -321,6 +360,13 @@
       cursor: pointer;
     }
     .btn-delete:hover { background: #b91c1c; }
+    .admin-section-title {
+      margin: 18px 0 6px;
+      padding-top: 14px;
+      border-top: 2px solid #e2e8f0;
+      font-size: 16px;
+      color: #14532d;
+    }
   </style>
 </head>
 <body>
@@ -407,6 +453,13 @@
         <div id="dash-admin-note-texte" style="white-space: pre-line;"></div>
       </div>
 
+      <!-- NOUVEAU : Dossiers amenés par cet ambassadeur -->
+      <div class="info-card" id="dash-dossiers-box">
+        <h3>📁 Mes dossiers amenés à REDMAS</h3>
+        <div id="dash-dossiers-stats" class="dossier-stats"></div>
+        <div id="dash-dossiers-liste">Chargement de vos dossiers...</div>
+      </div>
+
       <div class="info-card">
         <h3>📌 Informations essentielles sur REDMAS</h3>
         <ul style="margin: 0; padding-left: 18px;">
@@ -438,7 +491,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- 2. CÔTÉ ADMIN (VALIDATION, MESSAGE, EFFACER & SUPPRIMER)  -->
+  <!-- 2. CÔTÉ ADMIN (VALIDATION, MESSAGE, ROUTAGE & DOSSIERS)   -->
   <!-- ========================================================= -->
   <div id="section-admin" class="hidden" style="display:none;">
     <div id="admin-lock">
@@ -455,6 +508,38 @@
         Choisissez le statut, écrivez un message destiné à l'ambassadeur puis cliquez sur OK. Utilisez « Effacer texte » pour vider le message ou « Supprimer » pour retirer la fiche.
       </p>
       <div id="liste-inscrits">Chargement...</div>
+
+      <!-- NOUVEAU : Routage & validation des dossiers -->
+      <h3 class="admin-section-title">📂 Routage & Validation des Dossiers</h3>
+      <p style="font-size:13px; color:#64748b; margin-top:0;">
+        Avec un <strong>code ou nom d'ambassadeur</strong>, le dossier est rattaché à l'ambassadeur (visible dans son espace). <strong>Sans code</strong>, il reste sur la <strong>plateforme d'accueil</strong>.
+      </p>
+
+      <div class="info-card">
+        <h3 style="margin-top:0;">➕ Soumettre / Router un nouveau dossier</h3>
+        <label>Nom du client / demandeur</label>
+        <input type="text" id="dossier-client-nom" placeholder="Ex: Koffi Paul" />
+
+        <label>Téléphone / Équipement souhaité</label>
+        <input type="text" id="dossier-equipement" placeholder="Ex: 0197000000 - Moto / Machine à coudre" />
+
+        <label>Code ou Nom d'ambassadeur (laisser vide = Plateforme d'accueil)</label>
+        <input type="text" id="dossier-code-amb" placeholder="Ex: AMB/RED-1234 ou Jean Koffi" />
+
+        <div id="dossier-admin-alert" class="alert"></div>
+        <button type="button" class="btn-green" onclick="soumettreDossierAdmin()">
+          Enregistrer & Router le dossier
+        </button>
+      </div>
+
+      <div class="sub-tabs" style="margin-top:12px;">
+        <button type="button" id="filtre-tous" class="sub-tab active" onclick="filtrerDossiersAdmin('tous')">Tous</button>
+        <button type="button" id="filtre-amb" class="sub-tab" onclick="filtrerDossiersAdmin('ambassadeur')">Ambassadeurs</button>
+        <button type="button" id="filtre-accueil" class="sub-tab" onclick="filtrerDossiersAdmin('accueil')">Accueil</button>
+      </div>
+
+      <div id="liste-dossiers-admin">Chargement des dossiers...</div>
+
       <button type="button" class="btn-gray" onclick="fermerAdmin()">Fermer l'espace admin</button>
     </div>
   </div>
@@ -566,8 +651,7 @@
       otpGenere = "";
       emailOtpDestine = "";
       if (alertEl) {
-        alertEl.style.color = "#dc2626";
-        alertEl.textContent = "Échec d'envoi de l'OTP : " + (err.text || err.message || "erreur");
+                alertEl.textContent = "Échec d'envoi de l'OTP : " + (err.text || err.message || "erreur");
       }
     } finally {
       if (btnOtp) btnOtp.disabled = false;
@@ -609,6 +693,9 @@
     if (typeof window.chargerInscriptionsAdmin === "function") {
       window.chargerInscriptionsAdmin();
     }
+    if (typeof window.chargerDossiersAdmin === "function") {
+      window.chargerDossiersAdmin();
+    }
   };
 
   window.fermerAdmin = function() {
@@ -643,10 +730,14 @@
     doc,
     setDoc,
     getDoc,
+    addDoc,
     collection,
+    query,
+    where,
     onSnapshot,
     updateDoc,
-    deleteDoc
+    deleteDoc,
+    serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -663,8 +754,107 @@
   const auth = getAuth(app);
   const db = getFirestore(app);
 
+  const COLLECTION_AMBASSADEURS = "ambassadeurs_redmas";
+  const COLLECTION_DOSSIERS = "dossiers_redmas";
+
   let texteWhatsApp = "";
   let unsubscribeAdmin = null;
+  let unsubscribeDossiersAdmin = null;
+  let unsubscribeDossiersAmb = null;
+  let cacheAmbassadeurs = [];
+  let cacheDossiersAdmin = [];
+  let filtreDossierActuel = "tous";
+
+  function normaliserCode(val) {
+    return (val || "").trim().toUpperCase();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function trouverAmbassadeurParCodeOuNom(saisie) {
+    const clean = (saisie || "").trim();
+    if (!clean) return null;
+    const cleanUpper = normaliserCode(clean);
+    const cleanLower = clean.toLowerCase();
+
+    return cacheAmbassadeurs.find((amb) => {
+      const codeMatch = normaliserCode(amb.codeAmbassadeur) === cleanUpper;
+      const nomMatch = (amb.nom || "").trim().toLowerCase() === cleanLower;
+      return codeMatch || nomMatch;
+    }) || null;
+  }
+
+  function ecouterDossiersAmbassadeur(profil) {
+    if (unsubscribeDossiersAmb) {
+      unsubscribeDossiersAmb();
+      unsubscribeDossiersAmb = null;
+    }
+
+    const statsEl = document.getElementById("dash-dossiers-stats");
+    const listEl = document.getElementById("dash-dossiers-liste");
+    if (!statsEl || !listEl) return;
+
+    const codeAmb = normaliserCode(profil.codeAmbassadeur);
+    const uidAmb = profil.uid || "";
+
+    const qRef = codeAmb
+      ? query(collection(db, COLLECTION_DOSSIERS), where("codeAmbassadeurNorm", "==", codeAmb))
+      : query(collection(db, COLLECTION_DOSSIERS), where("ambassadorId", "==", uidAmb));
+
+    unsubscribeDossiersAmb = onSnapshot(
+      qRef,
+      (snap) => {
+        const items = [];
+        snap.forEach((docSnap) => {
+          items.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        items.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+        const total = items.length;
+        const valides = items.filter((d) => d.validationStatus === "approved").length;
+        const attente = items.filter((d) => (d.validationStatus || "pending") === "pending").length;
+
+        statsEl.innerHTML = `
+          <span class="stat-pill">Total : ${total}</span>
+          <span class="stat-pill">En attente : ${attente}</span>
+          <span class="stat-pill">Validés : ${valides}</span>
+        `;
+
+        if (!items.length) {
+          listEl.innerHTML = "<p style='margin:6px 0 0; color:#64748b;'>Aucun dossier rattaché à votre code pour le moment.</p>";
+          return;
+        }
+
+        listEl.innerHTML = items.map((d) => {
+          const status = d.validationStatus || "pending";
+          const statusClass =
+            status === "approved" ? "status-approved" :
+            status === "rejected" ? "status-rejected" : "status-pending";
+          const statusLabel =
+            status === "approved" ? "✅ Validé & enregistré" :
+            status === "rejected" ? "❌ Rejeté" : "⏳ En attente de validation";
+
+          return `
+            <div class="dossier-item ${status}">
+              <strong>${escapeHtml(d.clientNom || "Dossier client")}</strong><br>
+              <span>${escapeHtml(d.equipement || "")}</span><br>
+              <span class="dossier-status ${statusClass}">${statusLabel}</span>
+            </div>
+          `;
+        }).join("");
+      },
+      (err) => {
+        listEl.innerHTML = `<p style="color:#dc2626;">Erreur chargement dossiers : ${escapeHtml(err.message)}</p>`;
+      }
+    );
+  }
 
   function afficherEspaceAmbassadeur(d) {
     const data = d || {};
@@ -673,7 +863,7 @@
     const secAmb = document.getElementById("section-ambassadeur");
     const secAdm = document.getElementById("section-admin");
 
-  if (secAmb) {
+    if (secAmb) {
       secAmb.classList.remove("hidden");
       secAmb.style.setProperty("display", "block", "important");
     }
@@ -693,6 +883,21 @@
     document.getElementById("dash-nom").textContent = "Bienvenue, " + (data.nom || "Ambassadeur");
     document.getElementById("dash-code").textContent = data.codeAmbassadeur || "RED-0000";
 
+    // Affichage du message admin s'il existe
+    const noteBox = document.getElementById("dash-admin-note-box");
+    const noteTexte = document.getElementById("dash-admin-note-texte");
+    if (noteBox && noteTexte) {
+      const note = (data.noteAdmin || "").trim();
+      if (note) {
+        noteTexte.textContent = note;
+        noteBox.classList.remove("hidden");
+        noteBox.style.display = "block";
+      } else {
+        noteBox.classList.add("hidden");
+        noteBox.style.display = "none";
+      }
+    }
+
     const badge = document.getElementById("dash-badge");
     const privBox = document.getElementById("dash-privileges");
 
@@ -702,7 +907,7 @@
       privBox.className = "info-card privilege-standard";
       privBox.innerHTML = `
         <h3>Statut de votre dossier</h3>
-        Votre inscription avec le code OTP <strong>${data.codeOtp || "-"}</strong> a bien été transmise à l'administration REDMAS. Vous pouvez déjà partager l'information autour de vous en attendant l'attribution de votre statut (Officiel ou Non Officiel).
+        Votre inscription avec le code OTP <strong>${escapeHtml(data.codeOtp || "-")}</strong> a bien été transmise à l'administration REDMAS. Vous pouvez déjà partager l'information autour de vous en attendant l'attribution de votre statut (Officiel ou Non Officiel).
       `;
     } else if (data.typeStatut === "officiel") {
       badge.className = "badge badge-officiel";
@@ -728,22 +933,6 @@
           <li><em>Note : les avantages majeurs sont réservés aux Ambassadeurs Officiels.</em></li>
         </ul>
       `;
-    }
-
-    const noteBox = document.getElementById("dash-admin-note-box");
-    const noteTexte = document.getElementById("dash-admin-note-texte");
-    const noteAdmin = (data.noteAdmin || "").trim();
-
-    if (noteBox && noteTexte) {
-      if (noteAdmin) {
-        noteTexte.textContent = noteAdmin;
-        noteBox.classList.remove("hidden");
-        noteBox.style.display = "block";
-      } else {
-        noteTexte.textContent = "";
-        noteBox.classList.add("hidden");
-        noteBox.style.display = "none";
-      }
     }
 
     const nomAmbassadeur = (data.nom || "Ambassadeur").trim();
@@ -793,6 +982,8 @@ REDMAS – La solution pour l'emploi et l'autonomie.
 Ensemble, facilitons l'accès aux équipements et développons les opportunités économiques !`;
 
     document.getElementById("dash-msg").textContent = texteWhatsApp;
+
+    ecouterDossiersAmbassadeur(data);
   }
 
   document.getElementById("form-register").addEventListener("submit", async (e) => {
@@ -833,7 +1024,7 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
         dateInscription: new Date().toISOString()
       };
 
-      await setDoc(doc(db, "ambassadeurs_redmas", userCred.user.uid), profil);
+      await setDoc(doc(db, COLLECTION_AMBASSADEURS, userCred.user.uid), profil);
       alertEl.textContent = "";
       afficherEspaceAmbassadeur(profil);
     } catch (err) {
@@ -850,50 +1041,31 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
 
   document.getElementById("form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
-    e.stopPropagation();
-
     const alertEl = document.getElementById("auth-alert");
-    alertEl.style.color = "#16a34a";
-    alertEl.textContent = "Connexion en cours...";
-
     const email = document.getElementById("login-email").value.trim();
     const password = document.getElementById("login-password").value;
 
+    alertEl.style.color = "#16a34a";
+    alertEl.textContent = "Connexion en cours...";
+
     try {
       const cred = await signInWithEmailAndPassword(auth, email, password);
-      const docRef = doc(db, "ambassadeurs_redmas", cred.user.uid);
-      const snap = await getDoc(docRef);
-
-      let profil;
-      if (snap.exists()) {
-        profil = snap.data();
-      } else {
-        profil = {
-          uid: cred.user.uid,
-          nom: email.split("@")[0],
-          telephone: "-",
-          email: cred.user.email || email,
-          codeOtp: "-",
-          codeAmbassadeur: "AMB/RED-" + Math.floor(1000 + Math.random() * 9000),
-          autorise: false,
-          typeStatut: "non_officiel",
-          noteAdmin: "",
-          dateInscription: new Date().toISOString()
-        };
-        await setDoc(docRef, profil);
-      }
-
+      const snap = await getDoc(doc(db, COLLECTION_AMBASSADEURS, cred.user.uid));
       alertEl.textContent = "";
-      afficherEspaceAmbassadeur(profil);
+      if (snap.exists()) {
+        afficherEspaceAmbassadeur(snap.data());
+      } else {
+        afficherEspaceAmbassadeur({ uid: cred.user.uid, nom: email });
+      }
     } catch (err) {
       alertEl.style.color = "#dc2626";
-      alertEl.textContent = "E-mail ou mot de passe incorrect.";
+      alertEl.textContent = "Connexion impossible : " + err.message;
     }
-    return false;
   });
+
   onAuthStateChanged(auth, async (user) => {
     if (!user) return;
-    const docRef = doc(db, "ambassadeurs_redmas", user.uid);
+    const docRef = doc(db, COLLECTION_AMBASSADEURS, user.uid);
     const snap = await getDoc(docRef);
     if (snap.exists()) {
       afficherEspaceAmbassadeur(snap.data());
@@ -950,6 +1122,7 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
   };
 
   window.deconnexionAmb = async function() {
+    if (unsubscribeDossiersAmb) unsubscribeDossiersAmb();
     await signOut(auth);
     location.reload();
   };
@@ -963,8 +1136,9 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     }
 
     unsubscribeAdmin = onSnapshot(
-      collection(db, "ambassadeurs_redmas"),
+      collection(db, COLLECTION_AMBASSADEURS),
       (snap) => {
+        cacheAmbassadeurs = [];
         if (snap.empty) {
           container.innerHTML = "<p>Aucune inscription pour le moment.</p>";
           return;
@@ -974,17 +1148,16 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
         snap.forEach((docSnap) => {
           const d = docSnap.data();
           const id = docSnap.id;
+          cacheAmbassadeurs.push({ id, ...d });
+
           const nomSafe = (d.nom || "cet ambassadeur").replace(/'/g, "\\'");
-          const noteSafe = (d.noteAdmin || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
+          const noteSafe = escapeHtml(d.noteAdmin || "");
 
           html += `
             <div class="admin-item">
-              <strong>${d.nom || "-"}</strong> — <span style="color:#16a34a;">${d.codeAmbassadeur || "-"}</span><br>
-              📞 ${d.telephone || "-"} | ✉️ ${d.email || "-"}<br>
-              🔑 <strong>Code OTP :</strong> ${d.codeOtp || "-"} |
+              <strong>${escapeHtml(d.nom || "-")}</strong> — <span style="color:#16a34a;">${escapeHtml(d.codeAmbassadeur || "-")}</span><br>
+              📞 ${escapeHtml(d.telephone || "-")} | ✉️ ${escapeHtml(d.email || "-")}<br>
+              🔑 <strong>Code OTP :</strong> ${escapeHtml(d.codeOtp || "-")} |
               État : <strong>${d.autorise ? "✅ Autorisé" : "⏳ En attente"}</strong>
 
               <label style="margin-top:8px;">Message / Instruction pour l'ambassadeur :</label>
@@ -1010,9 +1183,192 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
         container.innerHTML = html;
       },
       (err) => {
-        container.innerHTML = `<p style="color:#dc2626;">Erreur de chargement : ${err.message}</p>`;
+        container.innerHTML = `<p style="color:#dc2626;">Erreur de chargement : ${escapeHtml(err.message)}</p>`;
       }
     );
+  };
+
+  function rendreListeDossiersAdmin() {
+    const container = document.getElementById("liste-dossiers-admin");
+    if (!container) return;
+
+    const filtres = cacheDossiersAdmin.filter((d) => {
+      if (filtreDossierActuel === "ambassadeur") return d.routing === "ambassadeur";
+      if (filtreDossierActuel === "accueil") return d.routing !== "ambassadeur";
+      return true;
+    });
+
+    if (!filtres.length) {
+      container.innerHTML = "<p>Aucun dossier dans cette catégorie.</p>";
+      return;
+    }
+
+    container.innerHTML = filtres.map((d) => {
+      const isAmb = d.routing === "ambassadeur";
+      const status = d.validationStatus || "pending";
+      const badgeClass = !isAmb ? "status-accueil" :
+        status === "approved" ? "status-approved" :
+        status === "rejected" ? "status-rejected" : "status-pending";
+
+      const badgeLabel = !isAmb
+        ? "🏠 Plateforme d'accueil"
+        : status === "approved"
+          ? "✅ Validé & enregistré"
+          : status === "rejected"
+            ? "❌ Rejeté"
+            : "⏳ En attente (Ambassadeur)";
+
+      return `
+        <div class="admin-item">
+          <strong>${escapeHtml(d.clientNom || "-")}</strong> — ${escapeHtml(d.equipement || "-")}<br>
+          <span class="dossier-status ${badgeClass}">${badgeLabel}</span><br>
+          ${isAmb
+            ? `👤 Ambassadeur : <strong>${escapeHtml(d.ambassadorName || "-")}</strong> (${escapeHtml(d.codeAmbassadeur || "-")})`
+            : `🌐 Origine : Plateforme d'accueil (sans code ambassadeur)`
+          }
+          <div class="admin-row">
+            <button type="button" class="btn-mini" onclick="validerEtEnregistrerDossier('${d.id}')">
+              ✅ Valider & enregistrer
+            </button>
+            <button type="button" class="btn-clear" onclick="rejeterDossierAdmin('${d.id}')">
+              Rejeter
+            </button>
+            <button type="button" class="btn-delete" onclick="supprimerDossierAdmin('${d.id}')">
+              🗑️ Supprimer
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.filtrerDossiersAdmin = function(filtre) {
+    filtreDossierActuel = filtre;
+    ["tous", "amb", "accueil"].forEach((k) => {
+      const btn = document.getElementById("filtre-" + k);
+      if (btn) {
+        btn.classList.toggle("active",
+          (k === "tous" && filtre === "tous") ||
+          (k === "amb" && filtre === "ambassadeur") ||
+          (k === "accueil" && filtre === "accueil")
+        );
+      }
+    });
+    rendreListeDossiersAdmin();
+  };
+
+  window.chargerDossiersAdmin = function() {
+    if (unsubscribeDossiersAdmin) {
+      unsubscribeDossiersAdmin();
+    }
+    unsubscribeDossiersAdmin = onSnapshot(
+      collection(db, COLLECTION_DOSSIERS),
+      (snap) => {
+        cacheDossiersAdmin = [];
+        snap.forEach((docSnap) => {
+          cacheDossiersAdmin.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        cacheDossiersAdmin.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        rendreListeDossiersAdmin();
+      },
+      (err) => {
+        const container = document.getElementById("liste-dossiers-admin");
+        if (container) {
+          container.innerHTML = `<p style="color:#dc2626;">Erreur dossiers : ${escapeHtml(err.message)}</p>`;
+        }
+      }
+    );
+  };
+
+  window.REDMAS_ROUTER = {
+    async routerEtEnregistrerDossier({ clientNom, equipement, codeAmbassadeur }) {
+      const saisie = (codeAmbassadeur || "").trim();
+      const amb = trouverAmbassadeurParCodeOuNom(saisie);
+
+      if (saisie && !amb) {
+        return {
+          ok: false,
+          code: "CODE_INTROUVABLE",
+          message: "Code ou nom d'ambassadeur introuvable. Vérifiez la saisie ou laissez vide pour la plateforme d'accueil."
+        };
+      }
+
+      const payload = {
+        clientNom: (clientNom || "").trim(),
+        equipement: (equipement || "").trim(),
+        routing: amb ? "ambassadeur" : "accueil",
+        ambassadorId: amb ? amb.uid || amb.id : null,
+        ambassadorName: amb ? amb.nom || null : null,
+        codeAmbassadeur: amb ? amb.codeAmbassadeur || null : null,
+        codeAmbassadeurNorm: amb ? normaliserCode(amb.codeAmbassadeur) : null,
+        validationStatus: "pending",
+        createdAt: new Date().toISOString(),
+        updatedAt: serverTimestamp()
+      };
+
+      const ref = await addDoc(collection(db, COLLECTION_DOSSIERS), payload);
+      return { ok: true, id: ref.id, routing: payload.routing, ambassador: amb };
+    }
+  };
+
+  window.soumettreDossierAdmin = async function() {
+    const nomEl = document.getElementById("dossier-client-nom");
+    const eqEl = document.getElementById("dossier-equipement");
+    const codeEl = document.getElementById("dossier-code-amb");
+    const alertEl = document.getElementById("dossier-admin-alert");
+
+    const clientNom = nomEl ? nomEl.value.trim() : "";
+    const equipement = eqEl ? eqEl.value.trim() : "";
+    const codeAmbassadeur = codeEl ? codeEl.value.trim() : "";
+
+    if (!clientNom) {
+      if (alertEl) alertEl.textContent = "Veuillez saisir le nom du client.";
+      return;
+    }
+    if (alertEl) alertEl.textContent = "";
+
+    const res = await window.REDMAS_ROUTER.routerEtEnregistrerDossier({
+      clientNom,
+      equipement,
+      codeAmbassadeur
+    });
+
+    if (!res.ok) {
+      if (alertEl) alertEl.textContent = res.message;
+      return;
+    }
+
+    if (nomEl) nomEl.value = "";
+    if (eqEl) eqEl.value = "";
+    if (codeEl) codeEl.value = "";
+
+    alert(
+      res.routing === "ambassadeur"
+        ? `Dossier rattaché à ${res.ambassador.nom} (${res.ambassador.codeAmbassadeur}). Il apparaît dans son espace et côté Admin.`
+        : "Aucun code ambassadeur : dossier enregistré sur la plateforme d'accueil."
+    );
+  };
+
+  window.validerEtEnregistrerDossier = async function(id) {
+    const dossier = cacheDossiersAdmin.find((d) => d.id === id);
+    await updateDoc(doc(db, COLLECTION_DOSSIERS, id), {
+      validationStatus: "approved",
+      validatedAt: new Date().toISOString()
+    });
+    window.dispatchEvent(new CustomEvent("redmas:dossier-valide", { detail: { id, dossier } }));
+    alert("Dossier validé ! L'ambassadeur voit désormais le statut Validé.");
+  };
+
+  window.rejeterDossierAdmin = async function(id) {
+    await updateDoc(doc(db, COLLECTION_DOSSIERS, id), {
+      validationStatus: "rejected",
+      validatedAt: new Date().toISOString()
+    });
+  };
+
+  window.supprimerDossierAdmin = async function(id) {
+    if (!confirm("Supprimer ce dossier ?")) return;
+    await deleteDoc(doc(db, COLLECTION_DOSSIERS, id));
   };
 
   window.validerAmbassadeur = async function(id) {
@@ -1020,7 +1376,7 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     const autorise = document.getElementById(`auto-${id}`).value === "true";
     const noteAdmin = document.getElementById(`note-${id}`).value.trim();
 
-    await updateDoc(doc(db, "ambassadeurs_redmas", id), {
+    await updateDoc(doc(db, COLLECTION_AMBASSADEURS, id), {
       typeStatut,
       autorise,
       noteAdmin
@@ -1032,7 +1388,7 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     const zone = document.getElementById(`note-${id}`);
     if (zone) zone.value = "";
 
-    await updateDoc(doc(db, "ambassadeurs_redmas", id), {
+    await updateDoc(doc(db, COLLECTION_AMBASSADEURS, id), {
       noteAdmin: ""
     });
     alert("Texte effacé !");
@@ -1043,7 +1399,7 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     if (!confirme) return;
 
     try {
-      await deleteDoc(doc(db, "ambassadeurs_redmas", id));
+      await deleteDoc(doc(db, COLLECTION_AMBASSADEURS, id));
       alert("Ambassadeur supprimé de la liste !");
     } catch (err) {
       alert("Erreur lors de la suppression : " + err.message);
