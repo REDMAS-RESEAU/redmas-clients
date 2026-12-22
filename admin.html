@@ -74,6 +74,63 @@ header{
   cursor:pointer;transition:.2s;
 }
 .btn:hover{transform:translateY(-1px)}
+.stats-visites-badge {
+  position: relative;
+  z-index: 50;
+}
+
+.stats-visites-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #ffffff;
+}
+
+.btn-mini {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--orange);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-visites-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 240px;
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.stats-visites-popover ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.stats-visites-popover li {
+  padding: 4px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.stats-visites-popover li:last-child {
+  border-bottom: none;
+}
+
 .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .btn-orange{background:var(--orange);color:white}
 .btn-orange:hover{background:var(--orange-hover)}
@@ -418,7 +475,23 @@ tr.contrat-termine td:last-child{
       <a href="index.html" class="btn btn-ghost">Accueil</a>
       <a href="espace-client.html" class="btn btn-orange">Voir Espace Client →</a>
       <button type="button" class="btn btn-light hidden" id="logoutCollabBtn">Déconnexion</button>
-    </div>
+          <div id="statsVisitesCard" class="stats-visites-badge" aria-live="polite">
+        <div class="stats-visites-inline">
+          <span>Aujourd'hui : <strong id="visitesJour">0</strong></span>
+          <span>•</span>
+          <span>7j : <strong id="visites7Jours">0</strong></span>
+          <button type="button" id="btnRefreshVisites" class="btn-mini" title="Actualiser">↻</button>
+          <button type="button" id="btnToggleHistoriqueVisites" class="btn-mini" aria-expanded="false">Historique</button>
+        </div>
+
+        <div id="panelHistoriqueVisites" class="stats-visites-popover" hidden>
+          <strong>7 derniers jours</strong>
+          <ul id="listeHistoriqueVisites">
+            <li>Chargement...</li>
+          </ul>
+        </div>
+      </div>
+
   </div>
 </header>
 
@@ -1975,6 +2048,45 @@ window.basculerLeadTraite = async function (docId, nouvelEtat) {
     alert("Erreur mise à jour : " + err.message);
   }
 };
+(async () => {
+  const elJour = document.getElementById("visitesJour");
+  const el7Jours = document.getElementById("visites7Jours");
+  const elListe = document.getElementById("listeHistoriqueVisites");
+  const btnRefresh = document.getElementById("btnRefreshVisites");
+  const btnToggleHist = document.getElementById("btnToggleHistoriqueVisites");
+  const panelHist = document.getElementById("panelHistoriqueVisites");
+
+  async function afficherStatsVisites() {
+    if (!elJour || !el7Jours || !elListe) return;
+    elListe.innerHTML = "<li>Chargement...</li>";
+    try {
+      const [{ db }, { chargerApercuVisites }] = await Promise.all([
+        import("./firebase.js"),
+        import("./compteur-visites.js")
+      ]);
+      const stats = await chargerApercuVisites(db);
+      elJour.textContent = String(stats.visitesJour ?? 0);
+      el7Jours.textContent = String(stats.total7Jours ?? 0);
+      const hist = Array.isArray(stats.historique) ? stats.historique : [];
+      elListe.innerHTML = hist.length
+        ? hist.map((item) => `<li><strong>${item.date}</strong> : ${item.visites} visite(s)</li>`).join("")
+        : "<li>Aucune visite enregistrée.</li>";
+    } catch (err) {
+      console.error("Erreur stats_visites :", err);
+      elListe.innerHTML = "<li>Accès refusé ou indisponible.</li>";
+    }
+  }
+
+  btnRefresh?.addEventListener("click", afficherStatsVisites);
+  btnToggleHist?.addEventListener("click", () => {
+    if (!panelHist) return;
+    const estCache = panelHist.hasAttribute("hidden");
+    panelHist.toggleAttribute("hidden", !estCache);
+    btnToggleHist.setAttribute("aria-expanded", String(estCache));
+  });
+
+  afficherStatsVisites();
+})();
 
 </script>
 <script>
