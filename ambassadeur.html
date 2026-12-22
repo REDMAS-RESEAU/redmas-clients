@@ -969,7 +969,7 @@ POURQUOI CHOISIR REDMAS ?
 
 📍 CONTACT AMBASSADEUR REDMAS
 
-👤 Ambassadeur : ${nomAmbassadeur}
+👤 Ambassadeur : ${data.nom || "Ambassadeur"}
 🔑 Code ambassadeur : ${codeAmb}
 📞 Téléphone : ${telAffichage}
 
@@ -984,8 +984,10 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     document.getElementById("dash-msg").textContent = texteWhatsApp;
 
     ecouterDossiersAmbassadeur(data);
-  }
-
+        window.REDMAS_ADDON_PROFILE = data;
+    if (typeof window.REDMAS_ADDON_SYNC === "function") {
+      window.REDMAS_ADDON_SYNC(data);
+  
   document.getElementById("form-register").addEventListener("submit", async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -1301,6 +1303,7 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
         ambassadorName: amb ? amb.nom || null : null,
         codeAmbassadeur: amb ? amb.codeAmbassadeur || null : null,
         codeAmbassadeurNorm: amb ? normaliserCode(amb.codeAmbassadeur) : null,
+        parrainCodeNorm: parrainCodeNorm || null,
         validationStatus: "pending",
         createdAt: new Date().toISOString(),
         updatedAt: serverTimestamp()
@@ -1331,6 +1334,8 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
       clientNom,
       equipement,
       codeAmbassadeur
+      parrainCodeNorm: (document.getElementById("dossier-parrain-code-addon")?.value || "").trim().toUpperCase() || null,
+      
     });
 
     if (!res.ok) {
@@ -1404,6 +1409,40 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     } catch (err) {
       alert("Erreur lors de la suppression : " + err.message);
     }
+      let unsubAddDirect = null;
+  let unsubAddChain = null;
+
+  window.REDMAS_ADDON_SYNC = function (profil) {
+    if (unsubAddDirect) unsubAddDirect();
+    if (unsubAddChain) unsubAddChain();
+
+    const codeNorm = (profil?.codeAmbassadeur || "").trim().toUpperCase();
+    if (!codeNorm || !profil?.autorise || profil?.typeStatut !== "officiel") {
+      if (window.REDMAS_ADDON_RENDER) window.REDMAS_ADDON_RENDER(profil, [], []);
+      return;
+    }
+
+    let directs = [];
+    let chaines = [];
+
+    const qDirect = query(collection(db, COLLECTION_DOSSIERS), where("codeAmbassadeurNorm", "==", codeNorm));
+    const qChain = query(collection(db, COLLECTION_DOSSIERS), where("parrainCodeNorm", "==", codeNorm));
+
+    unsubAddDirect = onSnapshot(qDirect, (snap) => {
+      directs = snap.docs.map((s) => ({ id: s.id, ...s.data() }));
+      if (window.REDMAS_ADDON_RENDER) window.REDMAS_ADDON_RENDER(profil, directs, chaines);
+    });
+
+    unsubAddChain = onSnapshot(qChain, (snap) => {
+      chaines = snap.docs.map((s) => ({ id: s.id, ...s.data() }));
+      if (window.REDMAS_ADDON_RENDER) window.REDMAS_ADDON_RENDER(profil, directs, chaines);
+    });
+  };
+
+  window.REDMAS_ADDON_SET_RECU = async function (id, recu) {
+    await updateDoc(doc(db, COLLECTION_DOSSIERS, id), { recuBureau: recu });
+  };
+
   };
 </script>
 <script>
@@ -1415,5 +1454,7 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     });
   }
 </script>
+  <script src="./redmas-officiel-addon.js"></script>
+  
 </body>
 </html>
