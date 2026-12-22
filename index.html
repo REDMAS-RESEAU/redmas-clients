@@ -1580,8 +1580,10 @@ function closeMenu() {
 }
 </script>
 
-<script type="module">
-  import { db } from "./firebase.js";
+  <script type="module">
+    import { db } from "./firebase.js";
+    import { enregistrerVisiteJour } from "./compteur-visites.js";
+    enregistrerVisiteJour(db);
   import {
     collection,
     addDoc,
