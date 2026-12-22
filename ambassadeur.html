@@ -270,7 +270,6 @@
       margin-top: 8px;
     }
 
-    /* Dossiers Ambassadeur */
     .dossier-stats {
       display: flex;
       gap: 6px;
@@ -309,7 +308,6 @@
     .status-rejected { background: #fee2e2; color: #991b1b; }
     .status-accueil { background: #e2e8f0; color: #334155; }
 
-    /* Cartes côté Admin */
     .admin-item {
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -377,7 +375,6 @@
     <p>Réseau d'Espace de Développement à la Solution face au Chômage de Masse</p>
   </div>
 
-  <!-- CHOIX : CÔTÉ AMBASSADEUR / CÔTÉ ADMIN -->
   <div class="mode-switch">
     <button type="button" id="btn-mode-amb" class="mode-btn active" onclick="basculerMode('ambassadeur')">
       👤 Côté Ambassadeur
@@ -387,9 +384,6 @@
     </button>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- 1. CÔTÉ AMBASSADEUR (INSCRIPTION + OTP EMAIL + ESPACE)    -->
-  <!-- ========================================================= -->
   <div id="section-ambassadeur">
     <div id="bloc-auth">
       <div class="sub-tabs">
@@ -399,7 +393,6 @@
 
       <div id="auth-alert" class="alert"></div>
 
-      <!-- Inscription / Postulation avec OTP envoyé par e-mail -->
       <form id="form-register">
         <label>Nom et Prénom</label>
         <input type="text" id="reg-nom" required placeholder="Ex: Jean Koffi" />
@@ -423,7 +416,6 @@
         <button type="submit" class="btn-green">Valider ma candidature</button>
       </form>
 
-      <!-- Connexion -->
       <form id="form-login" class="hidden" style="display:none;">
         <label>Adresse E-mail</label>
         <input type="email" id="login-email" required placeholder="exemple@gmail.com" />
@@ -435,7 +427,6 @@
       </form>
     </div>
 
-    <!-- Espace Ambassadeur une fois inscrit / connecté -->
     <div id="bloc-espace-amb" class="hidden" style="display:none;">
       <div style="text-align: center;">
         <h2 style="margin: 0; font-size: 20px;" id="dash-nom">Bienvenue</h2>
@@ -447,13 +438,11 @@
 
       <div id="dash-privileges" class="info-card"></div>
 
-      <!-- Message personnalisé écrit par l'administration -->
       <div id="dash-admin-note-box" class="info-card admin-note-card hidden" style="display:none;">
         <h3>📝 Message de l'administration REDMAS</h3>
         <div id="dash-admin-note-texte" style="white-space: pre-line;"></div>
       </div>
 
-      <!-- NOUVEAU : Dossiers amenés par cet ambassadeur -->
       <div class="info-card" id="dash-dossiers-box">
         <h3>📁 Mes dossiers amenés à REDMAS</h3>
         <div id="dash-dossiers-stats" class="dossier-stats"></div>
@@ -490,9 +479,6 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- 2. CÔTÉ ADMIN (VALIDATION, MESSAGE, ROUTAGE & DOSSIERS)   -->
-  <!-- ========================================================= -->
   <div id="section-admin" class="hidden" style="display:none;">
     <div id="admin-lock">
       <h3 style="margin-top:0; text-align:center;">Accès Administration REDMAS</h3>
@@ -509,7 +495,6 @@
       </p>
       <div id="liste-inscrits">Chargement...</div>
 
-      <!-- NOUVEAU : Routage & validation des dossiers -->
       <h3 class="admin-section-title">📂 Routage & Validation des Dossiers</h3>
       <p style="font-size:13px; color:#64748b; margin-top:0;">
         Avec un <strong>code ou nom d'ambassadeur</strong>, le dossier est rattaché à l'ambassadeur (visible dans son espace). <strong>Sans code</strong>, il reste sur la <strong>plateforme d'accueil</strong>.
@@ -545,10 +530,8 @@
   </div>
 </div>
 
-<!-- SDK EmailJS -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-<!-- Script UI + Envoi & Vérification OTP EmailJS -->
 <script>
   const MOT_DE_PASSE_ADMIN_UI = "REDMAS2026";
   const EMAILJS_PUBLIC_KEY = "t3QobDj92EEoh9KBN";
@@ -651,7 +634,8 @@
       otpGenere = "";
       emailOtpDestine = "";
       if (alertEl) {
-                alertEl.textContent = "Échec d'envoi de l'OTP : " + (err.text || err.message || "erreur");
+        alertEl.style.color = "#dc2626";
+        alertEl.textContent = "Échec d'envoi de l'OTP : " + (err.text || err.message || "erreur");
       }
     } finally {
       if (btnOtp) btnOtp.disabled = false;
@@ -715,7 +699,6 @@
   };
 </script>
 
-<!-- Script Firebase Auth & Firestore -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -855,7 +838,6 @@
       }
     );
   }
-
   function afficherEspaceAmbassadeur(d) {
     const data = d || {};
     const blocAuth = document.getElementById("bloc-auth");
@@ -883,7 +865,6 @@
     document.getElementById("dash-nom").textContent = "Bienvenue, " + (data.nom || "Ambassadeur");
     document.getElementById("dash-code").textContent = data.codeAmbassadeur || "RED-0000";
 
-    // Affichage du message admin s'il existe
     const noteBox = document.getElementById("dash-admin-note-box");
     const noteTexte = document.getElementById("dash-admin-note-texte");
     if (noteBox && noteTexte) {
@@ -935,7 +916,6 @@
       `;
     }
 
-    const nomAmbassadeur = (data.nom || "Ambassadeur").trim();
     const codeAmb = (data.codeAmbassadeur || "AMB/RED-0000").trim();
     const telBrut = (data.telephone || "").trim();
     const telAffichage = (!telBrut || telBrut === "-")
@@ -984,10 +964,16 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     document.getElementById("dash-msg").textContent = texteWhatsApp;
 
     ecouterDossiersAmbassadeur(data);
-        window.REDMAS_ADDON_PROFILE = data;
+    window.REDMAS_ADDON_PROFILE = data;
     if (typeof window.REDMAS_ADDON_SYNC === "function") {
-      window.REDMAS_ADDON_SYNC(data);
-  
+      try {
+        window.REDMAS_ADDON_SYNC(data);
+      } catch (err) {
+        console.warn("REDMAS_ADDON_SYNC hook:", err);
+      }
+    }
+  }
+
   document.getElementById("form-register").addEventListener("submit", async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -1025,7 +1011,6 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
         noteAdmin: "",
         dateInscription: new Date().toISOString()
       };
-
       await setDoc(doc(db, COLLECTION_AMBASSADEURS, userCred.user.uid), profil);
       alertEl.textContent = "";
       afficherEspaceAmbassadeur(profil);
@@ -1064,13 +1049,16 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
       alertEl.textContent = "Connexion impossible : " + err.message;
     }
   });
-
   onAuthStateChanged(auth, async (user) => {
     if (!user) return;
-    const docRef = doc(db, COLLECTION_AMBASSADEURS, user.uid);
-    const snap = await getDoc(docRef);
-    if (snap.exists()) {
-      afficherEspaceAmbassadeur(snap.data());
+    try {
+      const docRef = doc(db, COLLECTION_AMBASSADEURS, user.uid);
+      const snap = await getDoc(docRef);
+      if (snap.exists()) {
+        afficherEspaceAmbassadeur(snap.data());
+      }
+    } catch (err) {
+      console.warn("onAuthStateChanged profil:", err);
     }
   });
 
@@ -1283,7 +1271,7 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
   };
 
   window.REDMAS_ROUTER = {
-    async routerEtEnregistrerDossier({ clientNom, equipement, codeAmbassadeur }) {
+    async routerEtEnregistrerDossier({ clientNom, equipement, codeAmbassadeur, parrainCodeNorm }) {
       const saisie = (codeAmbassadeur || "").trim();
       const amb = trouverAmbassadeurParCodeOuNom(saisie);
 
@@ -1333,16 +1321,14 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     const res = await window.REDMAS_ROUTER.routerEtEnregistrerDossier({
       clientNom,
       equipement,
-      codeAmbassadeur
-      parrainCodeNorm: (document.getElementById("dossier-parrain-code-addon")?.value || "").trim().toUpperCase() || null,
-      
+      codeAmbassadeur,
+      parrainCodeNorm: (document.getElementById("dossier-parrain-code-addon")?.value || "").trim().toUpperCase() || null
     });
 
     if (!res.ok) {
       if (alertEl) alertEl.textContent = res.message;
       return;
-    }
-
+      }
     if (nomEl) nomEl.value = "";
     if (eqEl) eqEl.value = "";
     if (codeEl) codeEl.value = "";
@@ -1409,10 +1395,12 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     } catch (err) {
       alert("Erreur lors de la suppression : " + err.message);
     }
-      let unsubAddDirect = null;
+  };
+
+  let unsubAddDirect = null;
   let unsubAddChain = null;
 
-    window.REDMAS_ADDON_SYNC = function (profil) {
+  window.REDMAS_ADDON_SYNC = function (profil) {
     try {
       if (typeof unsubAddDirect === "function") unsubAddDirect();
       if (typeof unsubAddChain === "function") unsubAddChain();
@@ -1422,11 +1410,6 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
       const codeNorm = (profil?.codeAmbassadeur || "").trim().toUpperCase();
       if (!codeNorm || !profil?.autorise || profil?.typeStatut !== "officiel") {
         if (window.REDMAS_ADDON_RENDER) window.REDMAS_ADDON_RENDER(profil, [], []);
-        return;
-      }
-
-      if (typeof query !== "function" || typeof where !== "function" || typeof onSnapshot !== "function") {
-        console.warn("REDMAS addon: query/where/onSnapshot non importés dans ambassadeur.html");
         return;
       }
 
@@ -1450,6 +1433,8 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     }
   };
 
+  window.REDMAS_ADDON_SET_RECU = async function (id, recu) {
+    await updateDoc(doc(db, COLLECTION_DOSSIERS, id), { recuBureau: recu });
   };
 </script>
 <script>
@@ -1461,7 +1446,6 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
     });
   }
 </script>
-  <script src="./redmas-officiel-addon.js"></script>
-  
+<script src="./redmas-officiel-addon.js"></script>
 </body>
 </html>
