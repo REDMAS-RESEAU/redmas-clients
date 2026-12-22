@@ -183,9 +183,17 @@ header {
   box-shadow: 0 6px 18px rgba(245, 130, 32, 0.28);
 }
 
+.btn-navy {
+  background: linear-gradient(135deg, #071933, var(--navy2));
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(7, 25, 51, 0.35);
+}
+
 .btn-white {
   background: var(--white);
   color: var(--navy);
+  border: 1px solid var(--border);
 }
 
 .btn-outline {
@@ -664,11 +672,6 @@ section {
   background: linear-gradient(180deg, var(--teal-bg) 0%, var(--white) 130px);
 }
 
-.detail-card.ambassador {
-  border-top: 5px solid var(--orange);
-  background: linear-gradient(180deg, var(--amber-bg) 0%, var(--white) 130px);
-}
-
 .detail-badge {
   display: inline-block;
   font-size: 11px;
@@ -683,11 +686,6 @@ section {
 .detail-card.partners .detail-badge {
   background: #ccfbf1;
   color: var(--teal);
-}
-
-.detail-card.ambassador .detail-badge {
-  background: #ffedd5;
-  color: #c2410c;
 }
 
 .detail-card h3 {
@@ -860,6 +858,161 @@ footer p {
   color: #94a3b8;
 }
 
+/* NOTIFICATION TOAST BLEU FONCÉ REDMAS */
+.redmas-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: min(390px, calc(100vw - 36px));
+  background: linear-gradient(135deg, #071933 0%, var(--navy) 65%, var(--navy2) 100%);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 4px solid var(--orange);
+  border-radius: 14px;
+  padding: 15px 16px;
+  box-shadow: 0 16px 40px rgba(7, 25, 51, 0.45);
+  z-index: 180;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.redmas-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.redmas-toast-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.redmas-toast-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.redmas-toast-close {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.redmas-toast-text {
+  font-size: 12.5px;
+  color: #dce7f3;
+  margin-bottom: 12px;
+}
+
+.redmas-toast-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* MODALE TEXTE PARTENAIRE REDMAS */
+.partner-text-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 23, 48, 0.72);
+  z-index: 220;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.partner-text-backdrop.open {
+  display: flex;
+}
+
+.partner-text-card {
+  width: 100%;
+  max-width: 680px;
+  background: var(--white);
+  color: var(--text);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.partner-text-header {
+  background: linear-gradient(120deg, #071933 0%, var(--navy) 60%, var(--navy2) 100%);
+  color: var(--white);
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.partner-text-header h3 {
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+
+.partner-text-header p {
+  font-size: 12.5px;
+  color: #dce7f3;
+}
+
+.partner-text-body {
+  padding: 22px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #1e293b;
+}
+
+.partner-text-body h4 {
+  color: var(--navy);
+  font-size: 15.5px;
+  margin: 16px 0 6px;
+}
+
+.partner-text-body ul {
+  padding-left: 20px;
+  margin: 6px 0 12px;
+}
+
+.partner-text-body li {
+  margin-bottom: 5px;
+}
+
+.partner-text-highlight {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #eef4fb;
+  border-left: 4px solid var(--navy);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.partner-text-footer {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  background: #f8fafc;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* MODALE CANDIDATURE PARTENAIRE */
 .partner-modal-backdrop {
   display: none;
@@ -1019,7 +1172,6 @@ footer p {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-
 @media (max-width: 540px) {
   .stats {
     gap: 8px;
@@ -1042,6 +1194,13 @@ footer p {
   .equipment-grid,
   .partner-form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .redmas-toast {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: auto;
   }
 }
 </style>
@@ -1111,17 +1270,17 @@ footer p {
       </div>
 
       <div class="hero-actions">
+        <button type="button" class="btn btn-navy" onclick="openPartnerTextModal()">Devenir partenaire de REDMAS</button>
         <a href="partenaires.html" class="btn btn-orange">Découvrir REDMAS & Partenariats →</a>
         <a href="espace-client.html" class="btn btn-outline">Accéder à mon espace client</a>
-            <a
-    href="https://redmas.sharker.com"
-    target="_blank"
-    rel="noopener noreferrer"
-    style="display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;background-color:#facc15;color:#111827;font-weight:700;text-decoration:none;border-radius:10px;border:1px solid #eab308;box-shadow:0 4px 12px rgba(250,204,21,0.3);"
-  >
-    Jouer aux jeux et gagner des jetons
-  </a>
-
+        <a
+          href="https://redmas.sharker.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;background-color:#facc15;color:#111827;font-weight:700;text-decoration:none;border-radius:10px;border:1px solid #eab308;box-shadow:0 4px 12px rgba(250,204,21,0.3);"
+        >
+          Jouer aux jeux et gagner des jetons
+        </a>
       </div>
 
       <div class="hero-note">
@@ -1195,7 +1354,6 @@ footer p {
     </div>
   </div>
 </section>
-
 <!-- NOTRE ÉQUIPE -->
 <section class="team-section" id="equipe">
   <div class="container">
@@ -1306,6 +1464,7 @@ footer p {
     </div>
   </div>
 </section>
+
 <!-- ÉQUIPEMENTS -->
 <section id="equipements">
   <div class="container">
@@ -1380,7 +1539,6 @@ footer p {
     </div>
   </div>
 </section>
-
 <!-- INFOS DÉTAILLÉES -->
 <section class="detailed-sections" id="infos-redmas">
   <div class="container">
@@ -1474,12 +1632,16 @@ footer p {
       <p>
         Vous souhaitez découvrir REDMAS, devenir partenaire ou obtenir plus d'informations sur nos activités ? Notre équipe est à votre écoute.
       </p>
-      <a href="partenaires.html" class="btn btn-orange">Devenir partenaire →</a>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-navy" onclick="openPartnerTextModal()">Devenir partenaire de REDMAS</button>
+        <a href="partenaires.html" class="btn btn-orange">Formulaire partenaire →</a>
+      </div>
     </div>
   </div>
 </section>
 
 </main>
+
 <!-- FOOTER -->
 <footer>
   <div class="container">
@@ -1505,6 +1667,78 @@ footer p {
     </div>
   </div>
 </footer>
+
+<!-- NOTIFICATION AUTOMATIQUE (TOAST) BLEU FONCÉ REDMAS -->
+<div class="redmas-toast" id="redmasPartnerToast" role="status" aria-live="polite">
+  <div class="redmas-toast-top">
+    <span class="redmas-toast-title">Devenez partenaire de REDMAS</span>
+    <button type="button" class="redmas-toast-close" onclick="closePartnerToast()" aria-label="Fermer la notification">×</button>
+  </div>
+  <p class="redmas-toast-text">
+    Ensemble, investissons dans les opportunités et construisons des solutions durables.
+  </p>
+  <div class="redmas-toast-actions">
+    <button type="button" class="btn btn-orange" style="padding:7px 12px;font-size:12px;" onclick="openPartnerTextModal()">Lire le message</button>
+  </div>
+</div>
+
+<!-- MODALE TEXTE COMPLET PARTENAIRE REDMAS -->
+<div class="partner-text-backdrop" id="partnerTextModal" aria-hidden="true" onclick="handlePartnerTextBackdrop(event)">
+  <div class="partner-text-card" role="dialog" aria-modal="true" aria-labelledby="partnerTextTitle">
+    <div class="partner-text-header">
+      <div>
+        <h3 id="partnerTextTitle">DEVENEZ PARTENAIRE DE REDMAS</h3>
+        <p>Ensemble, investissons dans les opportunités et construisons des solutions durables.</p>
+      </div>
+      <button type="button" class="partner-close-btn" onclick="closePartnerTextModal()" aria-label="Fermer">×</button>
+    </div>
+
+    <div class="partner-text-body">
+      <p>
+        <strong>REDMAS</strong> – Réseau d'espaces de développement face à la solution chômage de masse est une initiative à vocation économique et sociale qui œuvre pour faciliter l'accès aux équipements professionnels, encourager l'autonomie financière et favoriser le développement des activités génératrices de revenus.
+      </p>
+      <p style="margin-top:10px;">
+        Aujourd'hui, nous ouvrons nos portes aux particuliers, investisseurs, entreprises, institutions et organisations qui souhaitent prendre part à cette dynamique.
+      </p>
+
+      <h4>Pourquoi devenir partenaire de REDMAS ?</h4>
+      <p>
+        Rejoindre REDMAS, c'est participer à une initiative qui cherche à transformer les moyens disponibles en véritables opportunités de développement. Votre participation peut contribuer à :
+      </p>
+      <ul>
+        <li>Financer l'acquisition de nouveaux équipements professionnels.</li>
+        <li>Faciliter l'installation de personnes souhaitant développer une activité.</li>
+        <li>Accroître les capacités opérationnelles de REDMAS.</li>
+        <li>Soutenir les initiatives entrepreneuriales et l'autonomie économique.</li>
+        <li>Participer à la création de nouvelles opportunités dans nos communautés.</li>
+      </ul>
+
+      <h4>Plusieurs possibilités de partenariat</h4>
+      <ul>
+        <li><strong>1. Partenaire investisseur :</strong> Apportez un financement destiné au développement de nos activités et participez à un modèle de partenariat défini par des conditions contractuelles claires.</li>
+        <li><strong>2. Partenaire institutionnel ou entreprise :</strong> Accompagnez REDMAS à travers des collaborations, des conventions, des financements ou des programmes de développement.</li>
+        <li><strong>3. Partenaire matériel :</strong> Contribuez par la mise à disposition ou le financement d'équipements professionnels nécessaires à nos activités.</li>
+        <li><strong>4. Partenaire accompagnateur :</strong> Apportez votre expertise, vos compétences, vos conseils ou votre réseau pour renforcer notre développement.</li>
+      </ul>
+
+      <h4>Notre engagement envers nos partenaires</h4>
+      <p>
+        Chez REDMAS, nous accordons une importance particulière à la transparence, à la confiance et au respect des engagements. Chaque partenariat fait l'objet d'une étude et de conditions clairement définies avant toute collaboration. Nous souhaitons construire des relations durables, fondées sur des objectifs communs et des responsabilités réciproques.
+      </p>
+
+      <div class="partner-text-highlight">
+        VOTRE CONTRIBUTION PEUT FAIRE LA DIFFÉRENCE.<br>
+        Vous disposez de ressources financières, de compétences, d'équipements ou d'une volonté de contribuer à une initiative porteuse d'opportunités ? REDMAS vous ouvre ses portes. Rejoignez notre réseau de partenaires et participons ensemble à la construction de solutions économiques et sociales durables.<br>
+        REDMAS – La solution pour l'emploi et l'autonomie.
+      </div>
+    </div>
+
+    <div class="partner-text-footer">
+      <button type="button" class="btn btn-white" onclick="closePartnerTextModal()">Fermer</button>
+      <button type="button" class="btn btn-orange" onclick="closePartnerTextModal(); openPartnerApplyModal();">Remplir une candidature →</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODALE CANDIDATURE PARTENAIRE -->
 <div class="partner-modal-backdrop" id="partnerApplyModal" aria-hidden="true" onclick="handlePartnerBackdropClick(event)">
@@ -1578,12 +1812,44 @@ function toggleMenu() {
 function closeMenu() {
   document.getElementById("navLinks")?.classList.remove("open");
 }
+
+function closePartnerToast() {
+  document.getElementById("redmasPartnerToast")?.classList.remove("show");
+}
+
+function openPartnerTextModal() {
+  closePartnerToast();
+  const m = document.getElementById("partnerTextModal");
+  if (m) {
+    m.classList.add("open");
+    m.setAttribute("aria-hidden", "false");
+  }
+}
+  function closePartnerTextModal() {
+  const m = document.getElementById("partnerTextModal");
+  if (m) {
+    m.classList.remove("open");
+    m.setAttribute("aria-hidden", "true");
+  }
+}
+
+function handlePartnerTextBackdrop(event) {
+  if (event.target.id === "partnerTextModal") {
+    closePartnerTextModal();
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    document.getElementById("redmasPartnerToast")?.classList.add("show");
+  }, 1000);
+});
 </script>
 
-  <script type="module">
-    import { db } from "./firebase.js";
-    import { enregistrerVisiteJour } from "./compteur-visites.js";
-    enregistrerVisiteJour(db);
+<script type="module">
+  import { db } from "./firebase.js";
+  import { enregistrerVisiteJour } from "./compteur-visites.js";
+  enregistrerVisiteJour(db);
   import {
     collection,
     addDoc,
@@ -1639,8 +1905,9 @@ function closeMenu() {
   };
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal?.classList.contains("open")) {
-      window.closePartnerApplyModal();
+    if (e.key === "Escape") {
+      if (modal?.classList.contains("open")) window.closePartnerApplyModal();
+      closePartnerTextModal();
     }
   });
 
@@ -1703,7 +1970,8 @@ function closeMenu() {
       if (submitBtn) submitBtn.disabled = false;
     }
   });
-    let derniereQuestionVisiteur = "";
+
+  let derniereQuestionVisiteur = "";
 
   function reponseRedmasLocale(question) {
     const q = (question || "").toLowerCase();
@@ -1789,7 +2057,6 @@ function closeMenu() {
       status.textContent = "Erreur d'enregistrement : " + err.message;
     }
   };
-
 </script>
 
 <script>
@@ -1830,6 +2097,7 @@ function closeMenu() {
     <div id="redmas-lead-status" style="margin-top:6px;font-weight:bold;"></div>
   </div>
 </div>
+
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1887,4 +2155,3 @@ function closeMenu() {
 
 </body>
 </html>
-
