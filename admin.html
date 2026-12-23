@@ -2098,6 +2098,33 @@ window.basculerLeadTraite = async function (docId, nouvelEtat) {
     });
   }
 </script>
+  <script type="module">
+  import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const db = window.__redmasDb || getFirestore();
+
+  window.upsertValidatedPartnerFromCandidature = async function upsertValidatedPartnerFromCandidature(candidatureId, data = {}) {
+    if (!candidatureId) return;
+
+    const payload = {
+      candidatureId,
+      nom: data.nom || data.clientNom || "",
+      type: data.type || "",
+      contribution: Number(data.contribution || 0),
+      telephone: data.telephone || "",
+      email: data.email || "",
+      localite: data.localite || "",
+      observation: data.observation || "",
+      proposition: data.proposition || "",
+      statut: data.statut || "Acceptée",
+      partageProfit: "40/60 sur bénéfice net (hors capital initial)",
+      updatedAt: serverTimestamp()
+    };
+
+    await setDoc(doc(db, "partenaires_valides", String(candidatureId)), payload, { merge: true });
+    return payload;
+  };
+</script>
 </body>
 </html>
 
