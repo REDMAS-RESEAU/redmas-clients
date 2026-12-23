@@ -23,7 +23,6 @@
       --texte: #1e293b;
       --muted: #64748b;
       --bordure: #e2e8f0;
-      --nav-bg: #16111e;
     }
 
     * {
@@ -36,7 +35,7 @@
       background: var(--fond);
       color: var(--texte);
       line-height: 1.6;
-      padding-bottom: 96px;
+      padding-bottom: 24px;
     }
 
     header.top-bar {
@@ -232,7 +231,7 @@
       border-radius: 12px;
       padding: 14px 16px;
       font-size: 13.5px;
-      color: var(--texte);
+      color: #0f172a;
     }
 
     .cta-box {
@@ -479,64 +478,6 @@
       margin-top: 12px;
     }
 
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 70px;
-      background: var(--nav-bg);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 1000;
-      border-top: 1px solid #2d2538;
-    }
-
-    .bottom-nav a {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: #d1d5db;
-      font-size: 11px;
-      font-weight: 500;
-      flex: 1;
-      height: 100%;
-    }
-
-    .bottom-nav a i {
-      font-size: 18px;
-      margin-bottom: 4px;
-    }
-
-    .bottom-nav a.center-btn {
-      margin-top: -28px;
-      color: var(--orange-vif);
-      font-weight: 700;
-    }
-
-    .center-badge {
-      width: 54px;
-      height: 54px;
-      background: var(--orange-vif);
-      border-radius: 16px;
-      transform: rotate(45deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 8px;
-      border: 3px solid var(--nav-bg);
-    }
-
-    .center-badge i {
-      transform: rotate(-45deg);
-      color: var(--nav-bg);
-      margin: 0 !important;
-      font-size: 20px !important;
-    }
-
     @media (max-width: 780px) {
       .grid-3 {
         grid-template-columns: 1fr;
@@ -613,7 +554,7 @@
       <ol class="steps-list">
         <li><strong>Soumission de candidature :</strong> vous renseignez vos coordonnées, votre type de partenariat et votre proposition.</li>
         <li><strong>Étude du dossier :</strong> l'équipe REDMAS examine votre demande depuis le tableau de bord administratif.</li>
-        <li><strong>Validation &amp; convention :</strong> une fois accepté, votre profil passe au suivi des partenaires validés avec convention et suivi des contributions (logique 40 % / 60 %).</li>
+        <li><strong>Validation &amp; convention :</strong> une fois accepté, votre profil passe au suivi des partenaires validés avec convention et partage du bénéfice net à 40 % / 60 % (et non la participation à l'investissement).</li>
       </ol>
     </section>
 
@@ -730,7 +671,7 @@
           <input type="text" id="partAutreText" name="autrePrecision" maxlength="160" placeholder="Précisez si applicable..." />
         </div>
 
-        <!-- 03. PROPOSITION DE COLLABORATION -->
+          <!-- 03. PROPOSITION DE COLLABORATION -->
         <h3 class="section-title"><span class="section-num">03.</span> PROPOSITION DE COLLABORATION</h3>
         <div class="form-grid" style="margin-bottom: 20px;">
           <div class="field full">
@@ -750,7 +691,7 @@
 
           <div class="field full">
             <div id="ratioPreview" class="ratio-box">
-              Repère de répartition <strong>40 % / 60 %</strong> : saisissez un montant numérique dans « Montant envisagé » pour voir l'aperçu (ex. 100 000 → <strong>40 000</strong> / <strong>60 000</strong>).
+              <strong>Règle officielle (40 % / 60 %) :</strong> il s'agit uniquement du <strong>partage du bénéfice net</strong> (et non de la participation à l'investissement). Saisissez un bénéfice net estimé pour voir l'aperçu (ex. 100 000 FCFA de bénéfice net → <strong>40 000</strong> / <strong>60 000</strong>).
             </div>
           </div>
 
@@ -818,31 +759,6 @@
     </div>
   </main>
 
-  <nav class="bottom-nav" aria-label="Navigation principale">
-    <a href="index.html">
-      <i class="fa-solid fa-house"></i>
-      <span>Accueil</span>
-    </a>
-    <a href="ambassadeur.html">
-      <i class="fa-solid fa-award"></i>
-      <span>Ambassadeur</span>
-    </a>
-    <a href="partenaires.html" class="center-btn" aria-current="page">
-      <div class="center-badge">
-        <i class="fa-solid fa-check"></i>
-      </div>
-      <span>Partenaire</span>
-    </a>
-    <a href="verification.html">
-      <i class="fa-solid fa-file-lines"></i>
-      <span>Vérifie mon dossier</span>
-    </a>
-    <a href="espace-client.html">
-      <i class="fa-regular fa-user"></i>
-      <span>Espace client</span>
-    </a>
-  </nav>
-
   <script type="module">
     import { db } from "./firebase.js";
     import {
@@ -874,16 +790,16 @@
 
     function updateRatioPreview() {
       if (!ratioPreview) return;
-      const montant = parseMontant(contributionInput?.value || "");
-      if (!montant) {
+      const beneficeNet = parseMontant(contributionInput?.value || "");
+      if (!beneficeNet) {
         ratioPreview.innerHTML =
-          "Repère de répartition <strong>40 % / 60 %</strong> : saisissez un montant numérique dans « Montant envisagé » pour voir l'aperçu (ex. 100 000 → <strong>40 000</strong> / <strong>60 000</strong>).";
+          "<strong>Règle officielle (40 % / 60 %) :</strong> il s'agit uniquement du <strong>partage du bénéfice net</strong> (et non de la participation à l'investissement). Saisissez un bénéfice net estimé pour voir l'aperçu (ex. 100 000 FCFA de bénéfice net → <strong>40 000</strong> / <strong>60 000</strong>).";
         return;
       }
-      const part40 = Math.round(montant * 0.4);
-      const part60 = Math.round(montant * 0.6);
+      const part40 = Math.round(beneficeNet * 0.4);
+      const part60 = Math.round(beneficeNet * 0.6);
       ratioPreview.innerHTML =
-        `Aperçu sur <strong>${montant.toLocaleString("fr-FR")}</strong> : part <strong>40 %</strong> = <strong>${part40.toLocaleString("fr-FR")}</strong> • part <strong>60 %</strong> = <strong>${part60.toLocaleString("fr-FR")}</strong>.`;
+        `<strong>Partage du bénéfice net</strong> sur <strong>${beneficeNet.toLocaleString("fr-FR")} FCFA</strong> (hors capital investi) : <strong>40 %</strong> = <strong>${part40.toLocaleString("fr-FR")} FCFA</strong> • <strong>60 %</strong> = <strong>${part60.toLocaleString("fr-FR")} FCFA</strong>.`;
     }
 
     contributionInput?.addEventListener("input", updateRatioPreview);
@@ -984,11 +900,13 @@
           apport,
           contribution,
           montantEstime,
-          repartition: {
+          repartitionBeneficeNet: {
+            base: "benefice_net_uniquement",
             ratio40Pourcent: 40,
             ratio60Pourcent: 60,
-            montant40: part40,
-            montant60: part60
+            beneficeNetEstime: montantEstime,
+            part40,
+            part60
           },
           proposition: proposition || apport,
           duree,
