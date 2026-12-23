@@ -2098,6 +2098,44 @@ window.basculerLeadTraite = async function (docId, nouvelEtat) {
     });
   }
 </script>
+  <script type="module">
+  import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  function getRedmasDb() {
+    if (window.__redmasDb) return window.__redmasDb;
+    if (getApps().length) return getFirestore(getApps()[0]);
+    if (window.__redmasFirebaseConfig) {
+      const app = initializeApp(window.__redmasFirebaseConfig);
+      return getFirestore(app);
+    }
+    return getFirestore();
+  }
+
+  window.upsertValidatedPartnerFromCandidature = async function upsertValidatedPartnerFromCandidature(candidatureId, data = {}) {
+    if (!candidatureId) return;
+    const db = getRedmasDb();
+
+    const payload = {
+      candidatureId,
+      nom: data.nom || data.clientNom || "",
+      type: data.type || "",
+      contribution: Number(data.contribution || 0),
+      telephone: data.telephone || "",
+      email: data.email || "",
+      localite: data.localite || "",
+      observation: data.observation || "",
+      proposition: data.proposition || "",
+      statut: data.statut || "Acceptée",
+      partageProfit: "40/60 sur bénéfice net (hors capital initial)",
+      updatedAt: serverTimestamp()
+    };
+
+    await setDoc(doc(db, "partenaires_valides", String(candidatureId)), payload, { merge: true });
+    return payload;
+  };
+</script>
+
 </body>
 </html>
 
