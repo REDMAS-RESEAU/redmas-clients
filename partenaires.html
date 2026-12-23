@@ -6,13 +6,16 @@
   <meta name="theme-color" content="#0f233d" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
   <title>Espace Partenaire — REDMAS</title>
   <style>
     :root {
       --bleu-nuit: #0f294a;
       --bleu-fonce: #163a66;
+      --violet-card: #2c214a;
       --orange: #e86a17;
+      --orange-vif: #f37021;
       --vert: #16a34a;
       --vert-fonce: #15803d;
       --fond: #f4f7fb;
@@ -20,6 +23,7 @@
       --texte: #1e293b;
       --muted: #64748b;
       --bordure: #e2e8f0;
+      --nav-bg: #16111e;
     }
 
     * {
@@ -32,6 +36,7 @@
       background: var(--fond);
       color: var(--texte);
       line-height: 1.6;
+      padding-bottom: 96px;
     }
 
     header.top-bar {
@@ -133,7 +138,7 @@
     .container {
       max-width: 1020px;
       margin: 0 auto;
-      padding: 28px 20px 56px;
+      padding: 28px 20px 24px;
     }
 
     .hero-partner {
@@ -183,6 +188,7 @@
       border-radius: 14px;
       padding: 20px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
     }
 
     .card h2,
@@ -192,9 +198,21 @@
     }
 
     .card p {
-      margin-bottom: 0;
       color: var(--muted);
       font-size: 14px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--bleu-nuit);
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--orange);
+    }
+
+    .section-num {
+      color: var(--orange);
     }
 
     .steps-list {
@@ -300,6 +318,118 @@
       border-color: var(--bleu-fonce);
     }
 
+    .partnership-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .partner-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--violet-card);
+      color: #ffffff;
+      padding: 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .partner-option input[type="checkbox"] {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--orange-vif);
+      flex-shrink: 0;
+    }
+
+    .partner-option .opt-title {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .partner-option .opt-desc {
+      display: block;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    .other-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .other-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--orange-vif);
+    }
+
+    .other-row input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .radio-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .radio-label input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--orange-vif);
+    }
+
+    .certify-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .certify-box input[type="checkbox"] {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--orange-vif);
+      flex-shrink: 0;
+    }
+
+    .info-note {
+      background: #f8fafc;
+      border-left: 4px solid var(--bleu-nuit);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
     .feedback {
       display: none;
       padding: 12px 14px;
@@ -342,14 +472,80 @@
       cursor: pointer;
     }
 
+    .footer-contact {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: var(--nav-bg);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      border-top: 1px solid #2d2538;
+    }
+
+    .bottom-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #d1d5db;
+      font-size: 11px;
+      font-weight: 500;
+      flex: 1;
+      height: 100%;
+    }
+
+    .bottom-nav a i {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .bottom-nav a.center-btn {
+      margin-top: -28px;
+      color: var(--orange-vif);
+      font-weight: 700;
+    }
+
+    .center-badge {
+      width: 54px;
+      height: 54px;
+      background: var(--orange-vif);
+      border-radius: 16px;
+      transform: rotate(45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      border: 3px solid var(--nav-bg);
+    }
+
+    .center-badge i {
+      transform: rotate(-45deg);
+      color: var(--nav-bg);
+      margin: 0 !important;
+      font-size: 20px !important;
+    }
+
     @media (max-width: 780px) {
       .grid-3 {
         grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 560px) {
-      .form-grid {
+    @media (max-width: 600px) {
+      .form-grid,
+      .partnership-grid {
         grid-template-columns: 1fr;
       }
 
@@ -378,11 +574,11 @@
 
   <main class="container">
     <section class="hero-partner">
-      <span class="pill">PARTENARIATS ÉCONOMIQUES &amp; SOCIAUX</span>
-      <h1>Construisons l'autonomie économique avec REDMAS</h1>
+      <span class="pill">FORMULAIRE OFFICIEL DE CANDIDATURE AU PARTENARIAT</span>
+      <h1>Ensemble, développons des solutions durables pour l'emploi et l'autonomie</h1>
       <p>
-        REDMAS accompagne l'accès progressif aux équipements professionnels et aux activités génératrices de revenus.
-        Découvrez d'abord les modalités de partenariat, puis soumettez votre candidature lorsque vous êtes prêt.
+        REDMAS ouvre ses portes aux personnes, entreprises, organisations et investisseurs qui souhaitent contribuer au
+        développement économique et social, soutenir l'entrepreneuriat et faciliter l'accès aux équipements professionnels.
       </p>
       <button type="button" class="btn-green" onclick="showCandidatureForm()">
         Remplir le formulaire de candidature
@@ -412,7 +608,7 @@
       </article>
     </section>
 
-    <section class="card" style="margin-bottom: 24px;">
+    <section class="card">
       <h2>Comment se déroule votre partenariat ?</h2>
       <ol class="steps-list">
         <li><strong>Soumission de candidature :</strong> vous renseignez vos coordonnées, votre type de partenariat et votre proposition.</li>
@@ -424,7 +620,7 @@
     <section class="cta-box">
       <div>
         <h2>Prêt à proposer un partenariat ?</h2>
-        <p>Cliquez ci-contre pour afficher le formulaire de candidature et transmettre votre dossier.</p>
+        <p>Cliquez ci-contre pour afficher le formulaire officiel et transmettre votre dossier.</p>
       </div>
       <button type="button" class="btn-green" onclick="showCandidatureForm()">
         Accéder au formulaire
@@ -434,7 +630,7 @@
     <section id="candidatureSection" class="card" aria-labelledby="formTitle">
       <div class="form-header">
         <div>
-          <h2 id="formTitle" style="margin: 0 0 4px;">Formulaire de candidature partenaire</h2>
+          <h2 id="formTitle" style="margin: 0 0 4px;">Formulaire officiel de candidature au partenariat</h2>
           <p style="margin: 0; color: var(--muted); font-size: 13.5px;">
             Les champs marqués d'un astérisque (*) sont obligatoires.
           </p>
@@ -444,69 +640,210 @@
         </button>
       </div>
 
-      <form id="partnerApplyForm" class="form-grid" novalidate>
-        <div class="field">
-          <label for="partNom">Nom complet ou organisation *</label>
-          <input type="text" id="partNom" name="nom" maxlength="140" required placeholder="Ex. Koffi Jean / Atelier Soleil" />
-        </div>
+      <form id="partnerApplyForm" novalidate>
+        <!-- 01. INFORMATIONS DU CANDIDAT -->
+        <h3 class="section-title"><span class="section-num">01.</span> INFORMATIONS DU CANDIDAT</h3>
+        <div class="form-grid" style="margin-bottom: 20px;">
+          <div class="field full">
+            <label for="partNom">Nom et prénoms / Raison sociale *</label>
+            <input type="text" id="partNom" name="nom" maxlength="140" required placeholder="Ex. Koffi Jean / Atelier Soleil" />
+          </div>
 
-        <div class="field">
-          <label for="partTelephone">Téléphone / WhatsApp *</label>
-          <input type="tel" id="partTelephone" name="telephone" maxlength="35" required placeholder="Ex. +229 01 90 00 00 00" />
-        </div>
+          <div class="field">
+            <label for="partTelephone">Téléphone / WhatsApp *</label>
+            <input type="tel" id="partTelephone" name="telephone" maxlength="35" required placeholder="Ex. +229 01 90 00 00 00" />
+          </div>
 
-        <div class="field">
-          <label for="partEmail">E-mail (optionnel)</label>
-          <input type="email" id="partEmail" name="email" maxlength="120" placeholder="exemple@domaine.com" />
-        </div>
+          <div class="field">
+            <label for="partEmail">Adresse e-mail</label>
+            <input type="email" id="partEmail" name="email" maxlength="120" placeholder="exemple@domaine.com" />
+          </div>
 
-        <div class="field">
-          <label for="partLocalite">Localité / Ville *</label>
-          <input type="text" id="partLocalite" name="localite" maxlength="110" required placeholder="Ex. Ifangni, Porto-Novo..." />
-        </div>
+          <div class="field">
+            <label for="partPays">Pays de résidence *</label>
+            <input type="text" id="partPays" name="pays" maxlength="110" value="Bénin" required />
+          </div>
 
-        <div class="field full">
-          <label for="partType">Type de partenariat *</label>
-          <select id="partType" name="type" required>
-            <option value="">-- Choisir un type --</option>
-            <option value="Apport financier">Apport financier</option>
-            <option value="Fourniture d'équipements">Fourniture d'équipements</option>
-            <option value="Formation / expertise">Formation / expertise</option>
-            <option value="Réseau / distribution">Réseau / distribution</option>
-            <option value="Sponsoring / visibilité">Sponsoring / visibilité</option>
-            <option value="Autre partenariat">Autre partenariat</option>
-          </select>
-        </div>
-
-        <div class="field full">
-          <label for="partContribution">Contribution envisagée (montant, matériel ou appui)</label>
-          <input type="text" id="partContribution" name="contribution" maxlength="250" placeholder="Ex. 100000 ou 200 000 FCFA, machines, formations..." />
-        </div>
-
-        <div class="field full">
-          <div id="ratioPreview" class="ratio-box">
-            Repère de répartition <strong>40 % / 60 %</strong> : saisissez un montant numérique dans « Contribution envisagée » pour voir l'aperçu (ex. 100 000 → <strong>40 000</strong> / <strong>60 000</strong>).
+          <div class="field">
+            <label for="partProfession">Profession ou domaine d'activité *</label>
+            <input type="text" id="partProfession" name="profession" maxlength="130" required placeholder="Ex. Commerçant, Investisseur, ONG..." />
           </div>
         </div>
 
-        <div class="field full">
-          <label for="partProposition">Présentation de votre proposition *</label>
-          <textarea id="partProposition" name="proposition" rows="4" maxlength="1800" required placeholder="Décrivez comment vous souhaitez collaborer avec REDMAS..."></textarea>
+        <!-- 02. TYPE DE PARTENARIAT SOUHAITÉ -->
+        <h3 class="section-title"><span class="section-num">02.</span> TYPE DE PARTENARIAT SOUHAITÉ</h3>
+        <p style="font-size: 13.5px; margin-top: 0;">Cochez la ou les formes de collaboration qui vous intéressent :</p>
+
+        <div class="partnership-grid">
+          <label class="partner-option">
+            <input type="checkbox" name="typesPartenariat" value="Investisseur" />
+            <div>
+              <span class="opt-title">Investisseur</span>
+              <span class="opt-desc">Apporter un financement au développement de REDMAS.</span>
+            </div>
+          </label>
+
+          <label class="partner-option">
+            <input type="checkbox" name="typesPartenariat" value="Partenaire matériel" />
+            <div>
+              <span class="opt-title">Partenaire matériel</span>
+              <span class="opt-desc">Fournir des équipements professionnels.</span>
+            </div>
+          </label>
+
+          <label class="partner-option">
+            <input type="checkbox" name="typesPartenariat" value="Partenaire financier" />
+            <div>
+              <span class="opt-title">Partenaire financier</span>
+              <span class="opt-desc">Soutenir les projets par un financement.</span>
+            </div>
+          </label>
+
+          <label class="partner-option">
+            <input type="checkbox" name="typesPartenariat" value="Partenaire commercial" />
+            <div>
+              <span class="opt-title">Partenaire commercial</span>
+              <span class="opt-desc">Collaborer dans la vente ou la distribution.</span>
+            </div>
+          </label>
+
+          <label class="partner-option">
+            <input type="checkbox" name="typesPartenariat" value="Partenaire institutionnel" />
+            <div>
+              <span class="opt-title">Partenaire institutionnel</span>
+              <span class="opt-desc">Accompagnement et coopération.</span>
+            </div>
+          </label>
+
+          <label class="partner-option">
+            <input type="checkbox" name="typesPartenariat" value="Partenaire technique" />
+            <div>
+              <span class="opt-title">Partenaire technique</span>
+              <span class="opt-desc">Expertise, formation et assistance.</span>
+            </div>
+          </label>
         </div>
 
-        <div id="partnerApplyFeedback" class="feedback full" role="status"></div>
+        <div class="other-row" style="margin-bottom: 22px;">
+          <input type="checkbox" id="partAutreCheck" name="typesPartenariat" value="Autre" />
+          <label for="partAutreCheck" style="margin: 0; font-weight: 600;">Autre forme de partenariat :</label>
+          <input type="text" id="partAutreText" name="autrePrecision" maxlength="160" placeholder="Précisez si applicable..." />
+        </div>
 
-        <div class="form-actions full">
-          <button type="button" class="btn-secondary" onclick="hideCandidatureForm()">Annuler</button>
-          <button type="submit" id="partnerApplySubmitBtn" class="btn-green">
-            Envoyer ma candidature
-          </button>
+        <!-- 03. PROPOSITION DE COLLABORATION -->
+        <h3 class="section-title"><span class="section-num">03.</span> PROPOSITION DE COLLABORATION</h3>
+        <div class="form-grid" style="margin-bottom: 20px;">
+          <div class="field full">
+            <label for="partMotivation">Quelle est votre motivation principale ? *</label>
+            <textarea id="partMotivation" name="motivation" rows="3" maxlength="1200" required placeholder="Expliquez brièvement pourquoi vous souhaitez collaborer avec REDMAS..."></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="partApport">Que souhaitez-vous apporter au réseau ? *</label>
+            <textarea id="partApport" name="apport" rows="3" maxlength="1500" required placeholder="Financement, équipements, expertise, réseau commercial, formation ou plusieurs contributions..."></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="partContribution">Montant envisagé, si contribution financière (FCFA)</label>
+            <input type="text" id="partContribution" name="contribution" maxlength="250" placeholder="Ex. 100000 ou 200 000 FCFA" />
+          </div>
+
+          <div class="field full">
+            <div id="ratioPreview" class="ratio-box">
+              Repère de répartition <strong>40 % / 60 %</strong> : saisissez un montant numérique dans « Montant envisagé » pour voir l'aperçu (ex. 100 000 → <strong>40 000</strong> / <strong>60 000</strong>).
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="partProposition">Informations complémentaires sur votre proposition</label>
+            <textarea id="partProposition" name="proposition" rows="3" maxlength="1800" placeholder="Détails supplémentaires sur votre proposition..."></textarea>
+          </div>
+
+          <div class="field full">
+            <label>Durée envisagée de collaboration *</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="duree" value="1 an" required /> 1 an
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="duree" value="Plus d'un an" /> Plus d'un an
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="duree" value="À discuter avec REDMAS" /> À discuter avec REDMAS
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04. ENGAGEMENT ET VALIDATION -->
+        <h3 class="section-title"><span class="section-num">04.</span> ENGAGEMENT ET VALIDATION</h3>
+        <div class="certify-box">
+          <input type="checkbox" id="partCertifie" name="certifie" required />
+          <label for="partCertifie" style="margin: 0; font-weight: 400; cursor: pointer;">
+            Je certifie que les informations fournies sont exactes et j'accepte que REDMAS les utilise pour étudier ma candidature et me contacter au sujet de ce partenariat.
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="partSignature">Nom et signature du candidat (Nom complet) *</label>
+            <input type="text" id="partSignature" name="signature" maxlength="140" required placeholder="Saisissez votre nom complet" />
+          </div>
+
+          <div class="field">
+            <label for="partDate">Date *</label>
+            <input type="date" id="partDate" name="date" required />
+          </div>
+
+          <div class="field full">
+            <div class="info-note">
+              <strong>INFORMATION IMPORTANTE :</strong> Le dépôt de ce formulaire constitue une manifestation d'intérêt. Il ne vaut pas acceptation automatique de la candidature ni engagement financier de REDMAS ou du candidat. Toute collaboration sera étudiée et, en cas d'accord, formalisée dans une convention précisant les engagements, les modalités financières éventuelles et les conditions applicables.
+            </div>
+          </div>
+
+          <div id="partnerApplyFeedback" class="feedback full" role="status"></div>
+
+          <div class="form-actions full">
+            <button type="button" class="btn-secondary" onclick="hideCandidatureForm()">Annuler</button>
+            <button type="submit" id="partnerApplySubmitBtn" class="btn-green">
+              Envoyer ma candidature
+            </button>
+          </div>
         </div>
       </form>
     </section>
+
+    <div class="footer-contact">
+      <strong>REDMAS - Bureau d'Ifangni</strong> • E-mail : redmassolutions@gmail.com
+    </div>
   </main>
 
-  <  <script type="module">
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <a href="index.html">
+      <i class="fa-solid fa-house"></i>
+      <span>Accueil</span>
+    </a>
+    <a href="ambassadeur.html">
+      <i class="fa-solid fa-award"></i>
+      <span>Ambassadeur</span>
+    </a>
+    <a href="partenaires.html" class="center-btn" aria-current="page">
+      <div class="center-badge">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <span>Partenaire</span>
+    </a>
+    <a href="verification.html">
+      <i class="fa-solid fa-file-lines"></i>
+      <span>Vérifie mon dossier</span>
+    </a>
+    <a href="espace-client.html">
+      <i class="fa-regular fa-user"></i>
+      <span>Espace client</span>
+    </a>
+  </nav>
+
+  <script type="module">
     import { db } from "./firebase.js";
     import {
       collection,
@@ -520,6 +857,11 @@
     const ratioPreview = document.getElementById("ratioPreview");
     const feedback = document.getElementById("partnerApplyFeedback");
     const submitBtn = document.getElementById("partnerApplySubmitBtn");
+    const dateInput = document.getElementById("partDate");
+
+    if (dateInput && !dateInput.value) {
+      dateInput.valueAsDate = new Date();
+    }
 
     function parseMontant(valeurTexte) {
       if (!valeurTexte) return null;
@@ -535,7 +877,7 @@
       const montant = parseMontant(contributionInput?.value || "");
       if (!montant) {
         ratioPreview.innerHTML =
-          "Repère de répartition <strong>40 % / 60 %</strong> : saisissez un montant numérique dans « Contribution envisagée » pour voir l'aperçu (ex. 100 000 → <strong>40 000</strong> / <strong>60 000</strong>).";
+          "Repère de répartition <strong>40 % / 60 %</strong> : saisissez un montant numérique dans « Montant envisagé » pour voir l'aperçu (ex. 100 000 → <strong>40 000</strong> / <strong>60 000</strong>).";
         return;
       }
       const part40 = Math.round(montant * 0.4);
@@ -577,19 +919,53 @@
       const nom = document.getElementById("partNom").value.trim();
       const telephone = document.getElementById("partTelephone").value.trim();
       const email = document.getElementById("partEmail").value.trim();
-      const localite = document.getElementById("partLocalite").value.trim();
-      const type = document.getElementById("partType").value.trim();
+      const pays = document.getElementById("partPays").value.trim();
+      const profession = document.getElementById("partProfession").value.trim();
+
+      const typesChoisis = Array.from(
+        document.querySelectorAll('input[name="typesPartenariat"]:checked')
+      ).map((el) => el.value);
+      const autrePrecision = document.getElementById("partAutreText").value.trim();
+
+      const motivation = document.getElementById("partMotivation").value.trim();
+      const apport = document.getElementById("partApport").value.trim();
       const contribution = document.getElementById("partContribution").value.trim();
       const proposition = document.getElementById("partProposition").value.trim();
+      const duree = document.querySelector('input[name="duree"]:checked')?.value || "";
 
-      if (!nom || !telephone || !localite || !type || !proposition) {
+      const certifie = document.getElementById("partCertifie").checked;
+      const signature = document.getElementById("partSignature").value.trim();
+      const dateDeclaration = document.getElementById("partDate").value;
+
+      if (
+        !nom ||
+        !telephone ||
+        !pays ||
+        !profession ||
+        !motivation ||
+        !apport ||
+        !duree ||
+        !signature ||
+        !dateDeclaration
+      ) {
         setFeedback("Veuillez renseigner tous les champs obligatoires (*).", "error");
+        return;
+      }
+
+      if (typesChoisis.length === 0) {
+        setFeedback("Veuillez cocher au moins un type de partenariat (section 02).", "error");
+        return;
+      }
+
+      if (!certifie) {
+        setFeedback("Veuillez cocher la case d'engagement et de validation (section 04).", "error");
         return;
       }
 
       const montantEstime = parseMontant(contribution);
       const part40 = montantEstime ? Math.round(montantEstime * 0.4) : null;
       const part60 = montantEstime ? Math.round(montantEstime * 0.6) : null;
+      const typeResume = typesChoisis.join(", ");
 
       if (submitBtn) submitBtn.disabled = true;
 
@@ -598,8 +974,14 @@
           nom,
           telephone,
           email,
-          localite,
-          type,
+          pays,
+          localite: pays,
+          profession,
+          type: typeResume,
+          typesPartenariat: typesChoisis,
+          autrePrecision,
+          motivation,
+          apport,
           contribution,
           montantEstime,
           repartition: {
@@ -608,16 +990,21 @@
             montant40: part40,
             montant60: part60
           },
-          proposition,
+          proposition: proposition || apport,
+          duree,
+          engagementAccepte: certifie,
+          signature,
+          dateDeclaration,
           statut: "En attente",
           dateCreation: serverTimestamp(),
           dateMiseAJour: serverTimestamp()
         });
 
         form.reset();
+        if (dateInput) dateInput.valueAsDate = new Date();
         updateRatioPreview();
         setFeedback(
-          "Votre candidature a bien été enregistrée. Notre équipe l'examinera prochainement.",
+          "Votre candidature officielle a bien été enregistrée. Notre équipe du Bureau d'Ifangni l'examinera prochainement.",
           "success"
         );
       } catch (err) {
@@ -631,14 +1018,15 @@
       }
     });
   </script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .then((reg) => console.log("SW REDMAS enregistré :", reg.scope))
-        .catch((err) => console.error("Erreur SW REDMAS :", err));
-    });
-  }
-</script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .then((reg) => console.log("SW REDMAS enregistré :", reg.scope))
+          .catch((err) => console.error("Erreur SW REDMAS :", err));
+      });
+    }
+  </script>
 </body>
 </html>
