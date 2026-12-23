@@ -2161,6 +2161,43 @@ window.addEventListener("DOMContentLoaded", () => {
   <a href="verification.html" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:#e5e7eb;font-size:10px;font-weight:600;flex:1;gap:3px;line-height:1.1;text-align:center;"><i class="fa-solid fa-file-lines" style="font-size:17px;"></i><span>Vérifie mon dossier</span></a>
   <a href="espace-client.html" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:#e5e7eb;font-size:10px;font-weight:600;flex:1;gap:3px;line-height:1.1;"><i class="fa-regular fa-user" style="font-size:17px;"></i><span>Espace client</span></a>
 </nav>
+<script>
+(function () {
+  function centrerNotificationPartenaire() {
+    var candidats = document.querySelectorAll('div, section, aside');
+    for (var i = 0; i < candidats.length; i++) {
+      var el = candidats[i];
+      if (el.closest && el.closest('.redmas-bottom-nav')) continue;
+      if (el.textContent && el.textContent.indexOf('Devenez partenaire de REDMAS') !== -1 && el.offsetHeight > 40 && el.offsetHeight < 360) {
+        var cible = el;
+        while (cible.parentElement && cible.parentElement !== document.body) {
+          var st = window.getComputedStyle(cible);
+          if (st.position === 'fixed' || st.position === 'sticky' || st.bottom !== 'auto') break;
+          cible = cible.parentElement;
+        }
+        cible.style.setProperty('position', 'fixed', 'important');
+        cible.style.setProperty('top', '50%', 'important');
+        cible.style.setProperty('left', '50%', 'important');
+        cible.style.setProperty('right', 'auto', 'important');
+        cible.style.setProperty('bottom', 'auto', 'important');
+        cible.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+        cible.style.setProperty('width', 'min(92vw, 420px)', 'important');
+        cible.style.setProperty('max-height', '70vh', 'important');
+        cible.style.setProperty('overflow-y', 'auto', 'important');
+        cible.style.setProperty('z-index', '99998', 'important');
+        cible.style.setProperty('margin', '0', 'important');
+        cible.style.setProperty('box-shadow', '0 18px 45px rgba(0, 0, 0, 0.55)', 'important');
+        break;
+      }
+    }
+  }
+  centrerNotificationPartenaire();
+  setTimeout(centrerNotificationPartenaire, 400);
+  setTimeout(centrerNotificationPartenaire, 1200);
+  var obs = new MutationObserver(centrerNotificationPartenaire);
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 
 
 </body>
