@@ -2154,21 +2154,21 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 </script>
   
-<nav class="redmas-bottom-nav" aria-label="Navigation principale REDMAS" style="position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(10,15,28,0.96);backdrop-filter:blur(10px);border-top:2px solid rgba(255,255,255,0.18);">
-  <a href="index.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#ffffff;font-size:11px;font-weight:800;background:linear-gradient(135deg,#ff3b30,#ff7b00);box-shadow:0 0 14px rgba(255,94,0,0.7);">
-    <span>🏠</span><span>Accueil</span>
+<nav class="redmas-bottom-nav" aria-label="Navigation principale REDMAS" style="position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid;grid-template-columns:1fr 1fr 1.45fr 1fr 1fr;align-items:end;gap:5px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(10,15,28,0.96);backdrop-filter:blur(10px);border-top:2px solid rgba(255,255,255,0.18);">
+  <a class="nav-small nav-blink" href="index.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;border-radius:10px;text-decoration:none;color:#ffffff;font-size:9.5px;font-weight:800;background:linear-gradient(135deg,#ff3b30,#ff7b00);box-shadow:0 0 10px rgba(255,94,0,0.6);">
+    <span style="font-size:14px;">🏠</span><span>Accueil</span>
   </a>
-  <a href="ambassadeur.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#ffffff;font-size:11px;font-weight:800;background:linear-gradient(135deg,#00c6ff,#0072ff);box-shadow:0 0 14px rgba(0,198,255,0.7);">
-    <span>🏅</span><span>Ambassadeur</span>
+  <a class="nav-small nav-blink" href="ambassadeur.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;border-radius:10px;text-decoration:none;color:#ffffff;font-size:9.5px;font-weight:800;background:linear-gradient(135deg,#00c6ff,#0072ff);box-shadow:0 0 10px rgba(0,198,255,0.6);">
+    <span style="font-size:14px;">🏅</span><span>Ambassadeur</span>
   </a>
-  <a href="partenaires.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#0b1324;font-size:11px;font-weight:900;background:linear-gradient(135deg,#ffe600,#ff9900);box-shadow:0 0 18px rgba(255,214,0,0.9);">
-    <span>✓</span><span>Partenaire</span>
+  <a class="nav-big" href="partenaires.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 6px;margin-top:-18px;border-radius:18px;text-decoration:none;color:#0b1324;font-size:12.5px;font-weight:900;border:2px solid #ffffff;background:linear-gradient(135deg,#ffe600,#ff9900);box-shadow:0 0 22px rgba(255,214,0,0.95), 0 8px 18px rgba(0,0,0,0.45);">
+    <span style="font-size:20px;line-height:1;">✓</span><span>Partenaire</span>
   </a>
-  <a href="verification.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#062118;font-size:11px;font-weight:900;background:linear-gradient(135deg,#00e676,#00bfa5);box-shadow:0 0 14px rgba(0,230,118,0.7);">
-    <span>📄</span><span>Dossier</span>
+  <a class="nav-small" href="verification.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;border-radius:10px;text-decoration:none;color:#062118;font-size:9.5px;font-weight:900;background:linear-gradient(135deg,#00e676,#00bfa5);box-shadow:0 0 10px rgba(0,230,118,0.6);">
+    <span style="font-size:14px;">📄</span><span>Dossier</span>
   </a>
-  <a href="espace-client.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#ffffff;font-size:11px;font-weight:800;background:linear-gradient(135deg,#d500f9,#ff1744);box-shadow:0 0 14px rgba(213,0,249,0.7);">
-    <span>👤</span><span>Client</span>
+  <a class="nav-small" href="espace-client.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;border-radius:10px;text-decoration:none;color:#ffffff;font-size:9.5px;font-weight:800;background:linear-gradient(135deg,#d500f9,#ff1744);box-shadow:0 0 10px rgba(213,0,249,0.6);">
+    <span style="font-size:14px;">👤</span><span>Client</span>
   </a>
 </nav>
 <style>
@@ -2180,15 +2180,30 @@ window.addEventListener("DOMContentLoaded", () => {
     width: 70%;
     height: 100%;
     background: linear-gradient(120deg, transparent, rgba(255,255,255,0.65), transparent);
-    animation: redmasNavShine 2.8s infinite;
+    animation: redmasNavShine 2.6s infinite;
     pointer-events: none;
   }
   @keyframes redmasNavShine {
     0% { left: -130%; }
     55%, 100% { left: 160%; }
   }
+  .redmas-bottom-nav .nav-blink {
+    animation: redmasBlinkGlow 1.5s ease-in-out infinite;
+  }
+  @keyframes redmasBlinkGlow {
+    0%, 100% { filter: brightness(1); transform: scale(1); }
+    50% { filter: brightness(1.3); transform: scale(1.04); }
+  }
+  .redmas-bottom-nav .nav-big {
+    animation: redmasBigPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes redmasBigPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
   .redmas-bottom-nav a:active { transform: scale(0.93); }
 </style>
+
 
 <script>
 (function () {
