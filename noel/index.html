@@ -15,12 +15,23 @@
       display: grid;
       place-items: center;
       padding: 16px;
+      overflow-x: hidden;
+    }
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
     }
     .app {
+      position: relative;
+      z-index: 10;
       width: 100%;
       max-width: 460px;
       background: #14213d;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 18px;
       padding: 22px;
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
@@ -32,8 +43,8 @@
       margin-bottom: 16px;
     }
     .logo-wrap {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 12px;
       background: #ffffff;
       display: grid;
@@ -53,45 +64,52 @@
       color: #0b1324;
       letter-spacing: 0.04em;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      line-height: 1.25;
-    }
-    .sub {
-      margin: 2px 0 0;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-    }
-    .controls {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    h1 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+    .sub { margin: 2px 0 0; font-size: 0.84rem; color: #cbd5e1; }
+    .controls { display: grid; gap: 10px; margin-bottom: 16px; }
     input, select, button {
       width: 100%;
       padding: 11px 13px;
       border-radius: 11px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       border: 1px solid #334155;
     }
-    input, select {
-      background: #0b1324;
-      color: #f8fafc;
-    }
+    input, select { background: #0b1324; color: #f8fafc; }
     .card {
+      position: relative;
       background: linear-gradient(145deg, #7f1d1d 0%, #14532d 100%);
       border-radius: 16px;
       padding: 24px 20px;
       text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      animation: cardPop 0.7s ease both;
+    }
+    @keyframes cardPop {
+      0% { transform: scale(0.96); opacity: 0.6; }
+      60% { transform: scale(1.02); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .joy-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(254, 240, 138, 0.2);
+      color: #fef08a;
+      margin-bottom: 10px;
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
     }
     .card-logo {
-      width: 72px;
-      height: 72px;
+      width: 76px;
+      height: 76px;
       margin: 0 auto 10px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       display: grid;
       place-items: center;
       overflow: hidden;
@@ -103,22 +121,21 @@
       padding: 6px;
     }
     .brand {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      font-weight: 700;
+      font-weight: 800;
       color: #fde68a;
     }
     .matricule {
       font-size: 0.78rem;
       color: #e2e8f0;
-      opacity: 0.9;
       margin-top: 2px;
     }
     .msg {
       font-size: 1.12rem;
       line-height: 1.55;
-      margin: 16px 0;
+      margin: 14px 0;
       color: #ffffff;
     }
     .sig {
@@ -127,23 +144,15 @@
       color: #fef08a;
     }
     .actions {
-      display: flex;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-top: 14px;
     }
-    button {
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-    }
-    #copyBtn {
-      background: #dc2626;
-      color: #ffffff;
-    }
-    #printBtn {
-      background: #334155;
-      color: #ffffff;
-    }
+    button { font-weight: 700; cursor: pointer; border: none; }
+    #celebrateBtn { background: #eab308; color: #0b1324; }
+    #copyBtn { background: #dc2626; color: #ffffff; }
+    #printBtn { background: #334155; color: #ffffff; }
     .status {
       margin-top: 10px;
       min-height: 1.2em;
@@ -152,18 +161,20 @@
       text-align: center;
     }
     @media print {
+      #fxCanvas, .top, .controls, .actions, .status, .joy-badge { display: none; }
       body { background: #ffffff; padding: 0; }
       .app { box-shadow: none; border: none; background: #ffffff; color: #000000; max-width: 100%; }
-      .top, .controls, .actions, .status { display: none; }
-      .card { background: #ffffff; color: #000000; border: 2px solid #0b1324; }
+      .card { background: #ffffff; color: #000000; border: 2px solid #0b1324; animation: none; }
       .brand, .sig, .msg, .matricule { color: #000000; }
     }
   </style>
 </head>
 <body>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
   <div class="app">
     <div class="top">
-      <div class="logo-wrap" id="headerLogoBox">
+      <div class="logo-wrap">
         <img class="redmas-logo" alt="Logo REDMAS" />
       </div>
       <div>
@@ -182,7 +193,8 @@
       </select>
     </div>
 
-    <div class="card">
+    <div class="card" id="cardBox">
+      <div class="joy-badge">Fêtes &amp; Joie REDMAS</div>
       <div class="card-logo">
         <img class="redmas-logo" alt="Logo REDMAS" />
       </div>
@@ -193,35 +205,34 @@
     </div>
 
     <div class="actions">
-      <button id="copyBtn" type="button">Copier le message</button>
-      <button id="printBtn" type="button">Imprimer / PDF</button>
+      <button id="celebrateBtn" type="button">Célébrer</button>
+      <button id="copyBtn" type="button">Copier</button>
+      <button id="printBtn" type="button">PDF</button>
     </div>
     <div class="status" id="status"></div>
   </div>
 
   <script>
-    // Chemins possibles du logo dans ton dépôt (adapte le premier si besoin)
     const LOGO_CANDIDATES = [
+      "../icon-512.png",
+      "../icon-192.png",
+      "../equipe-redmas.png",
       "./logo-redmas.png",
-      "./assets/logo-redmas.png",
-      "./images/logo-redmas.png",
-      "./logo.png"
+      "../logo-redmas.png"
     ];
 
     function setupLogos() {
-      const imgs = document.querySelectorAll(".redmas-logo");
-      imgs.forEach((img) => {
-        let index = 0;
-        const tryNext = () => {
-          if (index >= LOGO_CANDIDATES.length) {
-            const parent = img.parentElement;
-            parent.innerHTML = '<span class="logo-fallback">REDMAS</span>';
+      document.querySelectorAll(".redmas-logo").forEach((img) => {
+        let idx = 0;
+        const next = () => {
+          if (idx >= LOGO_CANDIDATES.length) {
+            img.parentElement.innerHTML = '<span class="logo-fallback">REDMAS</span>';
             return;
           }
-          img.src = LOGO_CANDIDATES[index++];
+          img.src = LOGO_CANDIDATES[idx++];
         };
-        img.onerror = tryNext;
-        tryNext();
+        img.onerror = next;
+        next();
       });
     }
 
@@ -231,6 +242,7 @@
     const matPreview = document.getElementById("matriculePreview");
     const msgEl = document.getElementById("message");
     const statusEl = document.getElementById("status");
+    const cardBox = document.getElementById("cardBox");
 
     function render() {
       const nom = nameInput.value.trim();
@@ -248,9 +260,78 @@
       statusEl.textContent = "";
     }
 
+    // Animation confettis & étoiles
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const colors = ["#fde047", "#ef4444", "#22c55e", "#38bdf8", "#f97316", "#ffffff"];
+
+    function launchJoy(count = 95) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 140,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: 2 + Math.random() * 3.8,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+      if (!animId) tick();
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life -= 0.0045;
+        if (p.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      });
+      particles = particles.filter((p) => p.life > 0 && p.y < canvas.height + 30);
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(tick);
+      } else {
+        animId = null;
+      }
+    }
+
+    document.getElementById("celebrateBtn").addEventListener("click", () => {
+      cardBox.style.animation = "none";
+      void cardBox.offsetWidth;
+      cardBox.style.animation = "cardPop 0.55s ease both";
+      launchJoy(110);
+      statusEl.textContent = "Joyeuses fêtes avec REDMAS !";
+    });
+
     nameInput.addEventListener("input", render);
     matInput.addEventListener("input", render);
-    occSelect.addEventListener("change", render);
+    occSelect.addEventListener("change", () => {
+      render();
+      launchJoy(55);
+    });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
       const refLine = matPreview.textContent ? `${matPreview.textContent}\n` : "";
@@ -258,6 +339,7 @@
       try {
         await navigator.clipboard.writeText(fullText);
         statusEl.textContent = "Message copié !";
+        launchJoy(45);
       } catch (e) {
         statusEl.textContent = "Sélectionne et copie le texte manuellement.";
       }
@@ -267,6 +349,7 @@
 
     setupLogos();
     render();
+    launchJoy(85);
   </script>
 </body>
 </html>
