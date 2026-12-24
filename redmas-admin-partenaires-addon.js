@@ -313,6 +313,20 @@ function rendreListe(dossiers, filtreTexte = "") {
           },
           { merge: true }
         );
+        await setDoc(
+          doc(db, "partnerPublicStatus", id),
+          {
+            dossierRef: initial.dossierRef,
+            nom: initial.nom,
+            emailLower: (initial.email || "").trim().toLowerCase(),
+            statut,
+            observation,
+            contratResume: contratBrut || "v1.0 | en_preparation",
+            repartitionResume: "40 % / 60 % sur bénéfice net validé (hors capital)",
+            dateMiseAJour: serverTimestamp()
+          },
+          { merge: true }
+        );
 
         if (partnerUid) {
           await setDoc(
