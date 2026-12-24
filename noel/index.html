@@ -3,353 +3,307 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vœux — REDMAS</title>
+  <title>Joyeux Noël &amp; Bonne Année — REDMAS</title>
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #0b1324;
-      color: #f8fafc;
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 16px;
-      overflow-x: hidden;
+      padding: 18px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #ffffff;
+      background: radial-gradient(circle at top, #991b1b 0%, #14532d 48%, #07111f 100%);
+      overflow: hidden;
     }
-    #fxCanvas {
+    #joyCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 30;
+      z-index: 20;
     }
-    .app {
+    .card {
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 460px;
-      background: #14213d;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+      max-width: 470px;
+      border-radius: 26px;
+      padding: 30px 24px;
+      text-align: center;
+      background: rgba(10, 19, 36, 0.78);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(254, 240, 138, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 36px rgba(250, 204, 21, 0.22);
+      animation: cardFloat 3.6s ease-in-out infinite;
     }
-    .top {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.012); }
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #07111f;
+      background: linear-gradient(90deg, #fde047, #fb923c, #fde047);
+      background-size: 200% auto;
+      animation: shine 2.8s linear infinite;
       margin-bottom: 16px;
     }
-    .logo-wrap {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
+    @keyframes shine {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    .logo-box {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 24px;
       background: #ffffff;
       display: grid;
       place-items: center;
       overflow: hidden;
-      flex-shrink: 0;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 22px rgba(254, 240, 138, 0.5);
+      animation: logoPulse 2.2s ease-in-out infinite;
     }
-    .logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 4px;
-    }
-    .logo-fallback {
-      font-weight: 800;
-      font-size: 0.72rem;
-      color: #0b1324;
-      letter-spacing: 0.04em;
-    }
-    h1 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
-    .sub { margin: 2px 0 0; font-size: 0.84rem; color: #cbd5e1; }
-    .controls { display: grid; gap: 10px; margin-bottom: 16px; }
-    input, select, button {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 11px;
-      font-size: 0.96rem;
-      border: 1px solid #334155;
-    }
-    input, select { background: #0b1324; color: #f8fafc; }
-    .card {
-      position: relative;
-      background: linear-gradient(145deg, #7f1d1d 0%, #14532d 100%);
-      border-radius: 16px;
-      padding: 24px 20px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      animation: cardPop 0.7s ease both;
-    }
-    @keyframes cardPop {
-      0% { transform: scale(0.96); opacity: 0.6; }
-      60% { transform: scale(1.02); }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .joy-badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(254, 240, 138, 0.2);
-      color: #fef08a;
-      margin-bottom: 10px;
-      animation: pulseGlow 2s ease-in-out infinite;
-    }
-    @keyframes pulseGlow {
+    @keyframes logoPulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
     }
-    .card-logo {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 10px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.97);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-    .card-logo img {
+    .logo-box img {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      padding: 6px;
+      padding: 8px;
+    }
+    .logo-fallback {
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: #07111f;
+      letter-spacing: 0.06em;
     }
     .brand {
-      font-size: 0.85rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      font-weight: 800;
-      color: #fde68a;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: #fde047;
+      margin-bottom: 14px;
     }
-    .matricule {
-      font-size: 0.78rem;
-      color: #e2e8f0;
-      margin-top: 2px;
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.65rem;
+      line-height: 1.2;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
     }
-    .msg {
-      font-size: 1.12rem;
-      line-height: 1.55;
-      margin: 14px 0;
-      color: #ffffff;
+    .message {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      color: #f8fafc;
     }
-    .sig {
+    .highlight {
+      display: block;
+      margin-top: 12px;
       font-weight: 700;
-      font-size: 0.95rem;
       color: #fef08a;
     }
-    .actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 14px;
+    .signature {
+      margin-top: 20px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fde68a;
     }
-    button { font-weight: 700; cursor: pointer; border: none; }
-    #celebrateBtn { background: #eab308; color: #0b1324; }
-    #copyBtn { background: #dc2626; color: #ffffff; }
-    #printBtn { background: #334155; color: #ffffff; }
+    .office {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    button {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: none;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+    #copyBtn {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    #boostBtn {
+      background: #facc15;
+      color: #07111f;
+    }
     .status {
       margin-top: 10px;
       min-height: 1.2em;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: #86efac;
-      text-align: center;
-    }
-    @media print {
-      #fxCanvas, .top, .controls, .actions, .status, .joy-badge { display: none; }
-      body { background: #ffffff; padding: 0; }
-      .app { box-shadow: none; border: none; background: #ffffff; color: #000000; max-width: 100%; }
-      .card { background: #ffffff; color: #000000; border: 2px solid #0b1324; animation: none; }
-      .brand, .sig, .msg, .matricule { color: #000000; }
     }
   </style>
 </head>
 <body>
-  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <canvas id="joyCanvas" aria-hidden="true"></canvas>
 
-  <div class="app">
-    <div class="top">
-      <div class="logo-wrap">
-        <img class="redmas-logo" alt="Logo REDMAS" />
-      </div>
-      <div>
-        <h1>Vœux REDMAS</h1>
-        <p class="sub">Bureau Ifangni — Noël &amp; Nouvel An</p>
-      </div>
+  <main class="card">
+    <div class="pill">Joie • Noël • Nouvelle Année</div>
+    <div class="logo-box">
+      <img class="redmas-logo" alt="Logo REDMAS" />
     </div>
+    <div class="brand">REDMAS</div>
 
-    <div class="controls">
-      <input id="clientName" type="text" placeholder="Nom du client (ex. Mme Koffi)" />
-      <input id="clientMatricule" type="text" placeholder="Matricule (optionnel, ex. RDM2026001)" />
-      <select id="occasion">
-        <option value="both">Joyeux Noël &amp; Bonne et heureuse année</option>
-        <option value="xmas">Joyeux Noël</option>
-        <option value="newyear">Bonne et heureuse année</option>
-      </select>
-    </div>
+    <h1>Joyeux Noël &amp; Bonne et Heureuse Année</h1>
+    <p class="message" id="universalMessage">
+      De la part de toute la famille REDMAS, nous souhaitons à chacune et à chacun de nos clients un Joyeux Noël, une bonne et heureuse année, ainsi qu'un joyeux anniversaire à tous ceux qui célèbrent leur jour en cette période de fête.
+      <span class="highlight">Que la paix, la santé, la lumière et la réussite accompagnent vos foyers tout au long de la nouvelle année.</span>
+    </p>
 
-    <div class="card" id="cardBox">
-      <div class="joy-badge">Fêtes &amp; Joie REDMAS</div>
-      <div class="card-logo">
-        <img class="redmas-logo" alt="Logo REDMAS" />
-      </div>
-      <div class="brand">REDMAS</div>
-      <div class="matricule" id="matriculePreview"></div>
-      <div class="msg" id="message"></div>
-      <div class="sig">— L'équipe REDMAS (Ifangni)</div>
-    </div>
+    <div class="signature">— L'équipe REDMAS</div>
+    <div class="office">Bureau d'Ifangni</div>
 
     <div class="actions">
-      <button id="celebrateBtn" type="button">Célébrer</button>
-      <button id="copyBtn" type="button">Copier</button>
-      <button id="printBtn" type="button">PDF</button>
+      <button id="copyBtn" type="button">Copier le vœu</button>
+      <button id="boostBtn" type="button">Pluie de joie</button>
     </div>
     <div class="status" id="status"></div>
-  </div>
+  </main>
 
   <script>
     const LOGO_CANDIDATES = [
       "../icon-512.png",
       "../icon-192.png",
       "../equipe-redmas.png",
-      "./logo-redmas.png",
-      "../logo-redmas.png"
+      "../FONDÉ.png",
+      "../image.png"
     ];
 
-    function setupLogos() {
-      document.querySelectorAll(".redmas-logo").forEach((img) => {
-        let idx = 0;
-        const next = () => {
-          if (idx >= LOGO_CANDIDATES.length) {
-            img.parentElement.innerHTML = '<span class="logo-fallback">REDMAS</span>';
-            return;
-          }
-          img.src = LOGO_CANDIDATES[idx++];
-        };
-        img.onerror = next;
-        next();
-      });
-    }
-
-    const nameInput = document.getElementById("clientName");
-    const matInput = document.getElementById("clientMatricule");
-    const occSelect = document.getElementById("occasion");
-    const matPreview = document.getElementById("matriculePreview");
-    const msgEl = document.getElementById("message");
-    const statusEl = document.getElementById("status");
-    const cardBox = document.getElementById("cardBox");
-
-    function render() {
-      const nom = nameInput.value.trim();
-      const mat = matInput.value.trim().toUpperCase();
-      const salutation = nom ? `Cher/Chère ${nom},` : "Chers clients,";
-
-      const textes = {
-        both: "nous vous souhaitons un Joyeux Noël ainsi qu'une très belle et heureuse année, pleine de santé et de prospérité.",
-        xmas: "nous vous souhaitons un Joyeux Noël rempli de paix, de chaleur et de fraternité.",
-        newyear: "nous vous souhaitons une bonne et heureuse année, riche en réussites et en projets accomplis."
+    document.querySelectorAll(".redmas-logo").forEach((img) => {
+      let i = 0;
+      const tryNext = () => {
+        if (i >= LOGO_CANDIDATES.length) {
+          img.parentElement.innerHTML = '<span class="logo-fallback">REDMAS</span>';
+          return;
+        }
+        img.src = LOGO_CANDIDATES[i++];
       };
+      img.onerror = tryNext;
+      tryNext();
+    });
 
-      matPreview.textContent = mat ? `Réf. : ${mat}` : "";
-      msgEl.textContent = `${salutation} ${textes[occSelect.value]}`;
-      statusEl.textContent = "";
-    }
-
-    // Animation confettis & étoiles
-    const canvas = document.getElementById("fxCanvas");
+    // Animation intense et continue : fleurs, étoiles, cœurs et confettis
+    const canvas = document.getElementById("joyCanvas");
     const ctx = canvas.getContext("2d");
-    let particles = [];
-    let animId = null;
+    const symbols = ["🌸", "🌺", "🌼", "✨", "⭐", "🎉", "🎊", "❤️", "💚"];
+    const confettiColors = ["#fde047", "#ef4444", "#22c55e", "#38bdf8", "#f472b6", "#fb923c"];
+    const items = [];
+    const TOTAL = 85;
 
-    function resizeCanvas() {
+    function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+    window.addEventListener("resize", resize);
+    resize();
 
-    const colors = ["#fde047", "#ef4444", "#22c55e", "#38bdf8", "#f97316", "#ffffff"];
-
-    function launchJoy(count = 95) {
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: -15 - Math.random() * 140,
-          w: 6 + Math.random() * 7,
-          h: 4 + Math.random() * 5,
-          vx: (Math.random() - 0.5) * 3.2,
-          vy: 2 + Math.random() * 3.8,
-          rot: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.2,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          life: 1
-        });
-      }
-      if (!animId) tick();
+    function makeItem(randomY = false) {
+      const isEmoji = Math.random() < 0.58;
+      return {
+        isEmoji,
+        glyph: symbols[Math.floor(Math.random() * symbols.length)],
+        x: Math.random() * canvas.width,
+        y: randomY ? Math.random() * canvas.height : -30 - Math.random() * 120,
+        size: isEmoji ? 18 + Math.random() * 18 : 7 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 2.6,
+        vy: 1.5 + Math.random() * 3.1,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.14,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        sway: Math.random() * Math.PI * 2
+      };
     }
 
-    function tick() {
+    for (let i = 0; i < TOTAL; i++) {
+      items.push(makeItem(true));
+    }
+
+    function burstJoy(extra = 45) {
+      for (let i = 0; i < extra; i++) {
+        const p = makeItem(false);
+        p.y = canvas.height * 0.25 + (Math.random() - 0.5) * 140;
+        p.vy = -2.5 + Math.random() * 6.5;
+        items.push(p);
+      }
+      if (items.length > 220) {
+        items.splice(0, items.length - 220);
+      }
+    }
+
+    function animate() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p) => {
-        p.x += p.vx;
+
+      for (let i = 0; i < items.length; i++) {
+        const p = items[i];
+        p.sway += 0.05;
+        p.x += p.vx + Math.sin(p.sway) * 0.85;
         p.y += p.vy;
         p.rot += p.vr;
-        p.life -= 0.0045;
-        if (p.life > 0) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+
+        if (p.isEmoji) {
+          ctx.font = `${p.size}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(p.glyph, 0, 0);
+        } else {
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
         }
-      });
-      particles = particles.filter((p) => p.life > 0 && p.y < canvas.height + 30);
-      if (particles.length > 0) {
-        animId = requestAnimationFrame(tick);
-      } else {
-        animId = null;
+        ctx.restore();
+
+        if (p.y > canvas.height + 45 || p.x < -60 || p.x > canvas.width + 60) {
+          items[i] = makeItem(false);
+        }
       }
+
+      requestAnimationFrame(animate);
     }
-
-    document.getElementById("celebrateBtn").addEventListener("click", () => {
-      cardBox.style.animation = "none";
-      void cardBox.offsetWidth;
-      cardBox.style.animation = "cardPop 0.55s ease both";
-      launchJoy(110);
-      statusEl.textContent = "Joyeuses fêtes avec REDMAS !";
-    });
-
-    nameInput.addEventListener("input", render);
-    matInput.addEventListener("input", render);
-    occSelect.addEventListener("change", () => {
-      render();
-      launchJoy(55);
-    });
+    animate();
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
-      const refLine = matPreview.textContent ? `${matPreview.textContent}\n` : "";
-      const fullText = `REDMAS\n${refLine}${msgEl.textContent}\n— L'équipe REDMAS (Ifangni)`;
+      const text =
+        "REDMAS — Joyeux Noël, Bonne et Heureuse Année & Joyeux Anniversaire à tous nos clients ! " +
+        "Que la paix, la santé, la lumière et la réussite accompagnent vos foyers. — L'équipe REDMAS (Ifangni)";
       try {
-        await navigator.clipboard.writeText(fullText);
-        statusEl.textContent = "Message copié !";
-        launchJoy(45);
+        await navigator.clipboard.writeText(text);
+        document.getElementById("status").textContent = "Vœu universel copié !";
+        burstJoy(35);
       } catch (e) {
-        statusEl.textContent = "Sélectionne et copie le texte manuellement.";
+        document.getElementById("status").textContent = "Copie manuelle disponible.";
       }
     });
 
-    document.getElementById("printBtn").addEventListener("click", () => window.print());
-
-    setupLogos();
-    render();
-    launchJoy(85);
+    document.getElementById("boostBtn").addEventListener("click", () => {
+      burstJoy(55);
+      document.getElementById("status").textContent = "La joie continue chez REDMAS !";
+    });
   </script>
 </body>
 </html>
