@@ -1483,7 +1483,6 @@ function gpRenderList() {
   }
 
   listEl.innerHTML = filtered.map(({ id, data: d }) => {
-    listEl.innerHTML = filtered.map(({ id, data: d }) => {
     const st = d.statut || "En attente";
     const noteHtml = d.decisionNote
       ? `<p class="gp-meta"><strong>Observation :</strong> ${escapeHTML(d.decisionNote)}</p>`
