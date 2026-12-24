@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vœux — REDMAS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0b1324;
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: #14213d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .logo-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+    }
+    .logo-fallback {
+      font-weight: 800;
+      font-size: 0.72rem;
+      color: #0b1324;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+    .sub {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+    .controls {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 0.98rem;
+      border: 1px solid #334155;
+    }
+    input, select {
+      background: #0b1324;
+      color: #f8fafc;
+    }
+    .card {
+      background: linear-gradient(145deg, #7f1d1d 0%, #14532d 100%);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .card-logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .card-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+    }
+    .brand {
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .matricule {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .msg {
+      font-size: 1.12rem;
+      line-height: 1.55;
+      margin: 16px 0;
+      color: #ffffff;
+    }
+    .sig {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fef08a;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    #copyBtn {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    #printBtn {
+      background: #334155;
+      color: #ffffff;
+    }
+    .status {
+      margin-top: 10px;
+      min-height: 1.2em;
+      font-size: 0.86rem;
+      color: #86efac;
+      text-align: center;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .app { box-shadow: none; border: none; background: #ffffff; color: #000000; max-width: 100%; }
+      .top, .controls, .actions, .status { display: none; }
+      .card { background: #ffffff; color: #000000; border: 2px solid #0b1324; }
+      .brand, .sig, .msg, .matricule { color: #000000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="logo-wrap" id="headerLogoBox">
+        <img class="redmas-logo" alt="Logo REDMAS" />
+      </div>
+      <div>
+        <h1>Vœux REDMAS</h1>
+        <p class="sub">Bureau Ifangni — Noël &amp; Nouvel An</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="clientName" type="text" placeholder="Nom du client (ex. Mme Koffi)" />
+      <input id="clientMatricule" type="text" placeholder="Matricule (optionnel, ex. RDM2026001)" />
+      <select id="occasion">
+        <option value="both">Joyeux Noël &amp; Bonne et heureuse année</option>
+        <option value="xmas">Joyeux Noël</option>
+        <option value="newyear">Bonne et heureuse année</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="card-logo">
+        <img class="redmas-logo" alt="Logo REDMAS" />
+      </div>
+      <div class="brand">REDMAS</div>
+      <div class="matricule" id="matriculePreview"></div>
+      <div class="msg" id="message"></div>
+      <div class="sig">— L'équipe REDMAS (Ifangni)</div>
+    </div>
+
+    <div class="actions">
+      <button id="copyBtn" type="button">Copier le message</button>
+      <button id="printBtn" type="button">Imprimer / PDF</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    // Chemins possibles du logo dans ton dépôt (adapte le premier si besoin)
+    const LOGO_CANDIDATES = [
+      "./logo-redmas.png",
+      "./assets/logo-redmas.png",
+      "./images/logo-redmas.png",
+      "./logo.png"
+    ];
+
+    function setupLogos() {
+      const imgs = document.querySelectorAll(".redmas-logo");
+      imgs.forEach((img) => {
+        let index = 0;
+        const tryNext = () => {
+          if (index >= LOGO_CANDIDATES.length) {
+            const parent = img.parentElement;
+            parent.innerHTML = '<span class="logo-fallback">REDMAS</span>';
+            return;
+          }
+          img.src = LOGO_CANDIDATES[index++];
+        };
+        img.onerror = tryNext;
+        tryNext();
+      });
+    }
+
+    const nameInput = document.getElementById("clientName");
+    const matInput = document.getElementById("clientMatricule");
+    const occSelect = document.getElementById("occasion");
+    const matPreview = document.getElementById("matriculePreview");
+    const msgEl = document.getElementById("message");
+    const statusEl = document.getElementById("status");
+
+    function render() {
+      const nom = nameInput.value.trim();
+      const mat = matInput.value.trim().toUpperCase();
+      const salutation = nom ? `Cher/Chère ${nom},` : "Chers clients,";
+
+      const textes = {
+        both: "nous vous souhaitons un Joyeux Noël ainsi qu'une très belle et heureuse année, pleine de santé et de prospérité.",
+        xmas: "nous vous souhaitons un Joyeux Noël rempli de paix, de chaleur et de fraternité.",
+        newyear: "nous vous souhaitons une bonne et heureuse année, riche en réussites et en projets accomplis."
+      };
+
+      matPreview.textContent = mat ? `Réf. : ${mat}` : "";
+      msgEl.textContent = `${salutation} ${textes[occSelect.value]}`;
+      statusEl.textContent = "";
+    }
+
+    nameInput.addEventListener("input", render);
+    matInput.addEventListener("input", render);
+    occSelect.addEventListener("change", render);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const refLine = matPreview.textContent ? `${matPreview.textContent}\n` : "";
+      const fullText = `REDMAS\n${refLine}${msgEl.textContent}\n— L'équipe REDMAS (Ifangni)`;
+      try {
+        await navigator.clipboard.writeText(fullText);
+        statusEl.textContent = "Message copié !";
+      } catch (e) {
+        statusEl.textContent = "Sélectionne et copie le texte manuellement.";
+      }
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    setupLogos();
+    render();
+  </script>
+</body>
+</html>
