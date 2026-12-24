@@ -43,7 +43,7 @@ function creerBlocSuiviDiscret() {
       <div>
         <h3 style="margin:0 0 4px;">Suivi de dossier &amp; redevance (optionnel)</h3>
         <p style="margin:0;font-size:13.5px;color:#64748b;">
-          Consultez l'état de votre candidature ou votre espace partenaire validé sans modifier le formulaire.
+          Consultez l'état de votre candidature par e-mail ou référence sans créer de compte Auth obligatoire.
         </p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -63,7 +63,7 @@ function creerBlocSuiviDiscret() {
   return box;
 }
 
-function rendreResultat(container, data, messageErreur = "") {
+function rendreResultatPublic(container, data, messageErreur = "") {
   if (!container) return;
   container.style.display = "block";
 
@@ -75,11 +75,37 @@ function rendreResultat(container, data, messageErreur = "") {
   if (!data) {
     container.innerHTML = `
       <div class="info-note">
-        Aucun dossier accessible pour ce critère. Si vous avez un compte partenaire, connectez-vous d'abord via l'Espace Client, ou contactez le Bureau d'Ifangni.
+        Aucun dossier trouvé pour ce critère. Vérifiez l'e-mail ou la référence transmise par le Bureau d'Ifangni.
       </div>
     `;
     return;
   }
+
+  const statutLabel = STATUTS_LIBELLES[data.statut] || data.statut || "En attente";
+  const ratio = data.repartitionResume || "40 % / 60 % sur bénéfice net validé (hors capital)";
+
+  container.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+      <div class="ratio-box">
+        <strong>Mon dossier</strong><br/>
+        Référence : <strong>${data.dossierRef || data.id || "—"}</strong><br/>
+        Candidat : <strong>${data.nom || "—"}</strong><br/>
+        Statut : <strong>${statutLabel}</strong><br/>
+        Observation : ${data.observation || "Aucune observation particulière."}
+      </div>
+      <div class="ratio-box">
+        <strong>Cadre de redevance</strong><br/>
+        Règle : <strong>${ratio}</strong><br/>
+        Contrat : ${data.contratResume || "En préparation / validation"}<br/>
+        Détails financiers complets : disponibles via l'administration REDMAS.
+      </div>
+    </div>
+  `;
+}
+
+function rendreResultatComplet(container, data) {
+  if (!container) return;
+  container.style.display = "block";
 
   const statutLabel = STATUTS_LIBELLES[data.statut] || data.statut || "En attente";
   const invest = data.investissement || {};
@@ -134,27 +160,23 @@ function rendreResultat(container, data, messageErreur = "") {
   `;
 }
 
-async function rechercherDossierParCritere(valeur) {
+async function rechercherStatutPublic(valeur) {
   const propre = (valeur || "").trim();
   if (!propre) return { data: null, erreur: "Saisissez un numéro de dossier ou un e-mail." };
-  if (!auth.currentUser) {
-    return {
-      data: null,
-      erreur: "La consultation nominative exige une connexion partenaire (règles Firestore actives). Connectez-vous d'abord."
-    };
-  }
 
-  const appRef = collection(db, "partnerApplications");
-  const parRef = await getDocs(query(appRef, where("dossierRef", "==", propre)));
+  const pubRef = collection(db, "partnerPublicStatus");
+
+  const parRef = await getDocs(query(pubRef, where("dossierRef", "==", propre)));
   if (!parRef.empty) {
     const d = parRef.docs[0];
-    return { data: { id: d.id, reference: d.data().dossierRef || d.id, ...d.data() }, erreur: "" };
+    return { data: { id: d.id, ...d.data() }, erreur: "" };
   }
 
-  const parEmail = await getDocs(query(appRef, where("email", "==", propre)));
+  const emailNorm = propre.toLowerCase();
+  const parEmail = await getDocs(query(pubRef, where("emailLower", "==", emailNorm)));
   if (!parEmail.empty) {
     const d = parEmail.docs[0];
-    return { data: { id: d.id, reference: d.data().dossierRef || d.id, ...d.data() }, erreur: "" };
+    return { data: { id: d.id, ...d.data() }, erreur: "" };
   }
 
   return { data: null, erreur: "" };
@@ -182,7 +204,7 @@ async function chargerCompteConnecte(user) {
       query(collection(db, "partnerDocuments"), where("partnerUid", "==", user.uid))
     );
 
-    rendreResultat(container, {
+    rendreResultatComplet(container, {
       id: dossierId,
       reference: appData.dossierRef || dossierId,
       ...appData,
@@ -206,13 +228,13 @@ document.addEventListener("DOMContentLoaded", () => {
     container.style.display = "block";
     container.innerHTML = `<div class="info-note">Recherche en cours...</div>`;
     try {
-      const { data, erreur } = await rechercherDossierParCritere(input?.value || "");
-      rendreResultat(container, data, erreur);
+      const { data, erreur } = await rechercherStatutPublic(input?.value || "");
+      rendreResultatPublic(container, data, erreur);
     } catch (e) {
-      rendreResultat(
+      rendreResultatPublic(
         container,
         null,
-        `Consultation refusée (${e?.code || e?.message || "permission-denied"}). Vérifiez votre connexion partenaire.`
+        `Consultation indisponible (${e?.code || e?.message || "erreur"}).`
       );
     }
   });
