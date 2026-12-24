@@ -8,7 +8,6 @@ import {
   getDoc,
   getDocs,
   setDoc,
-  updateDoc,
   addDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
@@ -37,15 +36,27 @@ const LABELS_STATUTS = {
   suspendu_cloture: "Suspendu / clôturé"
 };
 
-function genererReferenceDossier() {
+let cacheDossiers = [];
+
+function genererReferenceDossier(id = "") {
   const annee = new Date().getFullYear();
-  const alea = Math.floor(1000 + Math.random() * 9000);
-  return `RDM-PART-${annee}-${alea}`;
+  const suffixe = (id || "").slice(-4).toUpperCase() || String(Math.floor(1000 + Math.random() * 9000));
+  return `RDM-PART-${annee}-${suffixe}`;
 }
 
 function nettoyerMontant(val) {
   const n = Number(String(val ?? "").replace(/\s+/g, "").replace(",", "."));
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
+}
+
+function setEtatAdmin(message, estErreur = false) {
+  const el = document.getElementById("etatAdminPartenairesV1");
+  if (!el) return;
+  el.style.display = "block";
+  el.style.background = estErreur ? "#fef2f2" : "#f8fafc";
+  el.style.color = estErreur ? "#991b1b" : "#0f294a";
+  el.style.border = estErreur ? "1px solid #fecaca" : "1px solid #cbd5e1";
+  el.textContent = message;
 }
 
 function creerSectionAdmin() {
@@ -73,6 +84,7 @@ function creerSectionAdmin() {
       </div>
     </div>
 
+    <div id="etatAdminPartenairesV1" style="display:none;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:13px;"></div>
     <div id="kpisPartenairesV1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;"></div>
     <div id="listePartenairesV1" style="display:grid;gap:12px;"></div>
   `;
@@ -104,16 +116,22 @@ async function enregistrerNotification(dossierId, partnerUid, type, texte, canal
   return notifRef.id;
 }
 
-async function chargerDossiersCombinés() {
-  const [snapAnciens, snapApps] = await Promise.all([
-    getDocs(collection(db, "partenaires")),
-    getDocs(collection(db, "partnerApplications"))
-  ]);
+async function chargerDossiersCombines() {
+  const snapAnciens = await getDocs(collection(db, "partenaires"));
+
+  let snapApps = null;
+  try {
+    snapApps = await getDocs(collection(db, "partnerApplications"));
+  } catch (err) {
+    console.warn("Lecture partnerApplications ignorée :", err?.code || err);
+  }
 
   const mapApps = new Map();
-  snapApps.forEach((d) => {
-    mapApps.set(d.id, { id: d.id, source: "partnerApplications", ...d.data() });
-  });
+  if (snapApps) {
+    snapApps.forEach((d) => {
+      mapApps.set(d.id, { id: d.id, ...d.data() });
+    });
+  }
 
   const resultats = [];
   snapAnciens.forEach((d) => {
@@ -121,7 +139,7 @@ async function chargerDossiersCombinés() {
     const linked = mapApps.get(d.id);
     resultats.push({
       id: d.id,
-      dossierRef: linked?.dossierRef || legacy.dossierRef || genererReferenceDossier(),
+      dossierRef: linked?.dossierRef || legacy.dossierRef || genererReferenceDossier(d.id),
       nom: legacy.nom || linked?.nom || "Sans nom",
       telephone: legacy.telephone || "",
       email: legacy.email || "",
@@ -146,7 +164,7 @@ async function chargerDossiersCombinés() {
       contrat: linked?.contrat || {
         version: "v1.0",
         statut: "non_depose",
-        dateSignature: ""
+        resume: "v1.0 | non_depose"
       }
     });
   });
@@ -179,14 +197,15 @@ function rendreListe(dossiers, filtreTexte = "") {
   const filtres = q
     ? dossiers.filter(
         (d) =>
-          d.nom.toLowerCase().includes(q) ||
-          d.dossierRef.toLowerCase().includes(q) ||
-          (LABELS_STATUTS[d.statut] || d.statut).toLowerCase().includes(q)
+          (d.nom || "").toLowerCase().includes(q) ||
+          (d.email || "").toLowerCase().includes(q) ||
+          (d.dossierRef || "").toLowerCase().includes(q) ||
+          (LABELS_STATUTS[d.statut] || d.statut || "").toLowerCase().includes(q)
       )
     : dossiers;
 
   if (!filtres.length) {
-    liste.innerHTML = `<p style="color:#64748b;">Aucun dossier partenaire trouvé.</p>`;
+    liste.innerHTML = `<p style="color:#64748b;">Aucun dossier partenaire correspondant à "${filtreTexte}".</p>`;
     return;
   }
 
@@ -231,7 +250,7 @@ function rendreListe(dossiers, filtreTexte = "") {
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
           <input class="champ-obs" type="text" value="${d.observation}" placeholder="Observation / motif de décision" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;" />
-          <input class="champ-contrat" type="text" value="${d.contrat.version} | ${d.contrat.statut}" placeholder="Contrat (ex: v1.0 | signé)" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;" />
+          <input class="champ-contrat" type="text" value="${d.contrat.resume || `${d.contrat.version || "v1.0"} | ${d.contrat.statut || "non_depose"}`}" placeholder="Contrat (ex: v1.0 | signé)" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;" />
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -250,116 +269,145 @@ function rendreListe(dossiers, filtreTexte = "") {
     const fb = carte.querySelector(".feedback-ligne");
 
     carte.querySelector(".btn-save-dossier")?.addEventListener("click", async () => {
-      const statut = carte.querySelector(".champ-statut").value;
-      const partnerUid = carte.querySelector(".champ-uid").value.trim();
-      const capitalEngage = nettoyerMontant(carte.querySelector(".champ-capital").value);
-      const montantRecu = nettoyerMontant(carte.querySelector(".champ-recu").value);
-      const beneficeNetValide = nettoyerMontant(carte.querySelector(".champ-benefice").value);
-      const paye = nettoyerMontant(carte.querySelector(".champ-paye").value);
-      const observation = carte.querySelector(".champ-obs").value.trim();
-      const contratBrut = carte.querySelector(".champ-contrat").value.trim();
+      try {
+        const statut = carte.querySelector(".champ-statut").value;
+        const partnerUid = carte.querySelector(".champ-uid").value.trim();
+        const capitalEngage = nettoyerMontant(carte.querySelector(".champ-capital").value);
+        const montantRecu = nettoyerMontant(carte.querySelector(".champ-recu").value);
+        const beneficeNetValide = nettoyerMontant(carte.querySelector(".champ-benefice").value);
+        const paye = nettoyerMontant(carte.querySelector(".champ-paye").value);
+        const observation = carte.querySelector(".champ-obs").value.trim();
+        const contratBrut = carte.querySelector(".champ-contrat").value.trim();
 
-      const part40 = Math.round(beneficeNetValide * 0.4);
-      const part60 = Math.round(beneficeNetValide * 0.6);
-      const resteAPayer = Math.max(0, part40 - paye);
+        const part40 = Math.round(beneficeNetValide * 0.4);
+        const part60 = Math.round(beneficeNetValide * 0.6);
+        const resteAPayer = Math.max(0, part40 - paye);
 
-      const appPayload = {
-        dossierRef: initial.dossierRef,
-        nom: initial.nom,
-        email: initial.email,
-        partnerUid,
-        statut,
-        observation,
-        investissement: {
-          capitalEngage,
-          montantRecu,
-          affectation: initial.investissement.affectation || ""
-        },
-        finances: {
-          baseRepartition: "benefice_net_uniquement",
-          beneficeNetValide,
-          part40,
-          part60,
-          paye,
-          resteAPayer
-        },
-        contrat: {
-          resume: contratBrut || "v1.0 | en_preparation",
-          dateMiseAJour: serverTimestamp()
-        },
-        dateMiseAJour: serverTimestamp()
-      };
-
-      await setDoc(doc(db, "partnerApplications", id), appPayload, { merge: true });
-
-      if (partnerUid) {
         await setDoc(
-          doc(db, "partnerAccounts", partnerUid),
+          doc(db, "partnerApplications", id),
           {
-            applicationId: id,
             dossierRef: initial.dossierRef,
-            actif: statut === "actif",
+            nom: initial.nom,
+            email: initial.email,
+            partnerUid,
+            statut,
+            observation,
+            investissement: {
+              capitalEngage,
+              montantRecu,
+              affectation: initial.investissement.affectation || ""
+            },
+            finances: {
+              baseRepartition: "benefice_net_uniquement",
+              beneficeNetValide,
+              part40,
+              part60,
+              paye,
+              resteAPayer
+            },
+            contrat: {
+              resume: contratBrut || "v1.0 | en_preparation",
+              dateMiseAJour: serverTimestamp()
+            },
             dateMiseAJour: serverTimestamp()
           },
           { merge: true }
         );
+
+        if (partnerUid) {
+          await setDoc(
+            doc(db, "partnerAccounts", partnerUid),
+            {
+              applicationId: id,
+              dossierRef: initial.dossierRef,
+              actif: statut === "actif",
+              dateMiseAJour: serverTimestamp()
+            },
+            { merge: true }
+          );
+        }
+
+        await enregistrerNotification(
+          id,
+          partnerUid,
+          `statut_${statut}`,
+          `Mise à jour dossier ${initial.dossierRef} : ${LABELS_STATUTS[statut] || statut}. ${observation}`
+        );
+
+        await journaliserAudit(auth.currentUser?.uid, "update_partner_application", id, {
+          ancienStatut: initial.statut,
+          nouveauStatut: statut,
+          beneficeNetValide,
+          paye
+        });
+
+        if (fb) fb.textContent = "Dossier enregistré, notification ajoutée et audit journalisé.";
+      } catch (err) {
+        if (fb) {
+          fb.style.color = "#991b1b";
+          fb.textContent = `Erreur : ${err?.code || err?.message || String(err)}`;
+        }
       }
-
-      await enregistrerNotification(
-        id,
-        partnerUid,
-        `statut_${statut}`,
-        `Mise à jour dossier ${initial.dossierRef} : ${LABELS_STATUTS[statut] || statut}. ${observation}`
-      );
-
-      await journaliserAudit(auth.currentUser?.uid, "update_partner_application", id, {
-        ancienStatut: initial.statut,
-        nouveauStatut: statut,
-        beneficeNetValide,
-        paye
-      });
-
-      if (fb) fb.textContent = "Dossier enregistré, notification ajoutée et audit journalisé.";
     });
 
     carte.querySelector(".btn-relance-notif")?.addEventListener("click", async () => {
-      const statut = carte.querySelector(".champ-statut").value;
-      const partnerUid = carte.querySelector(".champ-uid").value.trim();
-      const observation = carte.querySelector(".champ-obs").value.trim();
+      try {
+        const statut = carte.querySelector(".champ-statut").value;
+        const partnerUid = carte.querySelector(".champ-uid").value.trim();
+        const observation = carte.querySelector(".champ-obs").value.trim();
 
-      const notifId = await enregistrerNotification(
-        id,
-        partnerUid,
-        "relance_decision",
-        `Relance dossier ${initial.dossierRef} (${LABELS_STATUTS[statut] || statut}) : ${observation || "Suivi en cours."}`
-      );
+        const notifId = await enregistrerNotification(
+          id,
+          partnerUid,
+          "relance_decision",
+          `Relance dossier ${initial.dossierRef} (${LABELS_STATUTS[statut] || statut}) : ${observation || "Suivi en cours."}`
+        );
 
-      await journaliserAudit(auth.currentUser?.uid, "retry_partner_notification", id, { notifId });
-      if (fb) fb.textContent = `Notification relancée (réf. ${notifId}).`;
+        await journaliserAudit(auth.currentUser?.uid, "retry_partner_notification", id, { notifId });
+        if (fb) fb.textContent = `Notification relancée (réf. ${notifId}).`;
+      } catch (err) {
+        if (fb) {
+          fb.style.color = "#991b1b";
+          fb.textContent = `Erreur relance : ${err?.code || err?.message || String(err)}`;
+        }
+      }
     });
   });
 }
 
-async function rafraichirAdmin() {
-  const filtre = document.getElementById("filtrePartenaireRef")?.value || "";
-  const dossiers = await chargerDossiersCombinés();
-  rendreKpis(dossiers);
-  rendreListe(dossiers, filtre);
+async function rafraichirAdmin(forcerRecharge = true) {
+  if (!auth.currentUser) {
+    setEtatAdmin("Connectez-vous à l'espace admin pour charger les dossiers partenaires.", true);
+    return;
+  }
+
+  try {
+    if (forcerRecharge || cacheDossiers.length === 0) {
+      setEtatAdmin("Chargement des dossiers partenaires...");
+      cacheDossiers = await chargerDossiersCombines();
+    }
+    const filtre = document.getElementById("filtrePartenaireRef")?.value || "";
+    rendreKpis(cacheDossiers);
+    rendreListe(cacheDossiers, filtre);
+    setEtatAdmin(`${cacheDossiers.length} dossier(s) chargé(s).`);
+  } catch (err) {
+    setEtatAdmin(`Accès refusé ou erreur : ${err?.code || err?.message || String(err)}`, true);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   creerSectionAdmin();
 
-  document.getElementById("btnChargerPartenairesV1")?.addEventListener("click", rafraichirAdmin);
-  document.getElementById("filtrePartenaireRef")?.addEventListener("input", rafraichirAdmin);
+  document.getElementById("btnChargerPartenairesV1")?.addEventListener("click", () => rafraichirAdmin(true));
+  document.getElementById("filtrePartenaireRef")?.addEventListener("input", () => rafraichirAdmin(false));
 
   onAuthStateChanged(auth, async (user) => {
-    if (!user) return;
-    const adminSnap = await getDoc(doc(db, "admins", user.uid)).catch(() => null);
-    if (adminSnap && adminSnap.exists()) {
-      rafraichirAdmin();
-    } else {
-      rafraichirAdmin();
+    if (!user) {
+      setEtatAdmin("En attente de connexion administrateur.", false);
+      return;
     }
+    await getDoc(doc(db, "admins", user.uid)).catch(() => null);
+    rafraichirAdmin(true);
   });
 });
+
