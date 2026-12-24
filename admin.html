@@ -1419,6 +1419,14 @@ async function gpUpdateStatus(docId, candidateName, newStatus) {
   const candEntry = partenairesItems.find(item => item.id === docId);
   if (candEntry) {
     await upsertValidatedPartnerFromCandidature(docId, candEntry.data, decisionNote);
+              if (typeof loadValidatedPartners === "function") {
+            await loadValidatedPartners();
+          }
+          if (typeof renderValidatedPartnersSelect === "function") {
+            renderValidatedPartnersSelect();
+          }
+          window.dispatchEvent(new CustomEvent("redmas:partner-validated", { detail: { id: docId, data: candEntry.data } }));
+    
   }
     }
     
