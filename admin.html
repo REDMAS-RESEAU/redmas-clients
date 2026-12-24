@@ -2175,6 +2175,75 @@ window.basculerLeadTraite = async function (docId, nouvelEtat) {
   }
 </script>
 <script type="module" src="./redmas-admin-partenaires-addon.js"></script>
+ <script>
+  (function () {
+    function renderValidatedPartnersUI(items) {
+      const selectEl = document.getElementById("contribPartnerSelect");
+      const listEl = document.getElementById("validatedPartnersList");
+
+      if (selectEl) {
+        const currentVal = selectEl.value;
+        selectEl.innerHTML = `<option value="">-- Choisir un partenaire validé --</option>`;
+        items.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = p.nom ? `${p.nom} (${p.type || "Partenaire"})` : p.id;
+          selectEl.appendChild(opt);
+        });
+        if (currentVal && items.some((p) => p.id === currentVal)) {
+          selectEl.value = currentVal;
+        }
+      }
+
+      if (listEl) {
+        if (!items.length) {
+          listEl.innerHTML = `<p class="empty-state">Aucun partenaire validé pour le moment.</p>`;
+          return;
+        }
+        listEl.innerHTML = items
+          .map((p) => `
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;background:#fff;">
+              <div style="font-weight:700;color:#0f172a;">${p.nom || "Sans nom"}</div>
+              <div style="font-size:13px;color:#475569;margin-top:4px;">
+                ${p.type || "Partenaire"} • ${p.telephone || ""} ${p.email ? "• " + p.email : ""}
+              </div>
+              <div style="font-size:12px;color:#047857;margin-top:6px;">
+                Statut : ${p.statut || "Acceptée"} ${p.partageProfit ? " • " + p.partageProfit : ""}
+              </div>
+            </div>
+          `)
+          .join("");
+      }
+    }
+
+    // Garde une mémoire locale des partenaires validés dans la session
+    window.__redmasValidatedCache = window.__redmasValidatedCache || [];
+
+    // Quand on clique sur "Accepter" (événement qu'on a déjà ajouté à la ligne 1428)
+    window.addEventListener("redmas:partner-validated", (ev) => {
+      const detail = ev.detail || {};
+      if (!detail.id) return;
+      const d = detail.data || {};
+      const item = {
+        id: detail.id,
+        nom: d.nom || d.clientNom || "",
+        type: d.type || "",
+        telephone: d.telephone || "",
+        email: d.email || "",
+        statut: "Acceptée",
+        partageProfit: "40/60 sur bénéfice net (hors capital initial)"
+      };
+      const idx = window.__redmasValidatedCache.findIndex((x) => x.id === item.id);
+      if (idx >= 0) window.__redmasValidatedCache[idx] = item;
+      else window.__redmasValidatedCache.push(item);
+      renderValidatedPartnersUI(window.__redmasValidatedCache);
+    });
+
+    // Expose la fonction pour recharger facilement si besoin
+    window.redmasRenderValidatedPartners = renderValidatedPartnersUI;
+  })();
+</script>
+ 
 </body>
 </html>
 
