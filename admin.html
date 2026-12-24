@@ -1361,6 +1361,29 @@ function gpRenderStats() {
     <span class="gp-stat">Refusées : ${counts["Refusée"]}</span>
   `;
 }
+async function upsertValidatedPartnerFromCandidature(candidatureId, data = {}, decisionNote = "") {
+  if (!candidatureId) return;
+
+  const payload = {
+    candidatureId: String(candidatureId),
+    nom: data.nom || data.clientNom || "",
+    type: data.type || "",
+    contribution: Number(data.contribution || 0),
+    telephone: data.telephone || "",
+    email: data.email || "",
+    localite: data.localite || "",
+    proposition: data.proposition || "",
+    observation: decisionNote || data.decisionNote || data.observation || "",
+    decisionNote: decisionNote || data.decisionNote || "",
+    statut: "Acceptée",
+    partageProfit: "40/60 sur bénéfice net (hors capital initial)",
+    updatedBy: currentUser?.email || "",
+    updatedAt: serverTimestamp()
+  };
+
+  await setDoc(doc(db, "partenaires_valides", String(candidatureId)), payload, { merge: true });
+  return payload;
+}
 
 async function gpUpdateStatus(docId, candidateName, newStatus) {
   if (!currentUser) {
@@ -1407,6 +1430,38 @@ async function gpUpdateStatus(docId, candidateName, newStatus) {
     showToast("Erreur lors de la mise à jour du statut.", true);
   }
 }
+async function gpDeletePartner(docId, candidateName) {
+  if (!currentUser) {
+    gpShowNotice("Connectez-vous d'abord pour supprimer une candidature.", "danger");
+    return;
+  }
+  if (!window.isAdminUser) {
+    gpShowNotice("Seul l'administrateur peut supprimer un partenaire.", "danger");
+    return;
+  }
+
+  const ok = confirm(`Supprimer définitivement la candidature partenaire de « ${candidateName} » ?`);
+  if (!ok) return;
+
+  const alsoRemoveValidated = confirm("Supprimer aussi sa fiche dans « Partenaires validés » si elle existe ?");
+
+  try {
+    await deleteDoc(doc(db, PARTNERS_COLLECTION, docId));
+    if (alsoRemoveValidated) {
+      try {
+        await deleteDoc(doc(db, "partenaires_valides", docId));
+      } catch (errVal) {
+        console.warn("Nettoyage partenaires_valides ignoré :", errVal);
+      }
+    }
+    gpShowNotice(`Candidature de « ${candidateName} » supprimée.`, "success");
+    showToast(`Partenaire « ${candidateName} » supprimé.`);
+  } catch (err) {
+    console.error(err);
+    gpShowNotice("Suppression impossible : " + (err.code || err.message), "danger");
+    showToast("Erreur lors de la suppression du partenaire.", true);
+  }
+}
 
 function gpRenderList() {
   const listEl = $("gpList");
@@ -1428,9 +1483,13 @@ function gpRenderList() {
   }
 
   listEl.innerHTML = filtered.map(({ id, data: d }) => {
+    listEl.innerHTML = filtered.map(({ id, data: d }) => {
     const st = d.statut || "En attente";
     const noteHtml = d.decisionNote
       ? `<p class="gp-meta"><strong>Observation :</strong> ${escapeHTML(d.decisionNote)}</p>`
+      : "";
+    const deleteBtnHtml = window.isAdminUser
+      ? `<button type="button" class="btn btn-light" style="padding:7px 12px;font-size:12px;color:#b91c1c" data-gp-delete-id="${escapeHTML(id)}" data-gp-delete-name="${escapeHTML(d.nom || "Partenaire")}">Supprimer</button>`
       : "";
     return `
       <article class="gp-item">
@@ -1446,6 +1505,7 @@ function gpRenderList() {
           <button type="button" class="btn btn-light" style="padding:7px 12px;font-size:12px" data-gp-id="${escapeHTML(id)}" data-gp-name="${escapeHTML(d.nom)}" data-gp-status="À étudier">À étudier</button>
           <button type="button" class="btn btn-green" style="padding:7px 12px;font-size:12px" data-gp-id="${escapeHTML(id)}" data-gp-name="${escapeHTML(d.nom)}" data-gp-status="Acceptée">Accepter</button>
           <button type="button" class="btn btn-danger" style="padding:7px 12px;font-size:12px" data-gp-id="${escapeHTML(id)}" data-gp-name="${escapeHTML(d.nom)}" data-gp-status="Refusée">Refuser</button>
+          ${deleteBtnHtml}
         </div>
       </article>
     `;
@@ -1458,6 +1518,15 @@ function gpRenderList() {
       btn.disabled = false;
     });
   });
+
+  listEl.querySelectorAll("button[data-gp-delete-id]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      await gpDeletePartner(btn.dataset.gpDeleteId, btn.dataset.gpDeleteName);
+      btn.disabled = false;
+    });
+  });
+
 }
 
 function startPartenairesListener() {
