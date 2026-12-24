@@ -63,14 +63,19 @@ function creerBlocSuiviDiscret() {
   return box;
 }
 
-function rendreResultat(container, data) {
+function rendreResultat(container, data, messageErreur = "") {
   if (!container) return;
   container.style.display = "block";
+
+  if (messageErreur) {
+    container.innerHTML = `<div class="info-note">${messageErreur}</div>`;
+    return;
+  }
 
   if (!data) {
     container.innerHTML = `
       <div class="info-note">
-        Aucun dossier trouvé pour ce critère. Si vous venez de postuler, conservez votre confirmation de dépôt auprès du Bureau d'Ifangni.
+        Aucun dossier accessible pour ce critère. Si vous avez un compte partenaire, connectez-vous d'abord via l'Espace Client, ou contactez le Bureau d'Ifangni.
       </div>
     `;
     return;
@@ -131,22 +136,28 @@ function rendreResultat(container, data) {
 
 async function rechercherDossierParCritere(valeur) {
   const propre = (valeur || "").trim();
-  if (!propre) return null;
+  if (!propre) return { data: null, erreur: "Saisissez un numéro de dossier ou un e-mail." };
+  if (!auth.currentUser) {
+    return {
+      data: null,
+      erreur: "La consultation nominative exige une connexion partenaire (règles Firestore actives). Connectez-vous d'abord."
+    };
+  }
 
   const appRef = collection(db, "partnerApplications");
   const parRef = await getDocs(query(appRef, where("dossierRef", "==", propre)));
   if (!parRef.empty) {
     const d = parRef.docs[0];
-    return { id: d.id, reference: d.data().dossierRef || d.id, ...d.data() };
+    return { data: { id: d.id, reference: d.data().dossierRef || d.id, ...d.data() }, erreur: "" };
   }
 
   const parEmail = await getDocs(query(appRef, where("email", "==", propre)));
   if (!parEmail.empty) {
     const d = parEmail.docs[0];
-    return { id: d.id, reference: d.data().dossierRef || d.id, ...d.data() };
+    return { data: { id: d.id, reference: d.data().dossierRef || d.id, ...d.data() }, erreur: "" };
   }
 
-  return null;
+  return { data: null, erreur: "" };
 }
 
 async function chargerCompteConnecte(user) {
@@ -195,10 +206,14 @@ document.addEventListener("DOMContentLoaded", () => {
     container.style.display = "block";
     container.innerHTML = `<div class="info-note">Recherche en cours...</div>`;
     try {
-      const res = await rechercherDossierParCritere(input?.value || "");
-      rendreResultat(container, res);
+      const { data, erreur } = await rechercherDossierParCritere(input?.value || "");
+      rendreResultat(container, data, erreur);
     } catch (e) {
-      container.innerHTML = `<div class="info-note">Consultation indisponible pour le moment.</div>`;
+      rendreResultat(
+        container,
+        null,
+        `Consultation refusée (${e?.code || e?.message || "permission-denied"}). Vérifiez votre connexion partenaire.`
+      );
     }
   });
 
@@ -206,4 +221,3 @@ document.addEventListener("DOMContentLoaded", () => {
     if (user) chargerCompteConnecte(user);
   });
 });
-
