@@ -2154,13 +2154,42 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 </script>
   
-  <nav class="redmas-bottom-nav" aria-label="Navigation principale REDMAS" style="position:fixed;bottom:0;left:0;right:0;height:78px;background:#141016;display:flex;align-items:flex-end;justify-content:space-around;z-index:99999;border-top:1px solid #2c2430;padding:0 2px 8px;">
-  <a href="index.html" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:#f37021;font-size:10px;font-weight:700;flex:1;gap:3px;line-height:1.1;"><i class="fa-solid fa-house" style="font-size:17px;"></i><span>Accueil</span></a>
-  <a href="ambassadeur.html" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:#e5e7eb;font-size:10px;font-weight:600;flex:1;gap:3px;line-height:1.1;"><i class="fa-solid fa-award" style="font-size:17px;"></i><span>Ambassadeur</span></a>
-  <a href="partenaires.html" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:#f37021;font-size:10px;font-weight:700;flex:1;gap:4px;line-height:1.1;"><span style="width:48px;height:48px;border-radius:13px;background:#f37021;display:flex;align-items:center;justify-content:center;border:3px solid #141016;box-shadow:0 4px 12px rgba(0,0,0,0.45);"><i class="fa-solid fa-check" style="color:#141016;font-size:20px;"></i></span><span>Partenaire</span></a>
-  <a href="verification.html" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:#e5e7eb;font-size:10px;font-weight:600;flex:1;gap:3px;line-height:1.1;text-align:center;"><i class="fa-solid fa-file-lines" style="font-size:17px;"></i><span>Vérifie mon dossier</span></a>
-  <a href="espace-client.html" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-decoration:none;color:#e5e7eb;font-size:10px;font-weight:600;flex:1;gap:3px;line-height:1.1;"><i class="fa-regular fa-user" style="font-size:17px;"></i><span>Espace client</span></a>
+<nav class="redmas-bottom-nav" aria-label="Navigation principale REDMAS" style="position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(10,15,28,0.96);backdrop-filter:blur(10px);border-top:2px solid rgba(255,255,255,0.18);">
+  <a href="index.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#ffffff;font-size:11px;font-weight:800;background:linear-gradient(135deg,#ff3b30,#ff7b00);box-shadow:0 0 14px rgba(255,94,0,0.7);">
+    <span>🏠</span><span>Accueil</span>
+  </a>
+  <a href="ambassadeur.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#ffffff;font-size:11px;font-weight:800;background:linear-gradient(135deg,#00c6ff,#0072ff);box-shadow:0 0 14px rgba(0,198,255,0.7);">
+    <span>🏅</span><span>Ambassadeur</span>
+  </a>
+  <a href="partenaires.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#0b1324;font-size:11px;font-weight:900;background:linear-gradient(135deg,#ffe600,#ff9900);box-shadow:0 0 18px rgba(255,214,0,0.9);">
+    <span>✓</span><span>Partenaire</span>
+  </a>
+  <a href="verification.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#062118;font-size:11px;font-weight:900;background:linear-gradient(135deg,#00e676,#00bfa5);box-shadow:0 0 14px rgba(0,230,118,0.7);">
+    <span>📄</span><span>Dossier</span>
+  </a>
+  <a href="espace-client.html" style="position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;border-radius:12px;text-decoration:none;color:#ffffff;font-size:11px;font-weight:800;background:linear-gradient(135deg,#d500f9,#ff1744);box-shadow:0 0 14px rgba(213,0,249,0.7);">
+    <span>👤</span><span>Client</span>
+  </a>
 </nav>
+<style>
+  .redmas-bottom-nav a::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.65), transparent);
+    animation: redmasNavShine 2.8s infinite;
+    pointer-events: none;
+  }
+  @keyframes redmasNavShine {
+    0% { left: -130%; }
+    55%, 100% { left: 160%; }
+  }
+  .redmas-bottom-nav a:active { transform: scale(0.93); }
+</style>
+
 <script>
 (function () {
   function centrerNotificationPartenaire() {
