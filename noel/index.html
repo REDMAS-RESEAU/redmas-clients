@@ -29,11 +29,11 @@
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 470px;
+      max-width: 490px;
       border-radius: 26px;
-      padding: 30px 24px;
+      padding: 28px 22px;
       text-align: center;
-      background: rgba(10, 19, 36, 0.78);
+      background: rgba(10, 19, 36, 0.8);
       backdrop-filter: blur(8px);
       border: 2px solid rgba(254, 240, 138, 0.45);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 36px rgba(250, 204, 21, 0.22);
@@ -47,7 +47,7 @@
       display: inline-block;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -55,16 +55,16 @@
       background: linear-gradient(90deg, #fde047, #fb923c, #fde047);
       background-size: 200% auto;
       animation: shine 2.8s linear infinite;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     @keyframes shine {
       0% { background-position: 0% center; }
       100% { background-position: 200% center; }
     }
     .logo-box {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 12px;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 10px;
       border-radius: 24px;
       background: #ffffff;
       display: grid;
@@ -94,17 +94,33 @@
       font-weight: 900;
       letter-spacing: 0.2em;
       color: #fde047;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     h1 {
       margin: 0 0 12px;
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       line-height: 1.2;
       text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
     }
+    .family-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 0 0 14px;
+    }
+    .tag {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fef08a;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(254, 240, 138, 0.32);
+    }
     .message {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       line-height: 1.65;
       color: #f8fafc;
     }
@@ -115,7 +131,7 @@
       color: #fef08a;
     }
     .signature {
-      margin-top: 20px;
+      margin-top: 18px;
       font-size: 0.96rem;
       font-weight: 700;
       color: #fde68a;
@@ -128,7 +144,7 @@
     .actions {
       display: flex;
       gap: 10px;
-      margin-top: 22px;
+      margin-top: 20px;
     }
     button {
       flex: 1;
@@ -168,12 +184,20 @@
     <div class="brand">REDMAS</div>
 
     <h1>Joyeux Noël &amp; Bonne et Heureuse Année</h1>
+
+    <div class="family-tags" aria-label="Communauté REDMAS">
+      <span class="tag">Ambassadeurs</span>
+      <span class="tag">Partenaires</span>
+      <span class="tag">Clients</span>
+      <span class="tag">Collaborateurs</span>
+    </div>
+
     <p class="message" id="universalMessage">
-      De la part de toute la famille REDMAS, nous souhaitons à chacune et à chacun de nos clients un Joyeux Noël, une bonne et heureuse année, ainsi qu'un joyeux anniversaire à tous ceux qui célèbrent leur jour en cette période de fête.
-      <span class="highlight">Que la paix, la santé, la lumière et la réussite accompagnent vos foyers tout au long de la nouvelle année.</span>
+      De la part de REDMAS, nous souhaitons un Joyeux Noël, une bonne et heureuse année, ainsi qu'un joyeux anniversaire à tous ceux qui célèbrent leur jour en cette période de fête : à nos chers ambassadeurs, nos précieux partenaires, nos fidèles clients et à tous nos collaborateurs.
+      <span class="highlight">Que la paix, la santé, la lumière, l'unité et la réussite accompagnent chacun de vos foyers tout au long de la nouvelle année.</span>
     </p>
 
-    <div class="signature">— L'équipe REDMAS</div>
+    <div class="signature">— La grande famille REDMAS</div>
     <div class="office">Bureau d'Ifangni</div>
 
     <div class="actions">
@@ -289,11 +313,11 @@
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
       const text =
-        "REDMAS — Joyeux Noël, Bonne et Heureuse Année & Joyeux Anniversaire à tous nos clients ! " +
-        "Que la paix, la santé, la lumière et la réussite accompagnent vos foyers. — L'équipe REDMAS (Ifangni)";
+        "REDMAS — Joyeux Noël, Bonne et Heureuse Année & Joyeux Anniversaire à nos ambassadeurs, partenaires, clients et collaborateurs ! " +
+        "Que la paix, la santé, la lumière, l'unité et la réussite accompagnent vos foyers. — La grande famille REDMAS (Ifangni)";
       try {
         await navigator.clipboard.writeText(text);
-        document.getElementById("status").textContent = "Vœu universel copié !";
+        document.getElementById("status").textContent = "Vœu collectif copié !";
         burstJoy(35);
       } catch (e) {
         document.getElementById("status").textContent = "Copie manuelle disponible.";
@@ -302,7 +326,7 @@
 
     document.getElementById("boostBtn").addEventListener("click", () => {
       burstJoy(55);
-      document.getElementById("status").textContent = "La joie continue chez REDMAS !";
+      document.getElementById("status").textContent = "Toute la famille REDMAS est en fête !";
     });
   </script>
 </body>
