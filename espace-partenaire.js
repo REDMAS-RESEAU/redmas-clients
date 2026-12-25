@@ -2,7 +2,6 @@
   // === CONFIGURATION OFFICIELLE REDMAS ===
   const REDMAS_CONFIG = {
     tauxUsdtFcfa: 615,
-    // Optionnel : liste des codes/matricules autorisés (laisser vide [] pour accepter tout code saisi après validation manuelle)
     codesAutorises: [],
     mobileMoney: {
       operateur: "CELTIS MoMo / Moov Money (Bénin)",
@@ -95,6 +94,7 @@
       modeGestion: "distance",
       dateDepot: new Date().toISOString().slice(0, 10),
       dateActivation: "",
+      echeanceJ365: "",
       beneficeConfirme: false,
       dateConfirmationBenefice: "",
       dureeMois: 12,
@@ -188,47 +188,60 @@
     ].filter(Boolean).join("\n");
   }
 
+  function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const jours = Math.floor(totalSec / 86400);
+    const heures = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    return `${jours}j ${String(heures).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+  }
+
   function startCountdown(host, d) {
     if (countdownInterval) {
       clearInterval(countdownInterval);
       countdownInterval = null;
     }
-    const el = host.querySelector("#rmCountdown90");
-    if (!el) return;
 
-    const baseDate = d.dateConfirmationBenefice || d.dateActivation;
-    if (!d.beneficeConfirme || !baseDate) {
-      el.textContent = "Décompte actif après confirmation admin";
+    const el90 = host.querySelector("#rmCountdown90");
+    const el365 = host.querySelector("#rmCountdown365");
+    if (!el90 && !el365) return;
+
+    const baseDate = d.dateActivation || d.dateConfirmationBenefice;
+    const isActive = Boolean(d.depotConfirme || d.beneficeConfirme) && Boolean(baseDate);
+
+    if (!isActive) {
+      if (el90) el90.textContent = "Décompte J+90 actif après confirmation admin";
+      if (el365) el365.textContent = "Décompte 1 an (J+365) actif après confirmation admin";
       return;
     }
 
     const startMs = new Date(baseDate + (baseDate.length === 10 ? "T00:00:00" : "")).getTime();
     if (isNaN(startMs)) {
-      el.textContent = "Date de confirmation invalide";
+      if (el90) el90.textContent = "Date de confirmation invalide";
+      if (el365) el365.textContent = "Date de confirmation invalide";
       return;
     }
-    const targetMs = startMs + 90 * 24 * 60 * 60 * 1000;
+
+    const target90 = startMs + 90 * 86400000;
+    const target365 = d.echeanceJ365
+      ? new Date(d.echeanceJ365 + (d.echeanceJ365.length === 10 ? "T00:00:00" : "")).getTime()
+      : startMs + 365 * 86400000;
 
     function tick() {
-      const diff = targetMs - Date.now();
-      if (diff <= 0) {
-        el.textContent = d.beneficeVerse ? "Versé (J+90 atteint)" : "Échéance J+90 atteinte";
-        return;
+      const now = Date.now();
+      if (el90) {
+        const diff90 = target90 - now;
+        el90.textContent = diff90 <= 0
+          ? (d.beneficeVerse ? "Bénéfice J+90 versé" : "Échéance J+90 atteinte")
+          : `J+90 : ${formatCountdown(diff90)}`;
       }
-      const totalSec = Math.floor(diff / 1000);
-      const jours = Math.floor(totalSec / 86400);
-      const heures = Math.floor((totalSec % 86400) / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      el.textContent = `Décompte : ${jours}j ${String(heures).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
-    }
-    const target365 = startMs + 365 * 24 * 60 * 60 * 1000;
-    const el365 = host.querySelector("#rmCountdown365");
-    if (el365) {
-      const diff365 = target365 - Date.now();
-      el365.textContent = diff365 <= 0
-        ? (d.capitalRestitue ? "Capital restitué (J+365)" : "Échéance 1 an atteinte")
-        : `Décompte 1 an : ${Math.floor(diff365 / 86400000)}j`;
+      if (el365) {
+        const diff365 = target365 - now;
+        el365.textContent = diff365 <= 0
+          ? (d.capitalRestitue ? "Capital restitué (J+365)" : "Échéance 1 an atteinte")
+          : `1 an (J+365) : ${formatCountdown(diff365)}`;
+      }
     }
 
     tick();
@@ -337,14 +350,18 @@
 
     const d = getDossier(accountKey, acc.nomComplet.toUpperCase());
     const isUnlocked = Boolean(d.matriculeDebloque);
-    const baseCountdown = d.dateConfirmationBenefice || d.dateActivation;
+    const baseCountdown = d.dateActivation || d.dateConfirmationBenefice;
     const dateJ90 = addDaysISO(baseCountdown, 90);
-    const dateJ365 = addDaysISO(baseCountdown, 365);
+    const dateJ365 = d.echeanceJ365 || addDaysISO(baseCountdown, 365);
 
     const capitalIsConfirmed = Boolean(d.depotConfirme) || Number(d.capitalRecu) > 0;
     const capitalCardBg = capitalIsConfirmed ? "#ecfdf5" : "#ffffff";
     const capitalCardBorder = capitalIsConfirmed ? "#10b981" : "#e2e8f0";
     const capitalTextColor = capitalIsConfirmed ? "#047857" : "#0f172a";
+
+    const capitalEngageAffichage = capitalIsConfirmed && Number(d.capitalRecu) > 0
+      ? Number(d.capitalRecu)
+      : Number(d.capitalEngage || 1000000);
 
     const signalText = buildSignalText(d);
     const waUrl = `https://wa.me/${encodeURIComponent(REDMAS_CONFIG.contacts.whatsappDigits)}?text=${encodeURIComponent(signalText)}`;
@@ -406,122 +423,34 @@
 
         ${feedbackMsg ? `<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:${isError ? "#fef2f2" : "#ecfdf5"};border:1px solid ${isError ? "#fecaca" : "#a7f3d0"};color:${isError ? "#991b1b" : "#065f46"};font-size:13px;">${escapeHTML(feedbackMsg)}</div>` : ""}
 
-        <form id="rmUnlockForm" style="margin:12px 0;padding:14px;border-radius:12px;border:1px solid ${isUnlocked ? "#a7f3d0" : "#f59e0b"};background:${isUnlocked ? "#f0fdf4" : "#fffbeb"};display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
-          <label style="flex:1;min-width:220px;font-size:12px;font-weight:700;color:#0f172a;">
-            Code / Matricule partenaire (obligatoire pour afficher les comptes de dépôt)
-            <input id="rmCodeInput" type="text" required value="${escapeHTML(d.matriculeDebloque)}" placeholder="Ex. RDM2026001" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #cbd5e1;text-transform:uppercase;">
-          </label>
-          <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer;">
-            ${isUnlocked ? "Mettre à jour le code" : "Valider et afficher les dépôts"}
-          </button>
-        </form>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0;">
+          <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;">
+            <div style="font-size:12px;color:#475569;">Capital engagé</div>
+            <div style="font-size:18px;font-weight:700;margin-top:4px;">${fmtFCFA(capitalEngageAffichage)}</div>
+          </div>
 
-        <p style="margin:12px 0;padding:10px 12px;border-radius:10px;background:#f8fafc;color:#334155;font-size:13px;">
-          <strong>Règle contractuelle :</strong> Capital engagé sur <strong>12 mois</strong> (restitution J+365 : <strong>${dateJ365}</strong>).
-          <strong>Bénéfices versés 1 seule fois à 3 mois (J+90 : ${dateJ90})</strong>, partage <strong>40 % / 60 %</strong> sur bénéfice net validé (hors capital).
-        </p>
+          <div style="border:1px solid ${capitalCardBorder};border-radius:12px;padding:12px;background:${capitalCardBg};">
+            <div style="font-size:12px;color:#475569;">Capital reçu (validé • 1 an)</div>
+            <div style="font-size:18px;font-weight:700;color:${capitalTextColor};margin-top:4px;">${fmtFCFA(d.capitalRecu)}</div>
+            <div style="font-size:12px;color:#0f766e;margin-top:4px;">Échéance 1 an : <strong>${escapeHTML(dateJ365)}</strong></div>
+            <div id="rmCountdown365" style="font-size:12px;font-weight:700;color:#0f766e;margin-top:4px;">Décompte 1 an (J+365) actif après confirmation admin</div>
+          </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;">
-          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;">
-            <div style="font-size:12px;color:#64748b;">Capital engagé</div>
-            <div style="font-weight:700;">${fmtFCFA(d.capitalEngage)}</div>
+          <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#ffffff;">
+            <div style="font-size:12px;color:#475569;">Bénéfice unique (J+90)</div>
+            <div style="font-size:18px;font-weight:700;margin-top:4px;">${fmtFCFA(d.beneficeValide)}</div>
+            <div style="font-size:12px;color:#475569;margin-top:4px;">Échéance J+90 : <strong>${escapeHTML(dateJ90)}</strong></div>
+            <div id="rmCountdown90" style="font-size:12px;font-weight:700;color:#0284c7;margin-top:4px;">Décompte J+90 actif après confirmation admin</div>
           </div>
-          <div style="border:1px solid ${capitalCardBorder};background:${capitalCardBg};border-radius:10px;padding:10px;">
-            <div style="font-size:12px;color:${capitalIsConfirmed ? "#047857" : "#64748b"};font-weight:${capitalIsConfirmed ? "700" : "400"};">Capital reçu (validé)</div>
-            <div style="font-weight:800;color:${capitalTextColor};">${fmtFCFA(d.capitalRecu)}</div>
-            <div style="font-size:11px;color:${capitalTextColor};">${capitalIsConfirmed ? "Dépôt réussi" : "En attente"}</div>
-          </div>
-          <div style="border:1px solid ${d.beneficeConfirme ? "#0284c7" : "#e2e8f0"};background:${d.beneficeConfirme ? "#f0f9ff" : "#ffffff"};border-radius:10px;padding:10px;">
-            <div style="font-size:12px;color:#64748b;">Bénéfice unique (J+90)</div>
-            <div style="font-weight:700;color:#0f172a;">${fmtFCFA(d.beneficeValide)}</div>
-            <div id="rmCountdown90" style="font-size:11px;font-weight:700;color:#0369a1;margin-top:2px;">${d.beneficeConfirme ? "Calcul du décompte..." : "En attente"}</div>
-          </div>
-          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;">
-            <div style="font-size:12px;color:#64748b;">Preuve dépôt</div>
-            <div style="font-weight:700;color:${capitalIsConfirmed ? "#047857" : "#0f766e"};">${escapeHTML(d.preuveStatut)}</div>
+
+          <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#ffffff;">
+            <div style="font-size:12px;color:#475569;">Preuve dépôt</div>
+            <div style="font-size:14px;font-weight:700;color:#047857;margin-top:6px;">${escapeHTML(d.preuveStatut)}</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">Départ : ${escapeHTML(baseCountdown || "En attente")}</div>
           </div>
         </div>
 
-        ${!isUnlocked ? `
-          <div style="border:1px dashed #cbd5e1;border-radius:12px;padding:18px;text-align:center;background:#f8fafc;color:#475569;font-size:13px;">
-            🔒 <strong>Coordonnées de dépôt masquées.</strong><br>
-            Saisissez et validez votre code / matricule partenaire ci-dessus pour faire apparaître le Mobile Money, le virement bancaire, les adresses USDT (BEP20 & TRON) et le formulaire de preuve.
-          </div>
-        ` : `
-          <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;background:#f8fafc;">
-            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Calculateur automatique FCFA ⇄ Crypto (1 USDT = ${REDMAS_CONFIG.tauxUsdtFcfa} FCFA)</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
-              <label style="font-size:12px;color:#334155;">Montant en FCFA
-                <input id="rmCalcFcfa" type="number" min="0" step="100" value="${d.montantFcfa}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-              </label>
-              <label style="font-size:12px;color:#334155;">Équivalent en USDT (Crypto)
-                <input id="rmCalcUsdt" type="number" min="0" step="0.01" value="${d.montantUsdt}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-              </label>
-            </div>
-            <div id="rmCalcSummary" style="font-size:12px;color:#475569;margin-top:6px;">
-              ${fmtFCFA(d.montantFcfa)} ≈ <strong>${fmtUSDT(d.montantUsdt)}</strong>
-            </div>
-          </div>
-
-          <form id="rmProofForm" style="display:grid;gap:10px;border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#ffffff;">
-            <div style="font-size:14px;font-weight:700;">1. Coordonnées de dépôt & Preuves essentielles du virement</div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
-              <label style="font-size:12px;color:#334155;">Moyen de dépôt
-                <select id="rmPayMethod" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #cbd5e1;">
-                  <option value="mobile_money" ${d.moyenChoisi === "mobile_money" ? "selected" : ""}>Mobile Money</option>
-                  <option value="virement_bancaire" ${d.moyenChoisi === "virement_bancaire" ? "selected" : ""}>Virement bancaire</option>
-                  <option value="crypto" ${d.moyenChoisi === "crypto" ? "selected" : ""}>Cryptomonnaie (USDT BEP20 & TRON)</option>
-                  <option value="autre_moyen" ${d.moyenChoisi === "autre_moyen" ? "selected" : ""}>Autre moyen (E-mail, Tél, WhatsApp, FB, Messenger)</option>
-                </select>
-              </label>
-
-              <label style="font-size:12px;color:#334155;">Réseau crypto utilisé (si USDT)
-                <select id="rmCryptoNet" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #cbd5e1;">
-                  <option value="BEP20" ${d.reseauCrypto === "BEP20" ? "selected" : ""}>USDT BEP20 (BSC)</option>
-                  <option value="TRON" ${d.reseauCrypto === "TRON" ? "selected" : ""}>USDT TRON (TRC-20)</option>
-                </select>
-              </label>
-            </div>
-
-            ${paymentDetailsHTML[d.moyenChoisi] || ""}
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
-              <label style="font-size:12px;color:#334155;">Titulaire / Numéro expéditeur *
-                <input id="rmExpediteur" type="text" required value="${escapeHTML(d.expediteur)}" placeholder="Ex. DJEGUEDE LAURENT / +229..." style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-              </label>
-              <label style="font-size:12px;color:#334155;">Date & heure du virement *
-                <input id="rmDateHeure" type="datetime-local" required value="${escapeHTML(d.dateHeureVirement)}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-              </label>
-              <label style="font-size:12px;color:#334155;">Référence / ID reçu bancaire ou MoMo
-                <input id="rmRef" type="text" value="${escapeHTML(d.referencePaiement)}" placeholder="Ex. VIR-2026-889" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-              </label>
-              <label style="font-size:12px;color:#334155;">TxHash crypto (obligatoire si USDT)
-                <input id="rmTxHash" type="text" value="${escapeHTML(d.txHash)}" placeholder="Hash BEP20 (0x...) ou TRON" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-              </label>
-            </div>
-
-            <label style="font-size:12px;color:#334155;">Capture d'écran ou photo du reçu (preuve visuelle)
-              <input id="rmProofFile" type="file" accept="image/*" style="width:100%;box-sizing:border-box;margin-top:4px;padding:7px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;">
-            </label>
-
-            <label style="font-size:12px;color:#334155;">Message / précision pour l'équipe REDMAS
-              <input id="rmNote" type="text" value="${escapeHTML(d.noteSignalement)}" placeholder="Ex. Virement effectué ce matin, merci de vérifier." style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-            </label>
-
-            <button type="submit" style="padding:11px 14px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:700;cursor:pointer;">Envoyer et enregistrer la preuve de virement</button>
-          </form>
-
-          <div style="margin-top:14px;border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc;">
-            <div style="font-size:14px;font-weight:700;margin-bottom:6px;">2. Signaler à REDMAS que le virement est fait</div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <a href="${waUrl}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Signaler sur WhatsApp</a>
-              <a href="${mailUrl}" style="padding:9px 13px;border-radius:8px;background:#0f172a;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Signaler par E-mail</a>
-              <a href="tel:${escapeHTML(REDMAS_CONFIG.contacts.telephone.replace(/\s+/g, ""))}" style="padding:9px 13px;border-radius:8px;background:#0369a1;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Appeler REDMAS</a>
-              <a href="${escapeHTML(REDMAS_CONFIG.contacts.facebook)}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#1d4ed8;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Facebook</a>
-              <a href="${escapeHTML(REDMAS_CONFIG.contacts.messenger)}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Messenger</a>
-            </div>
-          <form id="rmPayoutForm" style="margin-bottom:14px;border:1px solid #0284c7;background:#f0f9ff;border-radius:12px;padding:14px;display:grid;gap:10px;">
+        <form id="rmPayoutForm" style="margin-bottom:14px;border:1px solid #0284c7;background:#f0f9ff;border-radius:12px;padding:14px;display:grid;gap:10px;">
           <div style="font-size:14px;font-weight:700;color:#0f294a;">Mon moyen de paiement pour recevoir mes virements (J+90 et 1 an)</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
             <select id="rmPayoutMethod" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
@@ -536,6 +465,55 @@
           <button type="submit" style="padding:9px 14px;border:0;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;font-size:12px;width:fit-content;">Enregistrer mon moyen de réception</button>
         </form>
 
+        ${!isUnlocked ? `
+          <form id="rmUnlockForm" style="border:1px solid #f59e0b;background:#fffbeb;border-radius:12px;padding:14px;display:grid;gap:10px;">
+            <div style="font-size:14px;font-weight:700;color:#92400e;">Déverrouiller mes coordonnées de dépôt</div>
+            <input id="rmCodeInput" type="text" required placeholder="Ex. RDM-PART-2026-001" style="padding:10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+            <button type="submit" style="padding:10px 14px;border:0;border-radius:8px;background:#d97706;color:#fff;font-weight:700;cursor:pointer;width:fit-content;">Valider mon code matricule</button>
+          </form>
+        ` : `
+          <div style="display:grid;gap:14px;">
+            <div>
+              <div style="font-size:14px;font-weight:700;margin-bottom:8px;">1. Coordonnées de dépôt & Calculateur</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">
+                <select id="rmPayMethod" style="padding:9px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+                  <option value="mobile_money" ${d.moyenChoisi === "mobile_money" ? "selected" : ""}>Mobile Money</option>
+                  <option value="virement_bancaire" ${d.moyenChoisi === "virement_bancaire" ? "selected" : ""}>Virement bancaire</option>
+                  <option value="crypto" ${d.moyenChoisi === "crypto" ? "selected" : ""}>Crypto USDT</option>
+                  <option value="autre_moyen" ${d.moyenChoisi === "autre_moyen" ? "selected" : ""}>Autres moyens</option>
+                </select>
+                ${d.moyenChoisi === "crypto" ? `
+                  <select id="rmCryptoNet" style="padding:9px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+                    <option value="BEP20" ${d.reseauCrypto === "BEP20" ? "selected" : ""}>BEP20 / BSC</option>
+                    <option value="TRON" ${d.reseauCrypto === "TRON" ? "selected" : ""}>TRON / TRC-20</option>
+                  </select>
+                ` : ""}
+              </div>
+              ${paymentDetailsHTML[d.moyenChoisi] || paymentDetailsHTML.mobile_money}
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px;">
+                <label style="font-size:12px;color:#334155;">Montant en FCFA
+                  <input id="rmCalcFcfa" type="number" value="${escapeHTML(d.montantFcfa)}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+                </label>
+                <label style="font-size:12px;color:#334155;">Équivalent USDT (1 USDT = ${REDMAS_CONFIG.tauxUsdtFcfa} FCFA)
+                  <input id="rmCalcUsdt" type="number" step="0.01" value="${escapeHTML(d.montantUsdt)}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+                </label>
+              </div>
+              <div id="rmCalcSummary" style="margin-top:6px;font-size:12px;color:#475569;">${fmtFCFA(d.montantFcfa)} ≈ <strong>${fmtUSDT(d.montantUsdt)}</strong></div>
+            </div>
+
+            <form id="rmProofForm" style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc;display:grid;gap:10px;">
+              <div style="font-size:14px;font-weight:700;">2. Signaler mon virement / dépôt</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+                <input id="rmExpediteur" type="text" required value="${escapeHTML(d.expediteur)}" placeholder="Titulaire / Numéro expéditeur" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+                <input id="rmDateHeure" type="datetime-local" required value="${escapeHTML(d.dateHeureVirement)}" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+                <input id="rmRef" type="text" value="${escapeHTML(d.referencePaiement)}" placeholder="Référence / ID reçu" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+                <input id="rmTxHash" type="text" value="${escapeHTML(d.txHash)}" placeholder="TxHash crypto (si USDT)" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+              </div>
+              <input id="rmProofFile" type="file" accept="image/*" style="font-size:12px;">
+              <input id="rmNote" type="text" value="${escapeHTML(d.noteSignalement)}" placeholder="Message / précision pour REDMAS" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+              <button type="submit" style="padding:10px 14px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:700;cursor:pointer;width:fit-content;">Enregistrer la preuve</button>
+            </form>
           </div>
         `}
 
@@ -561,6 +539,7 @@
       setSession("");
       renderAuth(host, "login", "Vous êtes déconnecté.", false);
     });
+
     host.querySelector("#rmPayoutForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const cur = getDossier(accountKey, acc.nomComplet.toUpperCase());
@@ -671,7 +650,7 @@
           statut: cur.preuveStatut
         });
         saveDossier(cur);
-        renderDashboard(host, accountKey, "Preuve enregistrée. Vous pouvez maintenant cliquer sur « Signaler sur WhatsApp » ou « Signaler par E-mail ».");
+        renderDashboard(host, accountKey, "Preuve enregistrée.");
       };
 
       if (file && file.size <= 1500000) {
@@ -685,28 +664,48 @@
     });
   }
 
-  // Pont admin pour confirmer dépôt (capital en vert) + bénéfice J+90 (décompte)
-  window.redmasAdminConfirmPartner = function ({ codeMatricule, montantDepose, beneficeJ90, dateConfirmationISO, beneficeVerse = false }) {
+  window.redmasAdminConfirmPartner = function ({
+    codeMatricule,
+    montantDepose,
+    capitalEngage,
+    beneficeJ90,
+    dateConfirmationISO,
+    echeanceJ365ISO,
+    beneficeVerse = false,
+    capitalRestitue = false
+  }) {
     const key = findAccountKeyByCode(codeMatricule);
     if (!key) return false;
     const cur = getDossier(key);
+    const activationDate = dateConfirmationISO || new Date().toISOString().slice(0, 10);
+
     cur.depotConfirme = true;
     cur.capitalRecu = Number(montantDepose) || cur.capitalRecu;
+    if (Number(capitalEngage) > 0) {
+      cur.capitalEngage = Number(capitalEngage);
+    } else if (Number(montantDepose) > 0) {
+      cur.capitalEngage = Number(montantDepose);
+    }
+    cur.dateActivation = activationDate;
+    cur.echeanceJ365 = echeanceJ365ISO || addDaysISO(activationDate, 365);
     cur.preuveStatut = "Dépôt réussi";
     cur.statutActuel = "Dépôt confirmé — Contrat actif";
+
     if (Number(beneficeJ90) > 0) {
       cur.beneficeValide = Number(beneficeJ90);
       cur.beneficeConfirme = true;
-      cur.dateConfirmationBenefice = dateConfirmationISO || new Date().toISOString().slice(0, 10);
+      cur.dateConfirmationBenefice = activationDate;
     }
     cur.beneficeVerse = Boolean(beneficeVerse);
+    cur.capitalRestitue = Boolean(capitalRestitue);
+
     if (cur.historique.length) {
       cur.historique[0].statut = "Dépôt réussi (confirmé REDMAS)";
     }
     saveDossier(cur);
     const host = document.getElementById("redmasPartnerRemoteSpace") || document.querySelector("main");
     if (host && getSession() === key) {
-      renderDashboard(host, key, "Dépôt et bénéfice J+90 confirmés par REDMAS.");
+      renderDashboard(host, key, "Dépôt, échéances J+90 / 1 an et bénéfice confirmés par REDMAS.");
     }
     return true;
   };
