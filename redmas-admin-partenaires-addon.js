@@ -75,6 +75,7 @@ function synchroniserLocalStoragePartenaire(dossier, payload) {
       if (!matchCode && !matchNom) continue;
 
       cur.depotConfirme = payload.depotConfirme;
+      cur.capitalEngage = payload.capitalEngage || payload.montantRecu || cur.capitalEngage;
       cur.capitalRecu = payload.montantRecu;
       cur.preuveStatut = payload.depotConfirme ? "Dépôt réussi" : cur.preuveStatut;
       cur.statutActuel = payload.statut === "actif" ? "Dépôt confirmé — Contrat actif" : (LABELS_STATUTS[payload.statut] || cur.statutActuel);
@@ -84,6 +85,7 @@ function synchroniserLocalStoragePartenaire(dossier, payload) {
       cur.beneficeVerse = payload.beneficeVerse;
       cur.dateActivation = payload.dateConfirmationBenefice;
       cur.echeanceJ365 = ajouterJoursISO(payload.dateConfirmationBenefice, 365);
+      cur.capitalRestitue = Boolean(payload.capitalRestitue);
       if (Array.isArray(cur.historique) && cur.historique.length && payload.depotConfirme) {
         cur.historique[0].statut = "Dépôt réussi (confirmé REDMAS)";
       }
@@ -118,7 +120,7 @@ function creerSectionAdmin() {
       <div>
         <h2 style="margin:0;color:#0f294a;font-size:19px;">REDMAS Partenaires V1 — Instruction, contrats &amp; redevance</h2>
         <p style="margin:4px 0 0;color:#64748b;font-size:13px;">
-          Lit les candidatures existantes (<code>partenaires</code>) et synchronise les dossiers, confirmations de dépôt, décompte J+90, notifications et audits.
+          Lit les candidatures existantes (<code>partenaires</code>) et synchronise les dossiers, confirmations de dépôt, décompte J+90 / J+365, notifications et audits.
         </p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -196,6 +198,7 @@ async function chargerDossiersCombines() {
         capitalEngage: 0,
         montantRecu: 0,
         depotConfirme: false,
+        capitalRestitue: false,
         affectation: ""
       },
       finances: linked?.finances || {
@@ -204,6 +207,7 @@ async function chargerDossiersCombines() {
         dateConfirmationBenefice: "",
         beneficeVerse: false,
         echeanceJ90: "",
+        echeanceJ365: "",
         part40: 0,
         part60: 0,
         paye: 0,
@@ -293,7 +297,7 @@ function rendreListe(dossiers, filtreTexte = "") {
           <label style="font-size:12px;">Bénéfice net validé J+90 (FCFA)
             <input class="champ-benefice" type="number" value="${d.finances.beneficeNetValide}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
           </label>
-          <label style="font-size:12px;">Départ décompte J+90
+          <label style="font-size:12px;">Départ décompte J+90 / J+365
             <input class="champ-date-j90" type="date" value="${dateJ90Default}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
           </label>
           <label style="font-size:12px;">Déjà payé (FCFA)
@@ -309,6 +313,10 @@ function rendreListe(dossiers, filtreTexte = "") {
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" class="champ-benef-verse" ${d.finances?.beneficeVerse ? "checked" : ""} />
             Bénéfice J+90 déjà versé
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" class="champ-capital-restitue" ${d.investissement?.capitalRestitue ? "checked" : ""} />
+            Capital 1 an (J+365) restitué
           </label>
         </div>
 
@@ -343,8 +351,10 @@ function rendreListe(dossiers, filtreTexte = "") {
         const paye = nettoyerMontant(carte.querySelector(".champ-paye").value);
         const depotConfirme = Boolean(carte.querySelector(".champ-depot-ok")?.checked) || montantRecu > 0;
         const beneficeVerse = Boolean(carte.querySelector(".champ-benef-verse")?.checked);
+        const capitalRestitue = Boolean(carte.querySelector(".champ-capital-restitue")?.checked);
         const beneficeConfirme = beneficeNetValide > 0;
         const echeanceJ90 = beneficeConfirme ? ajouterJoursISO(dateConfirmationBenefice, 90) : "";
+        const echeanceJ365 = depotConfirme ? ajouterJoursISO(dateConfirmationBenefice, 365) : "";
         const observation = carte.querySelector(".champ-obs").value.trim();
         const contratBrut = carte.querySelector(".champ-contrat").value.trim();
 
@@ -365,6 +375,7 @@ function rendreListe(dossiers, filtreTexte = "") {
               capitalEngage,
               montantRecu,
               depotConfirme,
+              capitalRestitue,
               affectation: initial.investissement.affectation || ""
             },
             finances: {
@@ -374,6 +385,7 @@ function rendreListe(dossiers, filtreTexte = "") {
               dateConfirmationBenefice,
               beneficeVerse,
               echeanceJ90,
+              echeanceJ365,
               part40,
               part60,
               paye,
@@ -396,12 +408,16 @@ function rendreListe(dossiers, filtreTexte = "") {
             emailLower: (initial.email || "").trim().toLowerCase(),
             statut,
             depotConfirme,
+            capitalEngage,
             capitalRecu: montantRecu,
+            capitalRestitue,
+            dateActivation: dateConfirmationBenefice,
             beneficeNetValide,
             beneficeConfirme,
             dateConfirmationBenefice,
             beneficeVerse,
             echeanceJ90,
+            echeanceJ365,
             observation,
             contratResume: contratBrut || "v1.0 | en_preparation",
             repartitionResume: "40 % / 60 % sur bénéfice net validé (hors capital)",
@@ -426,25 +442,42 @@ function rendreListe(dossiers, filtreTexte = "") {
         synchroniserLocalStoragePartenaire(initial, {
           statut,
           depotConfirme,
+          capitalEngage,
           montantRecu,
+          capitalRestitue,
           beneficeNetValide,
           beneficeConfirme,
           dateConfirmationBenefice,
           beneficeVerse
         });
 
+        if (typeof window.redmasAdminConfirmPartner === "function") {
+          window.redmasAdminConfirmPartner({
+            codeMatricule: initial.dossierRef,
+            montantDepose: montantRecu,
+            capitalEngage,
+            beneficeJ90: beneficeNetValide,
+            dateConfirmationISO: dateConfirmationBenefice,
+            echeanceJ365ISO: echeanceJ365,
+            beneficeVerse,
+            capitalRestitue
+          });
+        }
+
         await enregistrerNotification(
           id,
           partnerUid,
           depotConfirme ? "depot_confirme" : `statut_${statut}`,
-          `Mise à jour dossier ${initial.dossierRef} : ${LABELS_STATUTS[statut] || statut}${depotConfirme ? ` • Dépôt confirmé (${montantRecu.toLocaleString("fr-FR")} FCFA)` : ""}${beneficeConfirme ? ` • Décompte J+90 activé (${echeanceJ90})` : ""}. ${observation}`
+          `Mise à jour dossier ${initial.dossierRef} : ${LABELS_STATUTS[statut] || statut}${depotConfirme ? ` • Dépôt confirmé (${montantRecu.toLocaleString("fr-FR")} FCFA)` : ""}${beneficeConfirme ? ` • Décompte J+90 activé (${echeanceJ90})` : ""}${echeanceJ365 ? ` • 1 an (${echeanceJ365})` : ""}. ${observation}`
         );
 
         await journaliserAudit(auth.currentUser?.uid, "update_partner_application", id, {
           ancienStatut: initial.statut,
           nouveauStatut: statut,
           depotConfirme,
+          capitalEngage,
           montantRecu,
+          capitalRestitue,
           beneficeNetValide,
           dateConfirmationBenefice,
           beneficeVerse,
@@ -454,11 +487,11 @@ function rendreListe(dossiers, filtreTexte = "") {
         initial.statut = statut;
         initial.observation = observation;
         initial.partnerUid = partnerUid;
-        initial.investissement = { ...initial.investissement, capitalEngage, montantRecu, depotConfirme };
-        initial.finances = { ...initial.finances, beneficeNetValide, beneficeConfirme, dateConfirmationBenefice, beneficeVerse, echeanceJ90, part40, part60, paye, resteAPayer };
+        initial.investissement = { ...initial.investissement, capitalEngage, montantRecu, depotConfirme, capitalRestitue };
+        initial.finances = { ...initial.finances, beneficeNetValide, beneficeConfirme, dateConfirmationBenefice, beneficeVerse, echeanceJ90, echeanceJ365, part40, part60, paye, resteAPayer };
         initial.contrat = { ...initial.contrat, resume: contratBrut || "v1.0 | en_preparation" };
 
-        if (fb) fb.textContent = "Dossier enregistré, dépôt/décompte J+90 synchronisés, notification ajoutée et audit journalisé.";
+        if (fb) fb.textContent = "Dossier enregistré, dépôt/décomptes J+90 & 1 an synchronisés, notification ajoutée et audit journalisé.";
       } catch (err) {
         if (fb) {
           fb.style.color = "#991b1b";
