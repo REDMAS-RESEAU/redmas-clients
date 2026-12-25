@@ -16,6 +16,7 @@ import {
   deleteDoc,
   collection,
   getDocs,
+  addDoc,
   arrayUnion,
   serverTimestamp,
   increment
@@ -48,7 +49,20 @@ export {
   deleteDoc,
   collection,
   getDocs,
+  addDoc,
   arrayUnion,
   serverTimestamp,
   increment
 };
+
+if (typeof window !== "undefined") {
+  window.REDMAS_FIREBASE_DB = db;
+  window.REDMAS_FIRESTORE_ADD_PROOF = async (payload) => {
+    const ref = await addDoc(collection(db, "partnerProofs"), {
+      ...(payload || {}),
+      confirmeAdmin: false,
+      dateCreation: serverTimestamp()
+    });
+    return ref.id;
+  };
+}
