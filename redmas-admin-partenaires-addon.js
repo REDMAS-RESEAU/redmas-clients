@@ -82,6 +82,8 @@ function synchroniserLocalStoragePartenaire(dossier, payload) {
       cur.beneficeConfirme = payload.beneficeConfirme;
       cur.dateConfirmationBenefice = payload.dateConfirmationBenefice;
       cur.beneficeVerse = payload.beneficeVerse;
+      cur.dateActivation = payload.dateConfirmationBenefice;
+      cur.echeanceJ365 = ajouterJoursISO(payload.dateConfirmationBenefice, 365);
       if (Array.isArray(cur.historique) && cur.historique.length && payload.depotConfirme) {
         cur.historique[0].statut = "Dépôt réussi (confirmé REDMAS)";
       }
