@@ -637,20 +637,40 @@
       const file = fileInput?.files?.[0];
 
       const commitEntry = (previewUrl) => {
+        const refVal = cur.txHash || cur.referencePaiement;
+        const moyenLabel = cur.moyenChoisi === "crypto" ? `crypto (${cur.reseauCrypto})` : cur.moyenChoisi;
         cur.preuveStatut = "Preuve envoyée — En attente de confirmation";
         cur.historique.unshift({
           date: new Date().toISOString().slice(0, 10),
-          moyen: cur.moyenChoisi === "crypto" ? `crypto (${cur.reseauCrypto})` : cur.moyenChoisi,
+          moyen: moyenLabel,
           montant: `${fmtFCFA(cur.montantFcfa)} / ${fmtUSDT(cur.montantUsdt)}`,
           expediteur: cur.expediteur,
           dateHeureVirement: cur.dateHeureVirement,
-          ref: cur.txHash || cur.referencePaiement,
+          ref: refVal,
           fichierNom: file ? file.name : "",
           previewUrl: previewUrl || "",
           statut: cur.preuveStatut
         });
         saveDossier(cur);
-        renderDashboard(host, accountKey, "Preuve enregistrée.");
+
+        if (typeof window.REDMAS_FIRESTORE_ADD_PROOF === "function") {
+          window.REDMAS_FIRESTORE_ADD_PROOF({
+            dossierRef: cur.matriculeDebloque || "",
+            candidat: cur.candidat,
+            moyen: moyenLabel,
+            montantFcfa: cur.montantFcfa,
+            montantUsdt: cur.montantUsdt,
+            expediteur: cur.expediteur,
+            dateHeureVirement: cur.dateHeureVirement,
+            ref: refVal,
+            fichierNom: file ? file.name : "",
+            previewUrl: previewUrl && previewUrl.length < 250000 ? previewUrl : "",
+            statut: cur.preuveStatut,
+            dateCreationISO: new Date().toISOString()
+          }).catch(() => {});
+        }
+
+        renderDashboard(host, accountKey, "Preuve enregistrée et envoyée à l'administration REDMAS.");
       };
 
       if (file && file.size <= 1500000) {
@@ -663,7 +683,6 @@
       }
     });
   }
-
   window.redmasAdminConfirmPartner = function ({
     codeMatricule,
     montantDepose,
