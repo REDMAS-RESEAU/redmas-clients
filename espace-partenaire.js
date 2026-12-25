@@ -2,8 +2,10 @@
   // === CONFIGURATION OFFICIELLE REDMAS (À REMPLACER PAR TES VRAIES COORDONNÉES) ===
   const REDMAS_CONFIG = {
     tauxUsdtFcfa: 615,
+    // Optionnel : liste des codes/matricules autorisés (laisser vide [] pour accepter tout code saisi après validation manuelle)
+    codesAutorises: [],
     mobileMoney: {
-      operateur: "MTN MoMo / Moov Money (Bénin)",
+      operateur: "CELTIS MoMo / Moov Money (Bénin)",
       numero: "+229 01 40 49 45 56",
       titulaire: "REDMAS SOLUTION"
     },
@@ -19,17 +21,27 @@
     contacts: {
       email: "redmassolutions@gmail.com",
       telephone: "+229 01 97 07 43 61",
-      whatsappDigits: "22966052666", // Chiffres uniquement pour wa.me
+      whatsappDigits: "22966052666",
       facebook: "https://facebook.com/redmas2026",
       messenger: "https://m.me/redmas"
     }
   };
 
-  const ACCOUNTS_PREFIX = "redmas_partner_account_v3_";
-  const DOSSIER_PREFIX = "redmas_partner_dossier_v3_";
-  const SESSION_KEY = "redmas_partner_session_v3";
+  const ACCOUNTS_PREFIX = "redmas_partner_acc_v4_";
+  const DOSSIER_PREFIX = "redmas_partner_dos_v4_";
+  const SESSION_KEY = "redmas_partner_sess_v4";
 
-  function normMatricule(val) {
+  function normNameKey(val) {
+    return String(val || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+  }
+
+  function normCode(val) {
     return String(val || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
   }
 
@@ -55,9 +67,11 @@
     return d.toISOString().slice(0, 10);
   }
 
-  function getAccount(matricule) {
+  function getAccountByName(fullName) {
+    const key = normNameKey(fullName);
+    if (!key) return null;
     try {
-      const raw = localStorage.getItem(ACCOUNTS_PREFIX + normMatricule(matricule));
+      const raw = localStorage.getItem(ACCOUNTS_PREFIX + key);
       return raw ? JSON.parse(raw) : null;
     } catch (_) {
       return null;
@@ -65,17 +79,17 @@
   }
 
   function saveAccount(acc) {
-    const m = normMatricule(acc.matricule);
-    acc.matricule = m;
-    try { localStorage.setItem(ACCOUNTS_PREFIX + m, JSON.stringify(acc)); } catch (_) {}
+    const key = normNameKey(acc.nomComplet);
+    acc.key = key;
+    try { localStorage.setItem(ACCOUNTS_PREFIX + key, JSON.stringify(acc)); } catch (_) {}
   }
 
-  function getDossier(matricule, fallbackName) {
-    const m = normMatricule(matricule);
+  function getDossier(accountKey, fullName) {
     const def = {
-      dossierRef: m,
-      candidat: fallbackName || "PARTENAIRE REDMAS",
-      statutActuel: "Partenariat actif",
+      accountKey,
+      candidat: fullName || "PARTENAIRE REDMAS",
+      matriculeDebloque: "", // Vide tant que le partenaire n'a pas saisi son code/matricule
+      statutActuel: "Compte actif — Code dépôt requis",
       modeGestion: "distance",
       dateDepot: new Date().toISOString().slice(0, 10),
       dateActivation: "",
@@ -84,7 +98,7 @@
       capitalRecu: 0,
       beneficeValide: 0,
       beneficeVerse: false,
-      preuveStatut: "En attente de dépôt",
+      preuveStatut: "En attente de code & dépôt",
       moyenChoisi: "mobile_money",
       reseauCrypto: "BEP20",
       montantFcfa: 1000000,
@@ -96,11 +110,11 @@
       noteSignalement: "",
       historique: [],
       notifications: [
-        { date: new Date().toISOString().slice(0, 10), texte: "Bienvenue sur votre espace partenaire sécurisé." }
+        { date: new Date().toISOString().slice(0, 10), texte: "Compte créé. Saisissez votre code matricule pour afficher les coordonnées de dépôt." }
       ]
     };
     try {
-      const raw = localStorage.getItem(DOSSIER_PREFIX + m);
+      const raw = localStorage.getItem(DOSSIER_PREFIX + accountKey);
       return raw ? Object.assign({}, def, JSON.parse(raw)) : def;
     } catch (_) {
       return def;
@@ -108,17 +122,15 @@
   }
 
   function saveDossier(d) {
-    const m = normMatricule(d.dossierRef);
-    d.dossierRef = m;
-    try { localStorage.setItem(DOSSIER_PREFIX + m, JSON.stringify(d)); } catch (_) {}
+    try { localStorage.setItem(DOSSIER_PREFIX + d.accountKey, JSON.stringify(d)); } catch (_) {}
   }
 
   function getSession() {
     return localStorage.getItem(SESSION_KEY) || "";
   }
 
-  function setSession(matricule) {
-    if (matricule) localStorage.setItem(SESSION_KEY, normMatricule(matricule));
+  function setSession(key) {
+    if (key) localStorage.setItem(SESSION_KEY, key);
     else localStorage.removeItem(SESSION_KEY);
   }
 
@@ -139,8 +151,8 @@
     const canal = d.moyenChoisi === "crypto" ? `Crypto USDT (${d.reseauCrypto || "BEP20/TRON"})` : d.moyenChoisi;
     return [
       "Bonjour REDMAS, je signale que mon virement / dépôt est effectué.",
-      `Matricule : ${d.dossierRef}`,
       `Partenaire : ${d.candidat}`,
+      `Code / Matricule : ${d.matriculeDebloque || "Non renseigné"}`,
       `Canal : ${canal}`,
       `Montant : ${fmtFCFA(d.montantFcfa)} / ${fmtUSDT(d.montantUsdt)}`,
       `Expéditeur : ${d.expediteur || "Non précisé"}`,
@@ -150,29 +162,23 @@
     ].filter(Boolean).join("\n");
   }
 
-  // === VUE 1 : CONNEXION / CRÉATION DE COMPTE (AVEC ŒIL OBSERVATEUR) ===
-  function renderAuth(host, activeTab = "login", msg = "", isError = false) {
+  // === VUE 1 : CRÉATION / CONNEXION SIMPLE (NOM & PRÉNOM + MOT DE PASSE) ===
+  function renderAuth(host, activeTab = "register", msg = "", isError = false) {
     host.innerHTML = `
       <section style="max-width:460px;margin:0 auto;border:1px solid #cbd5e1;border-radius:14px;padding:20px;background:#fff;font-family:system-ui,sans-serif;color:#0f172a;">
         <div style="font-size:12px;font-weight:700;color:#0f766e;text-transform:uppercase;">Espace Partenaire REDMAS</div>
-        <h3 style="margin:6px 0 12px;">${activeTab === "login" ? "Connexion partenaire" : "Créer mon compte partenaire"}</h3>
+        <h3 style="margin:6px 0 12px;">${activeTab === "register" ? "Créer mon compte partenaire" : "Connexion partenaire"}</h3>
 
         <div style="display:flex;gap:8px;margin-bottom:14px;">
-          <button type="button" id="rmTabLogin" style="flex:1;padding:9px;border-radius:8px;border:1px solid #0f172a;background:${activeTab === "login" ? "#0f172a" : "#fff"};color:${activeTab === "login" ? "#fff" : "#0f172a"};font-weight:600;cursor:pointer;">Se connecter</button>
           <button type="button" id="rmTabRegister" style="flex:1;padding:9px;border-radius:8px;border:1px solid #0f172a;background:${activeTab === "register" ? "#0f172a" : "#fff"};color:${activeTab === "register" ? "#fff" : "#0f172a"};font-weight:600;cursor:pointer;">Créer un compte</button>
+          <button type="button" id="rmTabLogin" style="flex:1;padding:9px;border-radius:8px;border:1px solid #0f172a;background:${activeTab === "login" ? "#0f172a" : "#fff"};color:${activeTab === "login" ? "#fff" : "#0f172a"};font-weight:600;cursor:pointer;">Se connecter</button>
         </div>
 
         ${msg ? `<div style="margin-bottom:12px;padding:9px 12px;border-radius:8px;font-size:13px;background:${isError ? "#fef2f2" : "#f0fdf4"};color:${isError ? "#991b1b" : "#166534"};border:1px solid ${isError ? "#fecaca" : "#bbf7d0"};">${escapeHTML(msg)}</div>` : ""}
 
         <form id="rmAuthForm" style="display:grid;gap:12px;">
-          ${activeTab === "register" ? `
-            <label style="font-size:13px;color:#334155;">Nom complet
-              <input id="rmAuthName" type="text" required placeholder="Ex. DJEGUEDE LAURENT" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #cbd5e1;">
-            </label>
-          ` : ""}
-
-          <label style="font-size:13px;color:#334155;">Matricule partenaire
-            <input id="rmAuthMatricule" type="text" required placeholder="Ex. RDM-PART-2026-J010" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #cbd5e1;text-transform:uppercase;">
+          <label style="font-size:13px;color:#334155;">Nom et prénom
+            <input id="rmAuthName" type="text" required placeholder="Ex. DJEGUEDE Laurent" style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #cbd5e1;">
           </label>
 
           <label style="font-size:13px;color:#334155;">Mot de passe
@@ -183,17 +189,17 @@
           </label>
 
           <button type="submit" style="padding:11px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:700;cursor:pointer;">
-            ${activeTab === "login" ? "Accéder à mon espace" : "Créer mon compte et accéder"}
+            ${activeTab === "register" ? "Créer mon compte" : "Accéder à mon espace"}
           </button>
         </form>
         <p style="margin:12px 0 0;font-size:12px;color:#64748b;">
-          Première visite ? Cliquez sur <strong>Créer un compte</strong> avec votre matricule REDMAS et choisissez votre mot de passe.
+          Aucun code matricule n'est demandé à l'inscription. Votre code partenaire sera demandé dans l'espace avant l'affichage des coordonnées de dépôt.
         </p>
       </section>
     `;
 
-    host.querySelector("#rmTabLogin")?.addEventListener("click", () => renderAuth(host, "login"));
     host.querySelector("#rmTabRegister")?.addEventListener("click", () => renderAuth(host, "register"));
+    host.querySelector("#rmTabLogin")?.addEventListener("click", () => renderAuth(host, "login"));
 
     const pwdInput = host.querySelector("#rmAuthPassword");
     const toggleBtn = host.querySelector("#rmTogglePwd");
@@ -205,52 +211,63 @@
 
     host.querySelector("#rmAuthForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const matricule = normMatricule(host.querySelector("#rmAuthMatricule").value);
+      const nomComplet = host.querySelector("#rmAuthName").value.trim().replace(/\s+/g, " ");
+      const key = normNameKey(nomComplet);
       const password = host.querySelector("#rmAuthPassword").value;
 
-      if (!matricule || !password) {
-        renderAuth(host, activeTab, "Veuillez renseigner le matricule et le mot de passe.", true);
+      if (!key || !password) {
+        renderAuth(host, activeTab, "Veuillez renseigner votre nom et prénom ainsi que votre mot de passe.", true);
         return;
       }
 
       if (activeTab === "register") {
-        const nom = (host.querySelector("#rmAuthName")?.value || "PARTENAIRE REDMAS").trim().toUpperCase();
-        if (getAccount(matricule)) {
-          renderAuth(host, "login", "Ce matricule possède déjà un compte. Connectez-vous.", true);
+        if (getAccountByName(nomComplet)) {
+          renderAuth(host, "login", "Ce nom possède déjà un compte. Connectez-vous.", true);
           return;
         }
-        saveAccount({ matricule, nom, password, createdAt: new Date().toISOString().slice(0, 10) });
-        const d = getDossier(matricule, nom);
-        d.candidat = nom;
+        saveAccount({ key, nomComplet, password, createdAt: new Date().toISOString().slice(0, 10) });
+        const d = getDossier(key, nomComplet.toUpperCase());
         saveDossier(d);
-        setSession(matricule);
-        renderDashboard(host, matricule);
+        setSession(key);
+        renderDashboard(host, key, "Compte créé. Saisissez votre code matricule ci-dessous pour déverrouiller les dépôts.");
       } else {
-        const acc = getAccount(matricule);
+        const acc = getAccountByName(nomComplet);
         if (!acc) {
-          renderAuth(host, "register", "Aucun compte trouvé pour ce matricule. Créez d'abord votre compte.", true);
+          renderAuth(host, "register", "Aucun compte trouvé à ce nom. Créez d'abord votre compte.", true);
           return;
         }
         if (acc.password !== password) {
           renderAuth(host, "login", "Mot de passe incorrect. Vérifiez avec l'œil 👁️.", true);
           return;
         }
-        setSession(matricule);
-        renderDashboard(host, matricule);
+        setSession(acc.key);
+        renderDashboard(host, acc.key);
       }
     });
   }
 
-  // === VUE 2 : TABLEAU DE BORD PARTENAIRE ===
-  function renderDashboard(host, matricule, feedbackMsg = "") {
-    const acc = getAccount(matricule);
-    const d = getDossier(matricule, acc?.nom);
+  // === VUE 2 : TABLEAU DE BORD PARTENAIRE (COORDONNÉES VERROUILLÉES SANS MATRICULE) ===
+  function renderDashboard(host, accountKey, feedbackMsg = "", isError = false) {
+    let acc = null;
+    try {
+      const raw = localStorage.getItem(ACCOUNTS_PREFIX + accountKey);
+      acc = raw ? JSON.parse(raw) : null;
+    } catch (_) {}
+
+    if (!acc) {
+      setSession("");
+      renderAuth(host, "login");
+      return;
+    }
+
+    const d = getDossier(accountKey, acc.nomComplet.toUpperCase());
+    const isUnlocked = Boolean(d.matriculeDebloque);
     const dateJ90 = addDaysISO(d.dateActivation, 90);
     const dateJ365 = addDaysISO(d.dateActivation, 365);
 
     const signalText = buildSignalText(d);
     const waUrl = `https://wa.me/${encodeURIComponent(REDMAS_CONFIG.contacts.whatsappDigits)}?text=${encodeURIComponent(signalText)}`;
-    const mailUrl = `mailto:${encodeURIComponent(REDMAS_CONFIG.contacts.email)}?subject=${encodeURIComponent("Preuve de virement REDMAS — " + d.dossierRef)}&body=${encodeURIComponent(signalText)}`;
+    const mailUrl = `mailto:${encodeURIComponent(REDMAS_CONFIG.contacts.email)}?subject=${encodeURIComponent("Preuve de virement REDMAS — " + (d.matriculeDebloque || d.candidat))}&body=${encodeURIComponent(signalText)}`;
 
     const paymentDetailsHTML = {
       mobile_money: `
@@ -300,20 +317,30 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
           <div>
             <div style="font-size:12px;font-weight:700;color:#0f766e;text-transform:uppercase;">Tableau de bord partenaire REDMAS</div>
-            <h3 style="margin:4px 0 0;">${escapeHTML(d.candidat)} • <span style="color:#0f766e;">${escapeHTML(d.dossierRef)}</span></h3>
+            <h3 style="margin:4px 0 0;">${escapeHTML(d.candidat)} • <span style="color:#0f766e;">${isUnlocked ? escapeHTML(d.matriculeDebloque) : "CODE NON DÉBLOQUÉ"}</span></h3>
             <div style="font-size:12px;color:#475569;">Statut : <strong>${escapeHTML(d.statutActuel)}</strong></div>
           </div>
           <button type="button" id="rmLogoutBtn" style="padding:8px 12px;border-radius:8px;border:1px solid #dc2626;background:#fef2f2;color:#b91c1c;font-weight:600;cursor:pointer;font-size:12px;">Déconnexion</button>
         </div>
 
-        ${feedbackMsg ? `<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;">${escapeHTML(feedbackMsg)}</div>` : ""}
+        ${feedbackMsg ? `<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:${isError ? "#fef2f2" : "#ecfdf5"};border:1px solid ${isError ? "#fecaca" : "#a7f3d0"};color:${isError ? "#991b1b" : "#065f46"};font-size:13px;">${escapeHTML(feedbackMsg)}</div>` : ""}
+
+        <!-- Étape obligatoire : Code / Matricule avant affichage des coordonnées de dépôt -->
+        <form id="rmUnlockForm" style="margin:12px 0;padding:14px;border-radius:12px;border:1px solid ${isUnlocked ? "#a7f3d0" : "#f59e0b"};background:${isUnlocked ? "#f0fdf4" : "#fffbeb"};display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+          <label style="flex:1;min-width:220px;font-size:12px;font-weight:700;color:#0f172a;">
+            Code / Matricule partenaire (obligatoire pour afficher les comptes de dépôt)
+            <input id="rmCodeInput" type="text" required value="${escapeHTML(d.matriculeDebloque)}" placeholder="Ex. RDM2026001" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #cbd5e1;text-transform:uppercase;">
+          </label>
+          <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer;">
+            ${isUnlocked ? "Mettre à jour le code" : "Valider et afficher les dépôts"}
+          </button>
+        </form>
 
         <p style="margin:12px 0;padding:10px 12px;border-radius:10px;background:#f8fafc;color:#334155;font-size:13px;">
           <strong>Règle contractuelle :</strong> Capital engagé sur <strong>12 mois</strong> (restitution J+365 : <strong>${dateJ365}</strong>).
           <strong>Bénéfices versés 1 seule fois à 3 mois (J+90 : ${dateJ90})</strong>, partage <strong>40 % / 60 %</strong> sur bénéfice net validé (hors capital).
         </p>
-
-        <!-- Cartes de suivi -->
+  <!-- Cartes de suivi -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
           <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:12px;color:#64748b;">Capital engagé</div><div style="font-weight:700;">${fmtFCFA(d.capitalEngage)}</div></div>
           <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:12px;color:#64748b;">Capital reçu (validé)</div><div style="font-weight:700;color:#047857;">${fmtFCFA(d.capitalRecu)}</div></div>
@@ -321,86 +348,90 @@
           <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:12px;color:#64748b;">Preuve dépôt</div><div style="font-weight:700;color:#0f766e;">${escapeHTML(d.preuveStatut)}</div></div>
         </div>
 
-        <!-- Convertisseur automatique FCFA <-> USDT -->
-        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;background:#f8fafc;">
-          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Calculateur automatique FCFA ⇄ Crypto (1 USDT = ${REDMAS_CONFIG.tauxUsdtFcfa} FCFA)</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
-            <label style="font-size:12px;color:#334155;">Montant en FCFA
-              <input id="rmCalcFcfa" type="number" min="0" step="100" value="${d.montantFcfa}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-            </label>
-            <label style="font-size:12px;color:#334155;">Équivalent en USDT (Crypto)
-              <input id="rmCalcUsdt" type="number" min="0" step="0.01" value="${d.montantUsdt}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-            </label>
+        ${!isUnlocked ? `
+          <div style="border:1px dashed #cbd5e1;border-radius:12px;padding:18px;text-align:center;background:#f8fafc;color:#475569;font-size:13px;">
+            🔒 <strong>Coordonnées de dépôt masquées.</strong><br>
+            Saisissez et validez votre code / matricule partenaire ci-dessus pour faire apparaître le Mobile Money, le virement bancaire, les adresses USDT (BEP20 & TRON) et le formulaire de preuve.
           </div>
-          <div id="rmCalcSummary" style="font-size:12px;color:#475569;margin-top:6px;">
-            ${fmtFCFA(d.montantFcfa)} ≈ <strong>${fmtUSDT(d.montantUsdt)}</strong>
-          </div>
-        </div>
-
-             <!-- Formulaire de dépôt + Preuves essentielles -->
-        <form id="rmProofForm" style="display:grid;gap:10px;border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#ffffff;">
-          <div style="font-size:14px;font-weight:700;">1. Coordonnées de dépôt & Preuves essentielles du virement</div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
-            <label style="font-size:12px;color:#334155;">Moyen de dépôt
-              <select id="rmPayMethod" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #cbd5e1;">
-                <option value="mobile_money" ${d.moyenChoisi === "mobile_money" ? "selected" : ""}>Mobile Money</option>
-                <option value="virement_bancaire" ${d.moyenChoisi === "virement_bancaire" ? "selected" : ""}>Virement bancaire</option>
-                <option value="crypto" ${d.moyenChoisi === "crypto" ? "selected" : ""}>Cryptomonnaie (USDT BEP20 & TRON)</option>
-                <option value="autre_moyen" ${d.moyenChoisi === "autre_moyen" ? "selected" : ""}>Autre moyen (E-mail, Tél, WhatsApp, FB, Messenger)</option>
-              </select>
-            </label>
-
-            <label style="font-size:12px;color:#334155;">Réseau crypto utilisé (si USDT)
-              <select id="rmCryptoNet" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #cbd5e1;">
-                <option value="BEP20" ${d.reseauCrypto === "BEP20" ? "selected" : ""}>USDT BEP20 (BSC)</option>
-                <option value="TRON" ${d.reseauCrypto === "TRON" ? "selected" : ""}>USDT TRON (TRC-20)</option>
-              </select>
-            </label>
+        ` : `
+          <!-- Convertisseur automatique FCFA <-> USDT -->
+          <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;background:#f8fafc;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Calculateur automatique FCFA ⇄ Crypto (1 USDT = ${REDMAS_CONFIG.tauxUsdtFcfa} FCFA)</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+              <label style="font-size:12px;color:#334155;">Montant en FCFA
+                <input id="rmCalcFcfa" type="number" min="0" step="100" value="${d.montantFcfa}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+              </label>
+              <label style="font-size:12px;color:#334155;">Équivalent en USDT (Crypto)
+                <input id="rmCalcUsdt" type="number" min="0" step="0.01" value="${d.montantUsdt}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+              </label>
+            </div>
+            <div id="rmCalcSummary" style="font-size:12px;color:#475569;margin-top:6px;">
+              ${fmtFCFA(d.montantFcfa)} ≈ <strong>${fmtUSDT(d.montantUsdt)}</strong>
+            </div>
           </div>
 
-          ${paymentDetailsHTML[d.moyenChoisi] || ""}
+          <!-- Formulaire de dépôt + Preuves essentielles -->
+          <form id="rmProofForm" style="display:grid;gap:10px;border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#ffffff;">
+            <div style="font-size:14px;font-weight:700;">1. Coordonnées de dépôt & Preuves essentielles du virement</div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
-            <label style="font-size:12px;color:#334155;">Titulaire / Numéro expéditeur *
-              <input id="rmExpediteur" type="text" required value="${escapeHTML(d.expediteur)}" placeholder="Ex. DJEGUEDE LAURENT / +229..." style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+              <label style="font-size:12px;color:#334155;">Moyen de dépôt
+                <select id="rmPayMethod" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #cbd5e1;">
+                  <option value="mobile_money" ${d.moyenChoisi === "mobile_money" ? "selected" : ""}>Mobile Money</option>
+                  <option value="virement_bancaire" ${d.moyenChoisi === "virement_bancaire" ? "selected" : ""}>Virement bancaire</option>
+                  <option value="crypto" ${d.moyenChoisi === "crypto" ? "selected" : ""}>Cryptomonnaie (USDT BEP20 & TRON)</option>
+                  <option value="autre_moyen" ${d.moyenChoisi === "autre_moyen" ? "selected" : ""}>Autre moyen (E-mail, Tél, WhatsApp, FB, Messenger)</option>
+                </select>
+              </label>
+
+              <label style="font-size:12px;color:#334155;">Réseau crypto utilisé (si USDT)
+                <select id="rmCryptoNet" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:8px;border:1px solid #cbd5e1;">
+                  <option value="BEP20" ${d.reseauCrypto === "BEP20" ? "selected" : ""}>USDT BEP20 (BSC)</option>
+                  <option value="TRON" ${d.reseauCrypto === "TRON" ? "selected" : ""}>USDT TRON (TRC-20)</option>
+                </select>
+              </label>
+            </div>
+
+            ${paymentDetailsHTML[d.moyenChoisi] || ""}
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+              <label style="font-size:12px;color:#334155;">Titulaire / Numéro expéditeur *
+                <input id="rmExpediteur" type="text" required value="${escapeHTML(d.expediteur)}" placeholder="Ex. DJEGUEDE LAURENT / +229..." style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+              </label>
+              <label style="font-size:12px;color:#334155;">Date & heure du virement *
+                <input id="rmDateHeure" type="datetime-local" required value="${escapeHTML(d.dateHeureVirement)}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+              </label>
+              <label style="font-size:12px;color:#334155;">Référence / ID reçu bancaire ou MoMo
+                <input id="rmRef" type="text" value="${escapeHTML(d.referencePaiement)}" placeholder="Ex. VIR-2026-889" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+              </label>
+              <label style="font-size:12px;color:#334155;">TxHash crypto (obligatoire si USDT)
+                <input id="rmTxHash" type="text" value="${escapeHTML(d.txHash)}" placeholder="Hash BEP20 (0x...) ou TRON" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+              </label>
+            </div>
+
+            <label style="font-size:12px;color:#334155;">Capture d'écran ou photo du reçu (preuve visuelle)
+              <input id="rmProofFile" type="file" accept="image/*" style="width:100%;box-sizing:border-box;margin-top:4px;padding:7px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;">
             </label>
-            <label style="font-size:12px;color:#334155;">Date & heure du virement *
-              <input id="rmDateHeure" type="datetime-local" required value="${escapeHTML(d.dateHeureVirement)}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
+
+            <label style="font-size:12px;color:#334155;">Message / précision pour l'équipe REDMAS
+              <input id="rmNote" type="text" value="${escapeHTML(d.noteSignalement)}" placeholder="Ex. Virement effectué ce matin, merci de vérifier." style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
             </label>
-            <label style="font-size:12px;color:#334155;">Référence / ID reçu bancaire ou MoMo
-              <input id="rmRef" type="text" value="${escapeHTML(d.referencePaiement)}" placeholder="Ex. VIR-2026-889" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-            </label>
-            <label style="font-size:12px;color:#334155;">TxHash crypto (obligatoire si USDT)
-              <input id="rmTxHash" type="text" value="${escapeHTML(d.txHash)}" placeholder="Hash BEP20 (0x...) ou TRON" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-            </label>
+
+            <button type="submit" style="padding:11px 14px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:700;cursor:pointer;">Envoyer et enregistrer la preuve de virement</button>
+          </form>
+
+          <!-- Bloc 2 : Signaler que le virement est fait -->
+          <div style="margin-top:14px;border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc;">
+            <div style="font-size:14px;font-weight:700;margin-bottom:6px;">2. Signaler à REDMAS que le virement est fait</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="${waUrl}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Signaler sur WhatsApp</a>
+              <a href="${mailUrl}" style="padding:9px 13px;border-radius:8px;background:#0f172a;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Signaler par E-mail</a>
+              <a href="tel:${escapeHTML(REDMAS_CONFIG.contacts.telephone.replace(/\s+/g, ""))}" style="padding:9px 13px;border-radius:8px;background:#0369a1;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Appeler REDMAS</a>
+              <a href="${escapeHTML(REDMAS_CONFIG.contacts.facebook)}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#1d4ed8;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Facebook</a>
+              <a href="${escapeHTML(REDMAS_CONFIG.contacts.messenger)}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Messenger</a>
+            </div>
           </div>
-
-          <label style="font-size:12px;color:#334155;">Capture d'écran ou photo du reçu (preuve visuelle)
-            <input id="rmProofFile" type="file" accept="image/*" style="width:100%;box-sizing:border-box;margin-top:4px;padding:7px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;">
-          </label>
-
-          <label style="font-size:12px;color:#334155;">Message / précision pour l'équipe REDMAS
-            <input id="rmNote" type="text" value="${escapeHTML(d.noteSignalement)}" placeholder="Ex. Virement effectué ce matin, merci de vérifier." style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;">
-          </label>
-
-          <button type="submit" style="padding:11px 14px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:700;cursor:pointer;">Envoyer et enregistrer la preuve de virement</button>
-        </form>
-
-        <!-- Bloc 2 : Signaler que le virement est fait -->
-        <div style="margin-top:14px;border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc;">
-          <div style="font-size:14px;font-weight:700;margin-bottom:6px;">2. Signaler à REDMAS que le virement est fait</div>
-          <div style="font-size:12px;color:#475569;margin-bottom:10px;">
-            Utilisez un canal officiel ci-dessous pour transmettre immédiatement votre signalement (avec votre matricule et référence).
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <a href="${waUrl}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Signaler sur WhatsApp</a>
-            <a href="${mailUrl}" style="padding:9px 13px;border-radius:8px;background:#0f172a;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Signaler par E-mail</a>
-            <a href="tel:${escapeHTML(REDMAS_CONFIG.contacts.telephone.replace(/\s+/g, ""))}" style="padding:9px 13px;border-radius:8px;background:#0369a1;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Appeler REDMAS</a>
-            <a href="${escapeHTML(REDMAS_CONFIG.contacts.facebook)}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#1d4ed8;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Facebook</a>
-            <a href="${escapeHTML(REDMAS_CONFIG.contacts.messenger)}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Messenger</a>
-          </div>
-        </div>
+        `}
 
         <!-- Journal des preuves -->
         <div style="margin-top:14px;font-size:12px;color:#475569;">
@@ -425,6 +456,28 @@
       renderAuth(host, "login", "Vous êtes déconnecté.", false);
     });
 
+    host.querySelector("#rmUnlockForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = normCode(host.querySelector("#rmCodeInput").value);
+      if (!code) {
+        renderDashboard(host, accountKey, "Veuillez saisir votre code matricule.", true);
+        return;
+      }
+      if (Array.isArray(REDMAS_CONFIG.codesAutorises) && REDMAS_CONFIG.codesAutorises.length > 0) {
+        const allowed = REDMAS_CONFIG.codesAutorises.map(normCode);
+        if (!allowed.includes(code)) {
+          renderDashboard(host, accountKey, "Code matricule non reconnu. Contactez REDMAS.", true);
+          return;
+        }
+      }
+      const cur = getDossier(accountKey, acc.nomComplet.toUpperCase());
+      cur.matriculeDebloque = code;
+      cur.statutActuel = "Partenariat actif — Dépôts déverrouillés";
+      cur.preuveStatut = "En attente de dépôt";
+      saveDossier(cur);
+      renderDashboard(host, accountKey, `Code ${code} validé. Les coordonnées de dépôt sont maintenant affichées.`);
+    });
+
     const fcfaIn = host.querySelector("#rmCalcFcfa");
     const usdtIn = host.querySelector("#rmCalcUsdt");
     const calcSum = host.querySelector("#rmCalcSummary");
@@ -444,25 +497,29 @@
     });
 
     host.querySelector("#rmPayMethod")?.addEventListener("change", (e) => {
-      const cur = getDossier(matricule, acc?.nom);
+      const cur = getDossier(accountKey, acc.nomComplet.toUpperCase());
       cur.moyenChoisi = e.target.value;
       cur.reseauCrypto = host.querySelector("#rmCryptoNet")?.value || cur.reseauCrypto;
       cur.montantFcfa = Number(fcfaIn?.value) || cur.montantFcfa;
       cur.montantUsdt = Number(usdtIn?.value) || cur.montantUsdt;
       saveDossier(cur);
-      renderDashboard(host, matricule);
+      renderDashboard(host, accountKey);
     });
 
     host.querySelector("#rmCryptoNet")?.addEventListener("change", (e) => {
-      const cur = getDossier(matricule, acc?.nom);
+      const cur = getDossier(accountKey, acc.nomComplet.toUpperCase());
       cur.reseauCrypto = e.target.value;
       saveDossier(cur);
-      renderDashboard(host, matricule);
+      renderDashboard(host, accountKey);
     });
 
     host.querySelector("#rmProofForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const cur = getDossier(matricule, acc?.nom);
+      const cur = getDossier(accountKey, acc.nomComplet.toUpperCase());
+      if (!cur.matriculeDebloque) {
+        renderDashboard(host, accountKey, "Validez d'abord votre code matricule.", true);
+        return;
+      }
       cur.moyenChoisi = host.querySelector("#rmPayMethod").value;
       cur.reseauCrypto = host.querySelector("#rmCryptoNet")?.value || "BEP20";
       cur.montantFcfa = Number(fcfaIn?.value) || 0;
@@ -474,11 +531,11 @@
       cur.noteSignalement = host.querySelector("#rmNote").value.trim();
 
       if (cur.moyenChoisi === "crypto" && !cur.txHash) {
-        renderDashboard(host, matricule, "Pour un virement crypto USDT, veuillez renseigner le TxHash.");
+        renderDashboard(host, accountKey, "Pour un virement crypto USDT, veuillez renseigner le TxHash.", true);
         return;
       }
       if (cur.moyenChoisi !== "crypto" && !cur.referencePaiement && !cur.txHash) {
-        renderDashboard(host, matricule, "Veuillez indiquer la référence / ID du reçu de virement.");
+        renderDashboard(host, accountKey, "Veuillez indiquer la référence / ID du reçu de virement.", true);
         return;
       }
 
@@ -499,7 +556,7 @@
           statut: cur.preuveStatut
         });
         saveDossier(cur);
-        renderDashboard(host, matricule, "Preuve enregistrée. Vous pouvez maintenant cliquer sur « Signaler sur WhatsApp » ou « Signaler par E-mail ».");
+        renderDashboard(host, accountKey, "Preuve enregistrée. Vous pouvez maintenant cliquer sur « Signaler sur WhatsApp » ou « Signaler par E-mail ».");
       };
 
       if (file && file.size <= 1500000) {
@@ -516,11 +573,11 @@
   function init() {
     const host = document.getElementById("redmasPartnerRemoteSpace") || document.querySelector("main");
     if (!host) return;
-    const sessionMatricule = getSession();
-    if (sessionMatricule && getAccount(sessionMatricule)) {
-      renderDashboard(host, sessionMatricule);
+    const sessionKey = getSession();
+    if (sessionKey) {
+      renderDashboard(host, sessionKey);
     } else {
-      renderAuth(host, "login");
+      renderAuth(host, "register");
     }
   }
 
