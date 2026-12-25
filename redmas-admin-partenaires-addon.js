@@ -9,6 +9,8 @@ import {
   getDocs,
   setDoc,
   addDoc,
+  updateDoc,
+  deleteDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
@@ -37,8 +39,10 @@ const LABELS_STATUTS = {
 };
 
 const LOCAL_DOS_PREFIX = "redmas_partner_dos_v4_";
+const LOCAL_ACC_PREFIX = "redmas_partner_acc_v4_";
 
 let cacheDossiers = [];
+let cacheComptes = [];
 
 function genererReferenceDossier(id = "") {
   const annee = new Date().getFullYear();
@@ -59,10 +63,19 @@ function ajouterJoursISO(dateISO, jours) {
   return dt.toISOString().slice(0, 10);
 }
 
+function normNom(val) {
+  return String(val || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 function synchroniserLocalStoragePartenaire(dossier, payload) {
   try {
     const codeCible = String(dossier.dossierRef || "").trim().toUpperCase();
-    const nomCible = String(dossier.nom || "").trim().toLowerCase();
+    const nomCible = normNom(dossier.nom);
 
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -71,7 +84,7 @@ function synchroniserLocalStoragePartenaire(dossier, payload) {
       if (!cur) continue;
 
       const matchCode = codeCible && String(cur.matriculeDebloque || "").trim().toUpperCase() === codeCible;
-      const matchNom = nomCible && String(cur.candidat || "").trim().toLowerCase() === nomCible;
+      const matchNom = nomCible && normNom(cur.candidat) === nomCible;
       if (!matchCode && !matchNom) continue;
 
       cur.depotConfirme = payload.depotConfirme;
@@ -91,6 +104,34 @@ function synchroniserLocalStoragePartenaire(dossier, payload) {
       }
       localStorage.setItem(k, JSON.stringify(cur));
     }
+  } catch (_) {}
+}
+
+function nettoyerLocalStorageParNom(nom, dossierRef = "") {
+  try {
+    const cibleNom = normNom(nom);
+    const cibleRef = String(dossierRef || "").trim().toUpperCase();
+    const clesASupprimer = [];
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith(LOCAL_ACC_PREFIX)) {
+        const obj = JSON.parse(localStorage.getItem(k) || "null");
+        if (obj && cibleNom && normNom(obj.nomComplet) === cibleNom) {
+          clesASupprimer.push(k);
+        }
+      } else if (k.startsWith(LOCAL_DOS_PREFIX)) {
+        const obj = JSON.parse(localStorage.getItem(k) || "null");
+        if (obj && (
+          (cibleNom && normNom(obj.candidat) === cibleNom) ||
+          (cibleRef && String(obj.matriculeDebloque || "").trim().toUpperCase() === cibleRef)
+        )) {
+          clesASupprimer.push(k);
+        }
+      }
+    }
+    clesASupprimer.forEach((k) => localStorage.removeItem(k));
   } catch (_) {}
 }
 
@@ -118,9 +159,9 @@ function creerSectionAdmin() {
   section.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #e86a17;padding-bottom:10px;margin-bottom:16px;">
       <div>
-        <h2 style="margin:0;color:#0f294a;font-size:19px;">REDMAS Partenaires V1 — Instruction, contrats &amp; redevance</h2>
+        <h2 style="margin:0;color:#0f294a;font-size:19px;">REDMAS Partenaires V1 — Instruction, preuves &amp; comptes</h2>
         <p style="margin:4px 0 0;color:#64748b;font-size:13px;">
-          Lit les candidatures existantes (<code>partenaires</code>) et synchronise les dossiers, confirmations de dépôt, décompte J+90 / J+365, notifications et audits.
+          Lit <code>partenaires</code>, les preuves (<code>partnerProofs</code>) et permet de confirmer les décomptes J+90 / J+365 ou supprimer un compte partenaire.
         </p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -132,6 +173,11 @@ function creerSectionAdmin() {
     <div id="etatAdminPartenairesV1" style="display:none;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:13px;"></div>
     <div id="kpisPartenairesV1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;"></div>
     <div id="listePartenairesV1" style="display:grid;gap:12px;"></div>
+
+    <div style="margin-top:26px;border-top:1px solid #cbd5e1;padding-top:16px;">
+      <h3 style="margin:0 0 8px;color:#0f294a;font-size:16px;">Comptes partenaires créés (gestion &amp; suppression)</h3>
+      <div id="listeComptesPartenairesV1" style="display:grid;gap:8px;"></div>
+    </div>
   `;
 
   main.appendChild(section);
@@ -161,8 +207,44 @@ async function enregistrerNotification(dossierId, partnerUid, type, texte, canal
   return notifRef.id;
 }
 
+async function chargerPreuvesParPartenaire() {
+  const mapPreuves = new Map();
+  try {
+    const snapProofs = await getDocs(collection(db, "partnerProofs"));
+    const items = [];
+    snapProofs.forEach((docSnap) => {
+      items.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    items.sort((a, b) => String(b.dateCreationISO || "").localeCompare(String(a.dateCreationISO || "")));
+
+    for (const p of items) {
+      const cleRef = String(p.dossierRef || "").trim().toUpperCase();
+      const cleNom = normNom(p.candidat);
+      if (cleRef && !mapPreuves.has(cleRef)) mapPreuves.set(cleRef, p);
+      if (cleNom && !mapPreuves.has(cleNom)) mapPreuves.set(cleNom, p);
+    }
+  } catch (err) {
+    console.warn("Lecture partnerProofs ignorée :", err?.code || err);
+  }
+  return mapPreuves;
+}
+
+async function chargerComptesPartenaires() {
+  const comptes = [];
+  try {
+    const snapAcc = await getDocs(collection(db, "partnerAccounts"));
+    snapAcc.forEach((d) => {
+      comptes.push({ id: d.id, ...d.data() });
+    });
+  } catch (err) {
+    console.warn("Lecture partnerAccounts ignorée :", err?.code || err);
+  }
+  return comptes;
+}
+
 async function chargerDossiersCombines() {
   const snapAnciens = await getDocs(collection(db, "partenaires"));
+  const mapPreuves = await chargerPreuvesParPartenaire();
 
   let snapApps = null;
   try {
@@ -182,10 +264,14 @@ async function chargerDossiersCombines() {
   snapAnciens.forEach((d) => {
     const legacy = d.data();
     const linked = mapApps.get(d.id);
+    const dossierRef = linked?.dossierRef || legacy.dossierRef || genererReferenceDossier(d.id);
+    const nom = legacy.nom || linked?.nom || "Sans nom";
+    const preuve = mapPreuves.get(String(dossierRef).toUpperCase()) || mapPreuves.get(normNom(nom)) || null;
+
     resultats.push({
       id: d.id,
-      dossierRef: linked?.dossierRef || legacy.dossierRef || genererReferenceDossier(d.id),
-      nom: legacy.nom || linked?.nom || "Sans nom",
+      dossierRef,
+      nom,
       telephone: legacy.telephone || "",
       email: legacy.email || "",
       type: legacy.type || "",
@@ -194,6 +280,7 @@ async function chargerDossiersCombines() {
       statut: linked?.statut || "a_examiner",
       observation: linked?.observation || "",
       partnerUid: linked?.partnerUid || "",
+      preuveRecente: preuve,
       investissement: linked?.investissement || {
         capitalEngage: 0,
         montantRecu: 0,
@@ -241,6 +328,223 @@ function rendreKpis(dossiers) {
   `;
 }
 
+async function sauvegarderDossierEtDeclencher(carte, initial, fb, options = {}) {
+  const statut = options.forcerActif ? "actif" : carte.querySelector(".champ-statut").value;
+  const partnerUid = carte.querySelector(".champ-uid").value.trim();
+  const montantPreuve = nettoyerMontant(initial.preuveRecente?.montantFcfa);
+  const capitalEngageInput = nettoyerMontant(carte.querySelector(".champ-capital").value);
+  const recuInput = nettoyerMontant(carte.querySelector(".champ-recu").value);
+
+  const montantRecu = options.preuve ? (montantPreuve || recuInput) : recuInput;
+  const capitalEngage = capitalEngageInput || montantRecu;
+  const beneficeNetValide = nettoyerMontant(carte.querySelector(".champ-benefice").value);
+  const dateConfirmationBenefice = carte.querySelector(".champ-date-j90").value || new Date().toISOString().slice(0, 10);
+  const paye = nettoyerMontant(carte.querySelector(".champ-paye").value);
+  const depotConfirme = Boolean(options.preuve) || Boolean(carte.querySelector(".champ-depot-ok")?.checked) || montantRecu > 0;
+  const beneficeVerse = Boolean(carte.querySelector(".champ-benef-verse")?.checked);
+  const capitalRestitue = Boolean(carte.querySelector(".champ-capital-restitue")?.checked);
+  const beneficeConfirme = beneficeNetValide > 0;
+  const echeanceJ90 = beneficeConfirme ? ajouterJoursISO(dateConfirmationBenefice, 90) : "";
+  const echeanceJ365 = depotConfirme ? ajouterJoursISO(dateConfirmationBenefice, 365) : "";
+  const observation = carte.querySelector(".champ-obs").value.trim();
+  const contratBrut = carte.querySelector(".champ-contrat").value.trim();
+
+  const part40 = Math.round(beneficeNetValide * 0.4);
+  const part60 = Math.round(beneficeNetValide * 0.6);
+  const resteAPayer = Math.max(0, part40 - paye);
+
+  await setDoc(
+    doc(db, "partnerApplications", initial.id),
+    {
+      dossierRef: initial.dossierRef,
+      nom: initial.nom,
+      email: initial.email,
+      partnerUid,
+      statut,
+      observation,
+      investissement: {
+        capitalEngage,
+        montantRecu,
+        depotConfirme,
+        capitalRestitue,
+        affectation: initial.investissement.affectation || ""
+      },
+      finances: {
+        baseRepartition: "benefice_net_uniquement",
+        beneficeNetValide,
+        beneficeConfirme,
+        dateConfirmationBenefice,
+        beneficeVerse,
+        echeanceJ90,
+        echeanceJ365,
+        part40,
+        part60,
+        paye,
+        resteAPayer
+      },
+      contrat: {
+        resume: contratBrut || "v1.0 | en_preparation",
+        dateMiseAJour: serverTimestamp()
+      },
+      dateMiseAJour: serverTimestamp()
+    },
+    { merge: true }
+  );
+
+  await setDoc(
+    doc(db, "partnerPublicStatus", initial.id),
+    {
+      dossierRef: initial.dossierRef,
+      nom: initial.nom,
+      emailLower: (initial.email || "").trim().toLowerCase(),
+      statut,
+      depotConfirme,
+      capitalEngage,
+      capitalRecu: montantRecu,
+      capitalRestitue,
+      dateActivation: dateConfirmationBenefice,
+      beneficeNetValide,
+      beneficeConfirme,
+      dateConfirmationBenefice,
+      beneficeVerse,
+      echeanceJ90,
+      echeanceJ365,
+      observation,
+      contratResume: contratBrut || "v1.0 | en_preparation",
+      repartitionResume: "40 % / 60 % sur bénéfice net validé (hors capital)",
+      dateMiseAJour: serverTimestamp()
+    },
+    { merge: true }
+  );
+
+  if (partnerUid) {
+    await setDoc(
+      doc(db, "partnerAccounts", partnerUid),
+      {
+        applicationId: initial.id,
+        dossierRef: initial.dossierRef,
+        actif: statut === "actif" || depotConfirme,
+        dateMiseAJour: serverTimestamp()
+      },
+      { merge: true }
+    );
+  }
+
+  if (options.preuve?.id) {
+    await updateDoc(doc(db, "partnerProofs", options.preuve.id), {
+      confirmeAdmin: true,
+      statut: "Dépôt confirmé par REDMAS",
+      dateConfirmationISO: dateConfirmationBenefice,
+      echeanceJ90,
+      echeanceJ365
+    }).catch(() => {});
+  }
+
+  synchroniserLocalStoragePartenaire(initial, {
+    statut,
+    depotConfirme,
+    capitalEngage,
+    montantRecu,
+    capitalRestitue,
+    beneficeNetValide,
+    beneficeConfirme,
+    dateConfirmationBenefice,
+    beneficeVerse
+  });
+
+  if (typeof window.redmasAdminConfirmPartner === "function") {
+    window.redmasAdminConfirmPartner({
+      codeMatricule: initial.dossierRef,
+      montantDepose: montantRecu,
+      capitalEngage,
+      beneficeJ90: beneficeNetValide,
+      dateConfirmationISO: dateConfirmationBenefice,
+      echeanceJ365ISO: echeanceJ365,
+      beneficeVerse,
+      capitalRestitue
+    });
+  }
+
+  await enregistrerNotification(
+    initial.id,
+    partnerUid,
+    depotConfirme ? "depot_confirme" : `statut_${statut}`,
+    `Mise à jour dossier ${initial.dossierRef} : ${LABELS_STATUTS[statut] || statut}${depotConfirme ? ` • Dépôt confirmé (${montantRecu.toLocaleString("fr-FR")} FCFA)` : ""}${beneficeConfirme ? ` • Décompte J+90 activé (${echeanceJ90})` : ""}${echeanceJ365 ? ` • 1 an (${echeanceJ365})` : ""}. ${observation}`
+  );
+
+  await journaliserAudit(auth.currentUser?.uid, "update_partner_application", initial.id, {
+    ancienStatut: initial.statut,
+    nouveauStatut: statut,
+    depotConfirme,
+    capitalEngage,
+    montantRecu,
+    capitalRestitue,
+    beneficeNetValide,
+    dateConfirmationBenefice,
+    beneficeVerse,
+    paye,
+    preuveId: options.preuve?.id || null
+  });
+
+  initial.statut = statut;
+  initial.observation = observation;
+  initial.partnerUid = partnerUid;
+  initial.investissement = { ...initial.investissement, capitalEngage, montantRecu, depotConfirme, capitalRestitue };
+  initial.finances = { ...initial.finances, beneficeNetValide, beneficeConfirme, dateConfirmationBenefice, beneficeVerse, echeanceJ90, echeanceJ365, part40, part60, paye, resteAPayer };
+  initial.contrat = { ...initial.contrat, resume: contratBrut || "v1.0 | en_preparation" };
+  if (options.preuve) {
+    initial.preuveRecente = { ...options.preuve, confirmeAdmin: true, statut: "Dépôt confirmé par REDMAS" };
+  }
+
+  if (fb) {
+    fb.style.color = "#15803d";
+    fb.textContent = `Confirmé & synchronisé • Départs J+90 (${echeanceJ90 || "—"}) & 1 an (${echeanceJ365 || "—"}) déclenchés.`;
+  }
+}
+
+function rendreComptes(comptes) {
+  const box = document.getElementById("listeComptesPartenairesV1");
+  if (!box) return;
+
+  if (!comptes.length) {
+    box.innerHTML = `<p style="color:#64748b;font-size:13px;">Aucun compte partenaire trouvé dans <code>partnerAccounts</code>.</p>`;
+    return;
+  }
+
+  box.innerHTML = comptes
+    .map((c) => `
+      <div data-compte-id="${c.id}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:13px;">
+        <div>
+          <strong>UID / Compte :</strong> <code>${c.id}</code>
+          • Réf. : <code>${c.dossierRef || "—"}</code>
+          • État : <strong>${c.actif ? "Actif" : "Inactif"}</strong>
+        </div>
+        <button type="button" class="btn-supprimer-compte" style="padding:6px 11px;border:none;border-radius:7px;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;font-size:12px;">
+          Supprimer le compte
+        </button>
+      </div>
+    `)
+    .join("");
+
+  box.querySelectorAll("[data-compte-id]").forEach((row) => {
+    const compteId = row.getAttribute("data-compte-id");
+    const compte = comptes.find((x) => x.id === compteId);
+    row.querySelector(".btn-supprimer-compte")?.addEventListener("click", async () => {
+      if (!window.confirm(`Supprimer définitivement le compte partenaire ${compteId} ?`)) return;
+      try {
+        await deleteDoc(doc(db, "partnerAccounts", compteId));
+        nettoyerLocalStorageParNom("", compte?.dossierRef || "");
+        await journaliserAudit(auth.currentUser?.uid, "delete_partner_account", compteId, {
+          dossierRef: compte?.dossierRef || ""
+        });
+        await rafraichirAdmin(true);
+      } catch (err) {
+        setEtatAdmin(`Erreur suppression compte : ${err?.code || err?.message || String(err)}`, true);
+      }
+    });
+  });
+}
+
 function rendreListe(dossiers, filtreTexte = "") {
   const liste = document.getElementById("listePartenairesV1");
   if (!liste) return;
@@ -265,6 +569,8 @@ function rendreListe(dossiers, filtreTexte = "") {
     .map((d) => {
       const depotOk = Boolean(d.investissement?.depotConfirme) || Number(d.investissement?.montantRecu || 0) > 0;
       const dateJ90Default = d.finances?.dateConfirmationBenefice || new Date().toISOString().slice(0, 10);
+      const pr = d.preuveRecente;
+
       return `
       <div data-dossier-id="${d.id}" style="border:1px solid ${depotOk ? "#10b981" : "#cbd5e1"};border-radius:12px;padding:14px;background:${depotOk ? "#f0fdf4" : "#f8fafc"};">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;">
@@ -276,6 +582,24 @@ function rendreListe(dossiers, filtreTexte = "") {
             ${depotOk ? "Dépôt confirmé • " : ""}${LABELS_STATUTS[d.statut] || d.statut}
           </span>
         </div>
+
+        ${pr ? `
+          <div style="margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px solid ${pr.confirmeAdmin ? "#86efac" : "#f59e0b"};background:${pr.confirmeAdmin ? "#ecfdf5" : "#fffbeb"};font-size:12.5px;color:#0f172a;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong>Dernière preuve reçue :</strong> ${pr.moyen || "—"} • <strong>${Number(pr.montantFcfa || 0).toLocaleString("fr-FR")} FCFA</strong>
+                • Réf. : <code>${pr.ref || "—"}</code> • Expéditeur : <strong>${pr.expediteur || "—"}</strong>
+                • <em>${pr.confirmeAdmin ? "Confirmée" : "En attente"}</em>
+              </div>
+              ${!pr.confirmeAdmin ? `
+                <button type="button" class="btn-confirmer-preuve" style="padding:6px 11px;border:none;border-radius:7px;background:#047857;color:#fff;font-weight:700;cursor:pointer;font-size:12px;">
+                  Confirmer cette preuve &amp; lancer J+90 / J+365
+                </button>
+              ` : ""}
+            </div>
+            ${pr.previewUrl ? `<img src="${pr.previewUrl}" alt="Preuve" style="margin-top:8px;max-width:200px;border-radius:8px;border:1px solid #cbd5e1;" />` : ""}
+          </div>
+        ` : ""}
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px;">
           <label style="font-size:12px;">Statut dossier
@@ -340,158 +664,34 @@ function rendreListe(dossiers, filtreTexte = "") {
     const initial = dossiers.find((x) => x.id === id);
     const fb = carte.querySelector(".feedback-ligne");
 
+    carte.querySelector(".btn-confirmer-preuve")?.addEventListener("click", async () => {
+      try {
+        const montantPreuve = nettoyerMontant(initial.preuveRecente?.montantFcfa);
+        if (montantPreuve > 0) {
+          carte.querySelector(".champ-recu").value = String(montantPreuve);
+          if (!nettoyerMontant(carte.querySelector(".champ-capital").value)) {
+            carte.querySelector(".champ-capital").value = String(montantPreuve);
+          }
+        }
+        carte.querySelector(".champ-depot-ok").checked = true;
+        carte.querySelector(".champ-statut").value = "actif";
+
+        await sauvegarderDossierEtDeclencher(carte, initial, fb, {
+          preuve: initial.preuveRecente,
+          forcerActif: true
+        });
+        await rafraichirAdmin(true);
+      } catch (err) {
+        if (fb) {
+          fb.style.color = "#991b1b";
+          fb.textContent = `Erreur confirmation preuve : ${err?.code || err?.message || String(err)}`;
+        }
+      }
+    });
+
     carte.querySelector(".btn-save-dossier")?.addEventListener("click", async () => {
       try {
-        const statut = carte.querySelector(".champ-statut").value;
-        const partnerUid = carte.querySelector(".champ-uid").value.trim();
-        const capitalEngage = nettoyerMontant(carte.querySelector(".champ-capital").value);
-        const montantRecu = nettoyerMontant(carte.querySelector(".champ-recu").value);
-        const beneficeNetValide = nettoyerMontant(carte.querySelector(".champ-benefice").value);
-        const dateConfirmationBenefice = carte.querySelector(".champ-date-j90").value || new Date().toISOString().slice(0, 10);
-        const paye = nettoyerMontant(carte.querySelector(".champ-paye").value);
-        const depotConfirme = Boolean(carte.querySelector(".champ-depot-ok")?.checked) || montantRecu > 0;
-        const beneficeVerse = Boolean(carte.querySelector(".champ-benef-verse")?.checked);
-        const capitalRestitue = Boolean(carte.querySelector(".champ-capital-restitue")?.checked);
-        const beneficeConfirme = beneficeNetValide > 0;
-        const echeanceJ90 = beneficeConfirme ? ajouterJoursISO(dateConfirmationBenefice, 90) : "";
-        const echeanceJ365 = depotConfirme ? ajouterJoursISO(dateConfirmationBenefice, 365) : "";
-        const observation = carte.querySelector(".champ-obs").value.trim();
-        const contratBrut = carte.querySelector(".champ-contrat").value.trim();
-
-        const part40 = Math.round(beneficeNetValide * 0.4);
-        const part60 = Math.round(beneficeNetValide * 0.6);
-        const resteAPayer = Math.max(0, part40 - paye);
-
-        await setDoc(
-          doc(db, "partnerApplications", id),
-          {
-            dossierRef: initial.dossierRef,
-            nom: initial.nom,
-            email: initial.email,
-            partnerUid,
-            statut,
-            observation,
-            investissement: {
-              capitalEngage,
-              montantRecu,
-              depotConfirme,
-              capitalRestitue,
-              affectation: initial.investissement.affectation || ""
-            },
-            finances: {
-              baseRepartition: "benefice_net_uniquement",
-              beneficeNetValide,
-              beneficeConfirme,
-              dateConfirmationBenefice,
-              beneficeVerse,
-              echeanceJ90,
-              echeanceJ365,
-              part40,
-              part60,
-              paye,
-              resteAPayer
-            },
-            contrat: {
-              resume: contratBrut || "v1.0 | en_preparation",
-              dateMiseAJour: serverTimestamp()
-            },
-            dateMiseAJour: serverTimestamp()
-          },
-          { merge: true }
-        );
-
-        await setDoc(
-          doc(db, "partnerPublicStatus", id),
-          {
-            dossierRef: initial.dossierRef,
-            nom: initial.nom,
-            emailLower: (initial.email || "").trim().toLowerCase(),
-            statut,
-            depotConfirme,
-            capitalEngage,
-            capitalRecu: montantRecu,
-            capitalRestitue,
-            dateActivation: dateConfirmationBenefice,
-            beneficeNetValide,
-            beneficeConfirme,
-            dateConfirmationBenefice,
-            beneficeVerse,
-            echeanceJ90,
-            echeanceJ365,
-            observation,
-            contratResume: contratBrut || "v1.0 | en_preparation",
-            repartitionResume: "40 % / 60 % sur bénéfice net validé (hors capital)",
-            dateMiseAJour: serverTimestamp()
-          },
-          { merge: true }
-        );
-
-        if (partnerUid) {
-          await setDoc(
-            doc(db, "partnerAccounts", partnerUid),
-            {
-              applicationId: id,
-              dossierRef: initial.dossierRef,
-              actif: statut === "actif" || depotConfirme,
-              dateMiseAJour: serverTimestamp()
-            },
-            { merge: true }
-          );
-        }
-
-        synchroniserLocalStoragePartenaire(initial, {
-          statut,
-          depotConfirme,
-          capitalEngage,
-          montantRecu,
-          capitalRestitue,
-          beneficeNetValide,
-          beneficeConfirme,
-          dateConfirmationBenefice,
-          beneficeVerse
-        });
-
-        if (typeof window.redmasAdminConfirmPartner === "function") {
-          window.redmasAdminConfirmPartner({
-            codeMatricule: initial.dossierRef,
-            montantDepose: montantRecu,
-            capitalEngage,
-            beneficeJ90: beneficeNetValide,
-            dateConfirmationISO: dateConfirmationBenefice,
-            echeanceJ365ISO: echeanceJ365,
-            beneficeVerse,
-            capitalRestitue
-          });
-        }
-
-        await enregistrerNotification(
-          id,
-          partnerUid,
-          depotConfirme ? "depot_confirme" : `statut_${statut}`,
-          `Mise à jour dossier ${initial.dossierRef} : ${LABELS_STATUTS[statut] || statut}${depotConfirme ? ` • Dépôt confirmé (${montantRecu.toLocaleString("fr-FR")} FCFA)` : ""}${beneficeConfirme ? ` • Décompte J+90 activé (${echeanceJ90})` : ""}${echeanceJ365 ? ` • 1 an (${echeanceJ365})` : ""}. ${observation}`
-        );
-
-        await journaliserAudit(auth.currentUser?.uid, "update_partner_application", id, {
-          ancienStatut: initial.statut,
-          nouveauStatut: statut,
-          depotConfirme,
-          capitalEngage,
-          montantRecu,
-          capitalRestitue,
-          beneficeNetValide,
-          dateConfirmationBenefice,
-          beneficeVerse,
-          paye
-        });
-
-        initial.statut = statut;
-        initial.observation = observation;
-        initial.partnerUid = partnerUid;
-        initial.investissement = { ...initial.investissement, capitalEngage, montantRecu, depotConfirme, capitalRestitue };
-        initial.finances = { ...initial.finances, beneficeNetValide, beneficeConfirme, dateConfirmationBenefice, beneficeVerse, echeanceJ90, echeanceJ365, part40, part60, paye, resteAPayer };
-        initial.contrat = { ...initial.contrat, resume: contratBrut || "v1.0 | en_preparation" };
-
-        if (fb) fb.textContent = "Dossier enregistré, dépôt/décomptes J+90 & 1 an synchronisés, notification ajoutée et audit journalisé.";
+        await sauvegarderDossierEtDeclencher(carte, initial, fb, {});
       } catch (err) {
         if (fb) {
           fb.style.color = "#991b1b";
@@ -534,12 +734,16 @@ async function rafraichirAdmin(forcerRecharge = true) {
   try {
     if (forcerRecharge || cacheDossiers.length === 0) {
       setEtatAdmin("Chargement des dossiers partenaires...");
-      cacheDossiers = await chargerDossiersCombines();
+      [cacheDossiers, cacheComptes] = await Promise.all([
+        chargerDossiersCombines(),
+        chargerComptesPartenaires()
+      ]);
     }
     const filtre = document.getElementById("filtrePartenaireRef")?.value || "";
     rendreKpis(cacheDossiers);
     rendreListe(cacheDossiers, filtre);
-    setEtatAdmin(`${cacheDossiers.length} dossier(s) chargé(s).`);
+    rendreComptes(cacheComptes);
+    setEtatAdmin(`${cacheDossiers.length} dossier(s) • ${cacheComptes.length} compte(s) chargé(s).`);
   } catch (err) {
     setEtatAdmin(`Accès refusé ou erreur : ${err?.code || err?.message || String(err)}`, true);
   }
