@@ -36,6 +36,8 @@ const LABELS_STATUTS = {
   suspendu_cloture: "Suspendu / clôturé"
 };
 
+const LOCAL_DOS_PREFIX = "redmas_partner_dos_v4_";
+
 let cacheDossiers = [];
 
 function genererReferenceDossier(id = "") {
@@ -47,6 +49,45 @@ function genererReferenceDossier(id = "") {
 function nettoyerMontant(val) {
   const n = Number(String(val ?? "").replace(/\s+/g, "").replace(",", "."));
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
+}
+
+function ajouterJoursISO(dateISO, jours) {
+  if (!dateISO) return "";
+  const dt = new Date(`${dateISO}T00:00:00`);
+  if (Number.isNaN(dt.getTime())) return "";
+  dt.setDate(dt.getDate() + jours);
+  return dt.toISOString().slice(0, 10);
+}
+
+function synchroniserLocalStoragePartenaire(dossier, payload) {
+  try {
+    const codeCible = String(dossier.dossierRef || "").trim().toUpperCase();
+    const nomCible = String(dossier.nom || "").trim().toLowerCase();
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(LOCAL_DOS_PREFIX)) continue;
+      const cur = JSON.parse(localStorage.getItem(k) || "null");
+      if (!cur) continue;
+
+      const matchCode = codeCible && String(cur.matriculeDebloque || "").trim().toUpperCase() === codeCible;
+      const matchNom = nomCible && String(cur.candidat || "").trim().toLowerCase() === nomCible;
+      if (!matchCode && !matchNom) continue;
+
+      cur.depotConfirme = payload.depotConfirme;
+      cur.capitalRecu = payload.montantRecu;
+      cur.preuveStatut = payload.depotConfirme ? "Dépôt réussi" : cur.preuveStatut;
+      cur.statutActuel = payload.statut === "actif" ? "Dépôt confirmé — Contrat actif" : (LABELS_STATUTS[payload.statut] || cur.statutActuel);
+      cur.beneficeValide = payload.beneficeNetValide;
+      cur.beneficeConfirme = payload.beneficeConfirme;
+      cur.dateConfirmationBenefice = payload.dateConfirmationBenefice;
+      cur.beneficeVerse = payload.beneficeVerse;
+      if (Array.isArray(cur.historique) && cur.historique.length && payload.depotConfirme) {
+        cur.historique[0].statut = "Dépôt réussi (confirmé REDMAS)";
+      }
+      localStorage.setItem(k, JSON.stringify(cur));
+    }
+  } catch (_) {}
 }
 
 function setEtatAdmin(message, estErreur = false) {
@@ -75,7 +116,7 @@ function creerSectionAdmin() {
       <div>
         <h2 style="margin:0;color:#0f294a;font-size:19px;">REDMAS Partenaires V1 — Instruction, contrats &amp; redevance</h2>
         <p style="margin:4px 0 0;color:#64748b;font-size:13px;">
-          Lit les candidatures existantes (<code>partenaires</code>) et synchronise les dossiers, notifications et audits sans toucher à vos écrans actuels.
+          Lit les candidatures existantes (<code>partenaires</code>) et synchronise les dossiers, confirmations de dépôt, décompte J+90, notifications et audits.
         </p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -152,10 +193,15 @@ async function chargerDossiersCombines() {
       investissement: linked?.investissement || {
         capitalEngage: 0,
         montantRecu: 0,
+        depotConfirme: false,
         affectation: ""
       },
       finances: linked?.finances || {
         beneficeNetValide: 0,
+        beneficeConfirme: false,
+        dateConfirmationBenefice: "",
+        beneficeVerse: false,
+        echeanceJ90: "",
         part40: 0,
         part60: 0,
         paye: 0,
@@ -210,57 +256,73 @@ function rendreListe(dossiers, filtreTexte = "") {
   }
 
   liste.innerHTML = filtres
-    .map(
-      (d) => `
-      <div data-dossier-id="${d.id}" style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc;">
+    .map((d) => {
+      const depotOk = Boolean(d.investissement?.depotConfirme) || Number(d.investissement?.montantRecu || 0) > 0;
+      const dateJ90Default = d.finances?.dateConfirmationBenefice || new Date().toISOString().slice(0, 10);
+      return `
+      <div data-dossier-id="${d.id}" style="border:1px solid ${depotOk ? "#10b981" : "#cbd5e1"};border-radius:12px;padding:14px;background:${depotOk ? "#f0fdf4" : "#f8fafc"};">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;">
           <div>
             <strong>${d.nom}</strong> — <code>${d.dossierRef}</code><br/>
             <span style="font-size:13px;color:#475569;">${d.type || "Partenariat"} • Durée : ${d.duree} • Tél : ${d.telephone || "—"}</span>
           </div>
-          <span style="background:#0f294a;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;align-self:flex-start;">
-            ${LABELS_STATUTS[d.statut] || d.statut}
+          <span style="background:${depotOk ? "#047857" : "#0f294a"};color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;align-self:flex-start;">
+            ${depotOk ? "Dépôt confirmé • " : ""}${LABELS_STATUTS[d.statut] || d.statut}
           </span>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px;">
           <label style="font-size:12px;">Statut dossier
-            <select class="champ-statut" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;">
+            <select class="champ-statut" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;">
               ${STATUTS_DOSSIER.map(
                 (st) => `<option value="${st}" ${st === d.statut ? "selected" : ""}>${LABELS_STATUTS[st]}</option>`
               ).join("")}
             </select>
           </label>
           <label style="font-size:12px;">UID compte lié (optionnel)
-            <input class="champ-uid" type="text" value="${d.partnerUid}" placeholder="Firebase Auth UID" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input class="champ-uid" type="text" value="${d.partnerUid}" placeholder="Firebase Auth UID" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
           </label>
           <label style="font-size:12px;">Capital engagé (FCFA)
-            <input class="champ-capital" type="number" value="${d.investissement.capitalEngage}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input class="champ-capital" type="number" value="${d.investissement.capitalEngage}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
           </label>
-          <label style="font-size:12px;">Montant reçu (FCFA)
-            <input class="champ-recu" type="number" value="${d.investissement.montantRecu}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+          <label style="font-size:12px;">Montant reçu / dépôt (FCFA)
+            <input class="champ-recu" type="number" value="${d.investissement.montantRecu}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
           </label>
-          <label style="font-size:12px;">Bénéfice net validé (FCFA)
-            <input class="champ-benefice" type="number" value="${d.finances.beneficeNetValide}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+          <label style="font-size:12px;">Bénéfice net validé J+90 (FCFA)
+            <input class="champ-benefice" type="number" value="${d.finances.beneficeNetValide}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
+          </label>
+          <label style="font-size:12px;">Départ décompte J+90
+            <input class="champ-date-j90" type="date" value="${dateJ90Default}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
           </label>
           <label style="font-size:12px;">Déjà payé (FCFA)
-            <input class="champ-paye" type="number" value="${d.finances.paye}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input class="champ-paye" type="number" value="${d.finances.paye}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
+          </label>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:12.5px;color:#0f294a;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" class="champ-depot-ok" ${depotOk ? "checked" : ""} />
+            Confirmer dépôt (capital en vert)
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" class="champ-benef-verse" ${d.finances?.beneficeVerse ? "checked" : ""} />
+            Bénéfice J+90 déjà versé
           </label>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <input class="champ-obs" type="text" value="${d.observation}" placeholder="Observation / motif de décision" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;" />
-          <input class="champ-contrat" type="text" value="${d.contrat.resume || `${d.contrat.version || "v1.0"} | ${d.contrat.statut || "non_depose"}`}" placeholder="Contrat (ex: v1.0 | signé)" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;" />
+          <input class="champ-obs" type="text" value="${d.observation}" placeholder="Observation / motif de décision" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
+          <input class="champ-contrat" type="text" value="${d.contrat.resume || `${d.contrat.version || "v1.0"} | ${d.contrat.statut || "non_depose"}`}" placeholder="Contrat (ex: v1.0 | signé)" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;" />
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn-save-dossier" style="padding:7px 12px;border:none;border-radius:7px;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Enregistrer &amp; auditer</button>
+          <button type="button" class="btn-save-dossier" style="padding:7px 12px;border:none;border-radius:7px;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Enregistrer, confirmer &amp; auditer</button>
           <button type="button" class="btn-relance-notif" style="padding:7px 12px;border:1px solid #0f294a;border-radius:7px;background:#fff;color:#0f294a;font-weight:600;cursor:pointer;">Notifier / Relancer</button>
         </div>
         <div class="feedback-ligne" style="margin-top:6px;font-size:12.5px;color:#15803d;"></div>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 
   liste.querySelectorAll("[data-dossier-id]").forEach((carte) => {
@@ -275,7 +337,12 @@ function rendreListe(dossiers, filtreTexte = "") {
         const capitalEngage = nettoyerMontant(carte.querySelector(".champ-capital").value);
         const montantRecu = nettoyerMontant(carte.querySelector(".champ-recu").value);
         const beneficeNetValide = nettoyerMontant(carte.querySelector(".champ-benefice").value);
+        const dateConfirmationBenefice = carte.querySelector(".champ-date-j90").value || new Date().toISOString().slice(0, 10);
         const paye = nettoyerMontant(carte.querySelector(".champ-paye").value);
+        const depotConfirme = Boolean(carte.querySelector(".champ-depot-ok")?.checked) || montantRecu > 0;
+        const beneficeVerse = Boolean(carte.querySelector(".champ-benef-verse")?.checked);
+        const beneficeConfirme = beneficeNetValide > 0;
+        const echeanceJ90 = beneficeConfirme ? ajouterJoursISO(dateConfirmationBenefice, 90) : "";
         const observation = carte.querySelector(".champ-obs").value.trim();
         const contratBrut = carte.querySelector(".champ-contrat").value.trim();
 
@@ -295,11 +362,16 @@ function rendreListe(dossiers, filtreTexte = "") {
             investissement: {
               capitalEngage,
               montantRecu,
+              depotConfirme,
               affectation: initial.investissement.affectation || ""
             },
             finances: {
               baseRepartition: "benefice_net_uniquement",
               beneficeNetValide,
+              beneficeConfirme,
+              dateConfirmationBenefice,
+              beneficeVerse,
+              echeanceJ90,
               part40,
               part60,
               paye,
@@ -313,6 +385,7 @@ function rendreListe(dossiers, filtreTexte = "") {
           },
           { merge: true }
         );
+
         await setDoc(
           doc(db, "partnerPublicStatus", id),
           {
@@ -320,6 +393,13 @@ function rendreListe(dossiers, filtreTexte = "") {
             nom: initial.nom,
             emailLower: (initial.email || "").trim().toLowerCase(),
             statut,
+            depotConfirme,
+            capitalRecu: montantRecu,
+            beneficeNetValide,
+            beneficeConfirme,
+            dateConfirmationBenefice,
+            beneficeVerse,
+            echeanceJ90,
             observation,
             contratResume: contratBrut || "v1.0 | en_preparation",
             repartitionResume: "40 % / 60 % sur bénéfice net validé (hors capital)",
@@ -334,28 +414,49 @@ function rendreListe(dossiers, filtreTexte = "") {
             {
               applicationId: id,
               dossierRef: initial.dossierRef,
-              actif: statut === "actif",
+              actif: statut === "actif" || depotConfirme,
               dateMiseAJour: serverTimestamp()
             },
             { merge: true }
           );
         }
 
+        synchroniserLocalStoragePartenaire(initial, {
+          statut,
+          depotConfirme,
+          montantRecu,
+          beneficeNetValide,
+          beneficeConfirme,
+          dateConfirmationBenefice,
+          beneficeVerse
+        });
+
         await enregistrerNotification(
           id,
           partnerUid,
-          `statut_${statut}`,
-          `Mise à jour dossier ${initial.dossierRef} : ${LABELS_STATUTS[statut] || statut}. ${observation}`
+          depotConfirme ? "depot_confirme" : `statut_${statut}`,
+          `Mise à jour dossier ${initial.dossierRef} : ${LABELS_STATUTS[statut] || statut}${depotConfirme ? ` • Dépôt confirmé (${montantRecu.toLocaleString("fr-FR")} FCFA)` : ""}${beneficeConfirme ? ` • Décompte J+90 activé (${echeanceJ90})` : ""}. ${observation}`
         );
 
         await journaliserAudit(auth.currentUser?.uid, "update_partner_application", id, {
           ancienStatut: initial.statut,
           nouveauStatut: statut,
+          depotConfirme,
+          montantRecu,
           beneficeNetValide,
+          dateConfirmationBenefice,
+          beneficeVerse,
           paye
         });
 
-        if (fb) fb.textContent = "Dossier enregistré, notification ajoutée et audit journalisé.";
+        initial.statut = statut;
+        initial.observation = observation;
+        initial.partnerUid = partnerUid;
+        initial.investissement = { ...initial.investissement, capitalEngage, montantRecu, depotConfirme };
+        initial.finances = { ...initial.finances, beneficeNetValide, beneficeConfirme, dateConfirmationBenefice, beneficeVerse, echeanceJ90, part40, part60, paye, resteAPayer };
+        initial.contrat = { ...initial.contrat, resume: contratBrut || "v1.0 | en_preparation" };
+
+        if (fb) fb.textContent = "Dossier enregistré, dépôt/décompte J+90 synchronisés, notification ajoutée et audit journalisé.";
       } catch (err) {
         if (fb) {
           fb.style.color = "#991b1b";
@@ -424,4 +525,3 @@ document.addEventListener("DOMContentLoaded", () => {
     rafraichirAdmin(true);
   });
 });
-
