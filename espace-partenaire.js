@@ -222,6 +222,14 @@
       const secs = totalSec % 60;
       el.textContent = `Décompte : ${jours}j ${String(heures).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
     }
+    const target365 = startMs + 365 * 24 * 60 * 60 * 1000;
+    const el365 = host.querySelector("#rmCountdown365");
+    if (el365) {
+      const diff365 = target365 - Date.now();
+      el365.textContent = diff365 <= 0
+        ? (d.capitalRestitue ? "Capital restitué (J+365)" : "Échéance 1 an atteinte")
+        : `Décompte 1 an : ${Math.floor(diff365 / 86400000)}j`;
+    }
 
     tick();
     countdownInterval = setInterval(tick, 1000);
@@ -513,6 +521,21 @@
               <a href="${escapeHTML(REDMAS_CONFIG.contacts.facebook)}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#1d4ed8;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Facebook</a>
               <a href="${escapeHTML(REDMAS_CONFIG.contacts.messenger)}" target="_blank" rel="noopener" style="padding:9px 13px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-size:12px;font-weight:600;">Messenger</a>
             </div>
+          <form id="rmPayoutForm" style="margin-bottom:14px;border:1px solid #0284c7;background:#f0f9ff;border-radius:12px;padding:14px;display:grid;gap:10px;">
+          <div style="font-size:14px;font-weight:700;color:#0f294a;">Mon moyen de paiement pour recevoir mes virements (J+90 et 1 an)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+            <select id="rmPayoutMethod" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+              <option value="mobile_money" ${d.payoutMethod === "mobile_money" ? "selected" : ""}>Mobile Money</option>
+              <option value="virement_bancaire" ${d.payoutMethod === "virement_bancaire" ? "selected" : ""}>Virement bancaire (RIB)</option>
+              <option value="usdt_bep20" ${d.payoutMethod === "usdt_bep20" ? "selected" : ""}>USDT BEP20</option>
+              <option value="usdt_tron" ${d.payoutMethod === "usdt_tron" ? "selected" : ""}>USDT TRON</option>
+            </select>
+            <input id="rmPayoutTitulaire" type="text" required value="${escapeHTML(d.payoutTitulaire || d.candidat)}" placeholder="Titulaire" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+            <input id="rmPayoutDetails" type="text" required value="${escapeHTML(d.payoutDetails)}" placeholder="Numéro / RIB / Adresse wallet" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;">
+          </div>
+          <button type="submit" style="padding:9px 14px;border:0;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;font-size:12px;width:fit-content;">Enregistrer mon moyen de réception</button>
+        </form>
+
           </div>
         `}
 
@@ -537,6 +560,15 @@
     host.querySelector("#rmLogoutBtn")?.addEventListener("click", () => {
       setSession("");
       renderAuth(host, "login", "Vous êtes déconnecté.", false);
+    });
+    host.querySelector("#rmPayoutForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cur = getDossier(accountKey, acc.nomComplet.toUpperCase());
+      cur.payoutMethod = host.querySelector("#rmPayoutMethod").value;
+      cur.payoutTitulaire = host.querySelector("#rmPayoutTitulaire").value.trim();
+      cur.payoutDetails = host.querySelector("#rmPayoutDetails").value.trim();
+      saveDossier(cur);
+      renderDashboard(host, accountKey, "Moyen de réception enregistré pour J+90 et 1 an.");
     });
 
     host.querySelector("#rmUnlockForm")?.addEventListener("submit", (e) => {
