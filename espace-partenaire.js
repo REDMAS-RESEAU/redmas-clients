@@ -113,6 +113,10 @@
       referencePaiement: "",
       txHash: "",
       noteSignalement: "",
+      payoutMethod: "mobile_money",
+      payoutTitulaire: "",
+      payoutDetails: "",
+      capitalRestitue: false,
       historique: [],
       notifications: [
         { date: new Date().toISOString().slice(0, 10), texte: "Compte créé. Saisissez votre code matricule pour afficher les coordonnées de dépôt." }
