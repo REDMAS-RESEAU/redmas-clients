@@ -315,6 +315,9 @@
           return;
         }
         saveAccount({ key, nomComplet, password, createdAt: new Date().toISOString().slice(0, 10) });
+        if (typeof window.REDMAS_FIRESTORE_SAVE_ACCOUNT === "function") {
+          window.REDMAS_FIRESTORE_SAVE_ACCOUNT({ key, nomComplet, dossierRef: "" }).catch(() => {});
+        }
         const d = getDossier(key, nomComplet.toUpperCase());
         saveDossier(d);
         setSession(key);
@@ -335,7 +338,7 @@
     });
   }
 
-  function renderDashboard(host, accountKey, feedbackMsg = "", isError = false) {
+  function renderDashboard(host, accountKey, feedbackMsg = "", isError = false, remoteSyncDone = false) {
     let acc = null;
     try {
       const raw = localStorage.getItem(ACCOUNTS_PREFIX + accountKey);
@@ -535,6 +538,38 @@
     startCountdown(host, d);
     bindCopyButtons(host);
 
+    if (!remoteSyncDone && typeof window.REDMAS_FIRESTORE_GET_PARTNER_STATUS === "function") {
+      window.REDMAS_FIRESTORE_GET_PARTNER_STATUS(d.matriculeDebloque, d.candidat)
+        .then((remote) => {
+          if (!remote) return;
+          const changed =
+            Boolean(remote.depotConfirme) !== Boolean(d.depotConfirme) ||
+            Number(remote.capitalRecu || 0) !== Number(d.capitalRecu || 0) ||
+            Number(remote.beneficeNetValide || 0) !== Number(d.beneficeValide || 0) ||
+            String(remote.dateActivation || remote.dateConfirmationBenefice || "") !== String(d.dateActivation || "");
+
+          if (!changed) return;
+
+          d.depotConfirme = Boolean(remote.depotConfirme);
+          d.capitalRecu = Number(remote.capitalRecu || d.capitalRecu || 0);
+          if (Number(remote.capitalEngage || 0) > 0) d.capitalEngage = Number(remote.capitalEngage);
+          d.dateActivation = remote.dateActivation || remote.dateConfirmationBenefice || d.dateActivation;
+          d.dateConfirmationBenefice = remote.dateConfirmationBenefice || d.dateConfirmationBenefice;
+          d.echeanceJ365 = remote.echeanceJ365 || d.echeanceJ365;
+          d.beneficeValide = Number(remote.beneficeNetValide || d.beneficeValide || 0);
+          d.beneficeConfirme = Boolean(remote.beneficeConfirme);
+          d.beneficeVerse = Boolean(remote.beneficeVerse);
+          d.capitalRestitue = Boolean(remote.capitalRestitue);
+          if (d.depotConfirme) {
+            d.preuveStatut = "Dépôt réussi";
+            d.statutActuel = "Dépôt confirmé — Contrat actif";
+          }
+          saveDossier(d);
+          renderDashboard(host, accountKey, "Statut et décomptes synchronisés avec REDMAS.", false, true);
+        })
+        .catch(() => {});
+    }
+
     host.querySelector("#rmLogoutBtn")?.addEventListener("click", () => {
       setSession("");
       renderAuth(host, "login", "Vous êtes déconnecté.", false);
@@ -724,7 +759,7 @@
     saveDossier(cur);
     const host = document.getElementById("redmasPartnerRemoteSpace") || document.querySelector("main");
     if (host && getSession() === key) {
-      renderDashboard(host, key, "Dépôt, échéances J+90 / 1 an et bénéfice confirmés par REDMAS.");
+      renderDashboard(host, key, "Dépôt, échéances J+90 / 1 an et bénéfice confirmés par REDMAS.", false, true);
     }
     return true;
   };
