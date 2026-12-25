@@ -1,5 +1,5 @@
 (function () {
-  // === CONFIGURATION OFFICIELLE REDMAS (À REMPLACER PAR TES VRAIES COORDONNÉES) ===
+  // === CONFIGURATION OFFICIELLE REDMAS ===
   const REDMAS_CONFIG = {
     tauxUsdtFcfa: 615,
     // Optionnel : liste des codes/matricules autorisés (laisser vide [] pour accepter tout code saisi après validation manuelle)
@@ -7,11 +7,11 @@
     mobileMoney: {
       operateur: "CELTIS MoMo / Moov Money (Bénin)",
       numero: "+229 01 40 49 45 56",
-      titulaire: "REDMAS SOLUTION"
+      titulaire: "DJEGUEDE LAURENT"
     },
     banque: {
-      nomBanque: "Nom de la banque (ex. BOA / Ecobank / UBA)",
-      titulaire: "REDMAS SOLUTION",
+      nomBanque: "Banque REDMAS (UEMOA)",
+      titulaire: "DJEGUEDE LAURENT",
       rib: "BJ062 01816 111838739001 27"
     },
     crypto: {
@@ -30,6 +30,8 @@
   const ACCOUNTS_PREFIX = "redmas_partner_acc_v4_";
   const DOSSIER_PREFIX = "redmas_partner_dos_v4_";
   const SESSION_KEY = "redmas_partner_sess_v4";
+
+  let countdownInterval = null;
 
   function normNameKey(val) {
     return String(val || "")
@@ -88,14 +90,17 @@
     const def = {
       accountKey,
       candidat: fullName || "PARTENAIRE REDMAS",
-      matriculeDebloque: "", // Vide tant que le partenaire n'a pas saisi son code/matricule
+      matriculeDebloque: "",
       statutActuel: "Compte actif — Code dépôt requis",
       modeGestion: "distance",
       dateDepot: new Date().toISOString().slice(0, 10),
       dateActivation: "",
+      beneficeConfirme: false,
+      dateConfirmationBenefice: "",
       dureeMois: 12,
       capitalEngage: 1000000,
       capitalRecu: 0,
+      depotConfirme: false,
       beneficeValide: 0,
       beneficeVerse: false,
       preuveStatut: "En attente de code & dépôt",
@@ -123,6 +128,23 @@
 
   function saveDossier(d) {
     try { localStorage.setItem(DOSSIER_PREFIX + d.accountKey, JSON.stringify(d)); } catch (_) {}
+  }
+
+  function findAccountKeyByCode(code) {
+    const target = normCode(code);
+    if (!target) return "";
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(DOSSIER_PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k) || "{}");
+          if (normCode(obj.matriculeDebloque) === target) {
+            return obj.accountKey || k.slice(DOSSIER_PREFIX.length);
+          }
+        } catch (_) {}
+      }
+    }
+    return "";
   }
 
   function getSession() {
@@ -162,8 +184,50 @@
     ].filter(Boolean).join("\n");
   }
 
-  // === VUE 1 : CRÉATION / CONNEXION SIMPLE (NOM & PRÉNOM + MOT DE PASSE) ===
+  function startCountdown(host, d) {
+    if (countdownInterval) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+    const el = host.querySelector("#rmCountdown90");
+    if (!el) return;
+
+    const baseDate = d.dateConfirmationBenefice || d.dateActivation;
+    if (!d.beneficeConfirme || !baseDate) {
+      el.textContent = "Décompte actif après confirmation admin";
+      return;
+    }
+
+    const startMs = new Date(baseDate + (baseDate.length === 10 ? "T00:00:00" : "")).getTime();
+    if (isNaN(startMs)) {
+      el.textContent = "Date de confirmation invalide";
+      return;
+    }
+    const targetMs = startMs + 90 * 24 * 60 * 60 * 1000;
+
+    function tick() {
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        el.textContent = d.beneficeVerse ? "Versé (J+90 atteint)" : "Échéance J+90 atteinte";
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const jours = Math.floor(totalSec / 86400);
+      const heures = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      el.textContent = `Décompte : ${jours}j ${String(heures).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+    }
+
+    tick();
+    countdownInterval = setInterval(tick, 1000);
+  }
+
   function renderAuth(host, activeTab = "register", msg = "", isError = false) {
+    if (countdownInterval) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
     host.innerHTML = `
       <section style="max-width:460px;margin:0 auto;border:1px solid #cbd5e1;border-radius:14px;padding:20px;background:#fff;font-family:system-ui,sans-serif;color:#0f172a;">
         <div style="font-size:12px;font-weight:700;color:#0f766e;text-transform:uppercase;">Espace Partenaire REDMAS</div>
@@ -246,7 +310,6 @@
     });
   }
 
-  // === VUE 2 : TABLEAU DE BORD PARTENAIRE (COORDONNÉES VERROUILLÉES SANS MATRICULE) ===
   function renderDashboard(host, accountKey, feedbackMsg = "", isError = false) {
     let acc = null;
     try {
@@ -262,8 +325,14 @@
 
     const d = getDossier(accountKey, acc.nomComplet.toUpperCase());
     const isUnlocked = Boolean(d.matriculeDebloque);
-    const dateJ90 = addDaysISO(d.dateActivation, 90);
-    const dateJ365 = addDaysISO(d.dateActivation, 365);
+    const baseCountdown = d.dateConfirmationBenefice || d.dateActivation;
+    const dateJ90 = addDaysISO(baseCountdown, 90);
+    const dateJ365 = addDaysISO(baseCountdown, 365);
+
+    const capitalIsConfirmed = Boolean(d.depotConfirme) || Number(d.capitalRecu) > 0;
+    const capitalCardBg = capitalIsConfirmed ? "#ecfdf5" : "#ffffff";
+    const capitalCardBorder = capitalIsConfirmed ? "#10b981" : "#e2e8f0";
+    const capitalTextColor = capitalIsConfirmed ? "#047857" : "#0f172a";
 
     const signalText = buildSignalText(d);
     const waUrl = `https://wa.me/${encodeURIComponent(REDMAS_CONFIG.contacts.whatsappDigits)}?text=${encodeURIComponent(signalText)}`;
@@ -325,7 +394,6 @@
 
         ${feedbackMsg ? `<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:${isError ? "#fef2f2" : "#ecfdf5"};border:1px solid ${isError ? "#fecaca" : "#a7f3d0"};color:${isError ? "#991b1b" : "#065f46"};font-size:13px;">${escapeHTML(feedbackMsg)}</div>` : ""}
 
-        <!-- Étape obligatoire : Code / Matricule avant affichage des coordonnées de dépôt -->
         <form id="rmUnlockForm" style="margin:12px 0;padding:14px;border-radius:12px;border:1px solid ${isUnlocked ? "#a7f3d0" : "#f59e0b"};background:${isUnlocked ? "#f0fdf4" : "#fffbeb"};display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
           <label style="flex:1;min-width:220px;font-size:12px;font-weight:700;color:#0f172a;">
             Code / Matricule partenaire (obligatoire pour afficher les comptes de dépôt)
@@ -340,12 +408,26 @@
           <strong>Règle contractuelle :</strong> Capital engagé sur <strong>12 mois</strong> (restitution J+365 : <strong>${dateJ365}</strong>).
           <strong>Bénéfices versés 1 seule fois à 3 mois (J+90 : ${dateJ90})</strong>, partage <strong>40 % / 60 %</strong> sur bénéfice net validé (hors capital).
         </p>
-  <!-- Cartes de suivi -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
-          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:12px;color:#64748b;">Capital engagé</div><div style="font-weight:700;">${fmtFCFA(d.capitalEngage)}</div></div>
-          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:12px;color:#64748b;">Capital reçu (validé)</div><div style="font-weight:700;color:#047857;">${fmtFCFA(d.capitalRecu)}</div></div>
-          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:12px;color:#64748b;">Bénéfice unique (J+90)</div><div style="font-weight:700;">${fmtFCFA(d.beneficeValide)}</div><div style="font-size:11px;color:#475569;">${d.beneficeVerse ? "Versé" : "En attente"}</div></div>
-          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;"><div style="font-size:12px;color:#64748b;">Preuve dépôt</div><div style="font-weight:700;color:#0f766e;">${escapeHTML(d.preuveStatut)}</div></div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;">
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;">
+            <div style="font-size:12px;color:#64748b;">Capital engagé</div>
+            <div style="font-weight:700;">${fmtFCFA(d.capitalEngage)}</div>
+          </div>
+          <div style="border:1px solid ${capitalCardBorder};background:${capitalCardBg};border-radius:10px;padding:10px;">
+            <div style="font-size:12px;color:${capitalIsConfirmed ? "#047857" : "#64748b"};font-weight:${capitalIsConfirmed ? "700" : "400"};">Capital reçu (validé)</div>
+            <div style="font-weight:800;color:${capitalTextColor};">${fmtFCFA(d.capitalRecu)}</div>
+            <div style="font-size:11px;color:${capitalTextColor};">${capitalIsConfirmed ? "Dépôt réussi" : "En attente"}</div>
+          </div>
+          <div style="border:1px solid ${d.beneficeConfirme ? "#0284c7" : "#e2e8f0"};background:${d.beneficeConfirme ? "#f0f9ff" : "#ffffff"};border-radius:10px;padding:10px;">
+            <div style="font-size:12px;color:#64748b;">Bénéfice unique (J+90)</div>
+            <div style="font-weight:700;color:#0f172a;">${fmtFCFA(d.beneficeValide)}</div>
+            <div id="rmCountdown90" style="font-size:11px;font-weight:700;color:#0369a1;margin-top:2px;">${d.beneficeConfirme ? "Calcul du décompte..." : "En attente"}</div>
+          </div>
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;">
+            <div style="font-size:12px;color:#64748b;">Preuve dépôt</div>
+            <div style="font-weight:700;color:${capitalIsConfirmed ? "#047857" : "#0f766e"};">${escapeHTML(d.preuveStatut)}</div>
+          </div>
         </div>
 
         ${!isUnlocked ? `
@@ -354,7 +436,6 @@
             Saisissez et validez votre code / matricule partenaire ci-dessus pour faire apparaître le Mobile Money, le virement bancaire, les adresses USDT (BEP20 & TRON) et le formulaire de preuve.
           </div>
         ` : `
-          <!-- Convertisseur automatique FCFA <-> USDT -->
           <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;background:#f8fafc;">
             <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Calculateur automatique FCFA ⇄ Crypto (1 USDT = ${REDMAS_CONFIG.tauxUsdtFcfa} FCFA)</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
@@ -370,7 +451,6 @@
             </div>
           </div>
 
-          <!-- Formulaire de dépôt + Preuves essentielles -->
           <form id="rmProofForm" style="display:grid;gap:10px;border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#ffffff;">
             <div style="font-size:14px;font-weight:700;">1. Coordonnées de dépôt & Preuves essentielles du virement</div>
 
@@ -420,7 +500,6 @@
             <button type="submit" style="padding:11px 14px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:700;cursor:pointer;">Envoyer et enregistrer la preuve de virement</button>
           </form>
 
-          <!-- Bloc 2 : Signaler que le virement est fait -->
           <div style="margin-top:14px;border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc;">
             <div style="font-size:14px;font-weight:700;margin-bottom:6px;">2. Signaler à REDMAS que le virement est fait</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -433,7 +512,6 @@
           </div>
         `}
 
-        <!-- Journal des preuves -->
         <div style="margin-top:14px;font-size:12px;color:#475569;">
           <strong>Journal des preuves de virement :</strong>
           ${d.historique.length
@@ -449,6 +527,7 @@
       </section>
     `;
 
+    startCountdown(host, d);
     bindCopyButtons(host);
 
     host.querySelector("#rmLogoutBtn")?.addEventListener("click", () => {
@@ -473,7 +552,7 @@
       const cur = getDossier(accountKey, acc.nomComplet.toUpperCase());
       cur.matriculeDebloque = code;
       cur.statutActuel = "Partenariat actif — Dépôts déverrouillés";
-      cur.preuveStatut = "En attente de dépôt";
+      cur.preuveStatut = cur.depotConfirme ? "Dépôt réussi" : "En attente de dépôt";
       saveDossier(cur);
       renderDashboard(host, accountKey, `Code ${code} validé. Les coordonnées de dépôt sont maintenant affichées.`);
     });
@@ -569,6 +648,32 @@
       }
     });
   }
+
+  // Pont admin pour confirmer dépôt (capital en vert) + bénéfice J+90 (décompte)
+  window.redmasAdminConfirmPartner = function ({ codeMatricule, montantDepose, beneficeJ90, dateConfirmationISO, beneficeVerse = false }) {
+    const key = findAccountKeyByCode(codeMatricule);
+    if (!key) return false;
+    const cur = getDossier(key);
+    cur.depotConfirme = true;
+    cur.capitalRecu = Number(montantDepose) || cur.capitalRecu;
+    cur.preuveStatut = "Dépôt réussi";
+    cur.statutActuel = "Dépôt confirmé — Contrat actif";
+    if (Number(beneficeJ90) > 0) {
+      cur.beneficeValide = Number(beneficeJ90);
+      cur.beneficeConfirme = true;
+      cur.dateConfirmationBenefice = dateConfirmationISO || new Date().toISOString().slice(0, 10);
+    }
+    cur.beneficeVerse = Boolean(beneficeVerse);
+    if (cur.historique.length) {
+      cur.historique[0].statut = "Dépôt réussi (confirmé REDMAS)";
+    }
+    saveDossier(cur);
+    const host = document.getElementById("redmasPartnerRemoteSpace") || document.querySelector("main");
+    if (host && getSession() === key) {
+      renderDashboard(host, key, "Dépôt et bénéfice J+90 confirmés par REDMAS.");
+    }
+    return true;
+  };
 
   function init() {
     const host = document.getElementById("redmasPartnerRemoteSpace") || document.querySelector("main");
