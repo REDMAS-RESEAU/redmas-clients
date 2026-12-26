@@ -511,7 +511,7 @@ function rendreComptes(comptes) {
     return;
   }
 
-    box.innerHTML = comptes
+  box.innerHTML = comptes
     .map(
       (c) => `
       <div data-compte-id="${c.id}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e5e7eb;">
@@ -567,12 +567,9 @@ function rendreComptes(comptes) {
           },
           { merge: true }
         );
-        if (typeof journaliserAudit === "function") {
-          await journaliserAudit(auth.currentUser?.uid, "reset_partner_password", {
-            compteId,
-            dossierRef: compte?.dossierRef || ""
-          });
-        }
+        await journaliserAudit(auth.currentUser?.uid, "reset_partner_password", compteId, {
+          dossierRef: compte?.dossierRef || ""
+        });
         window.alert(`Nouveau mot de passe enregistré : ${mdpFinal}\nTransmets-le au partenaire.`);
         await rafraichirAdmin(true);
       } catch (err) {
@@ -584,9 +581,8 @@ function rendreComptes(comptes) {
       if (!window.confirm(`Supprimer définitivement le compte partenaire ${compteId} ?`)) return;
       try {
         await deleteDoc(doc(db, "partnerAccounts", compteId));
-        nettoyerLocalStorageParNom("", compte?.dossierRef || "");
-        await journaliserAudit(auth.currentUser?.uid, "delete_partner_account", {
-          compteId,
+        nettoyerLocalStorageParNom(compte?.nomComplet || "", compte?.dossierRef || "");
+        await journaliserAudit(auth.currentUser?.uid, "delete_partner_account", compteId, {
           dossierRef: compte?.dossierRef || ""
         });
         await rafraichirAdmin(true);
@@ -596,7 +592,6 @@ function rendreComptes(comptes) {
     });
   });
 }
-
 
 function rendreListe(dossiers, filtreTexte = "") {
   const liste = document.getElementById("listePartenairesV1");
@@ -711,7 +706,6 @@ function rendreListe(dossiers, filtreTexte = "") {
     `;
     })
     .join("");
-
   liste.querySelectorAll("[data-dossier-id]").forEach((carte) => {
     const id = carte.getAttribute("data-dossier-id");
     const initial = dossiers.find((x) => x.id === id);
