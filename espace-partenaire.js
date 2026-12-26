@@ -555,6 +555,14 @@
       window.REDMAS_FIRESTORE_GET_PARTNER_STATUS(d.matriculeDebloque, d.candidat)
         .then((remote) => {
           if (!remote) return;
+                  const remoteVersion = remote.passwordVersion || remote.passwordUpdatedAt || "";
+        const localVersion = d.passwordVersion || d.passwordUpdatedAt || "";
+        if (remoteVersion && localVersion && String(remoteVersion) !== String(localVersion)) {
+          setSession("");
+          renderAuth(host, "login", "Mot de passe réinitialisé. Reconnectez-vous.", true);
+          return;
+        }
+        
           const changed =
             Boolean(remote.depotConfirme) !== Boolean(d.depotConfirme) ||
             Number(remote.capitalRecu || 0) !== Number(d.capitalRecu || 0) ||
