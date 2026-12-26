@@ -57,10 +57,13 @@ function nettoyerMontant(val) {
 
 function ajouterJoursISO(dateISO, jours) {
   if (!dateISO) return "";
-  const dt = new Date(`${dateISO}T00:00:00`);
-  if (Number.isNaN(dt.getTime())) return "";
-  dt.setDate(dt.getDate() + jours);
-  return dt.toISOString().slice(0, 10);
+  const parts = String(dateISO).slice(0, 10).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return "";
+  const dt = new Date(parts[0], parts[1] - 1, parts[2] + Number(jours || 0));
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const day = String(dt.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
 function normNom(val) {
