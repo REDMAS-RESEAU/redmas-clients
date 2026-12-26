@@ -298,7 +298,7 @@
       toggleBtn.textContent = hidden ? "🙈" : "👁️";
     });
 
-    host.querySelector("#rmAuthForm")?.addEventListener("submit", async (e) => { 
+    host.querySelector("#rmAuthForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const nomComplet = host.querySelector("#rmAuthName").value.trim().replace(/\s+/g, " ");
       const key = normNameKey(nomComplet);
@@ -314,7 +314,7 @@
           renderAuth(host, "login", "Ce nom possède déjà un compte. Connectez-vous.", true);
           return;
         }
-                saveAccount({ key, nomComplet, password, createdAt: new Date().toISOString().slice(0, 10) });
+        saveAccount({ key, nomComplet, password, createdAt: new Date().toISOString().slice(0, 10) });
         if (typeof window.REDMAS_FIRESTORE_SAVE_ACCOUNT === "function") {
           window.REDMAS_FIRESTORE_SAVE_ACCOUNT({ key, nomComplet, password, dossierRef: "" }).catch(() => {});
         }
@@ -346,6 +346,7 @@
         setSession(acc.key);
         renderDashboard(host, acc.key);
       }
+    });
   }
 
   function renderDashboard(host, accountKey, feedbackMsg = "", isError = false, remoteSyncDone = false) {
@@ -728,6 +729,7 @@
       }
     });
   }
+
   window.redmasAdminConfirmPartner = function ({
     codeMatricule,
     montantDepose,
