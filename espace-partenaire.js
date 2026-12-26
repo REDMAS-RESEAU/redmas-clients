@@ -60,14 +60,16 @@
     return (Number(n) || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USDT";
   }
 
-  function addDaysISO(isoDate, days) {
+    function addDaysISO(isoDate, days) {
     if (!isoDate) return "À définir après activation";
-    const d = new Date(isoDate + "T00:00:00");
-    if (isNaN(d.getTime())) return "À définir après activation";
-    d.setDate(d.getDate() + days);
-    return d.toISOString().slice(0, 10);
+    const parts = String(isoDate).slice(0, 10).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return "À définir après activation";
+    const d = new Date(parts[0], parts[1] - 1, parts[2] + Number(days || 0));
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
   }
-
   function getAccountByName(fullName) {
     const key = normNameKey(fullName);
     if (!key) return null;
