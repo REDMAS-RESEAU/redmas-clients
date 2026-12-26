@@ -511,30 +511,82 @@ function rendreComptes(comptes) {
     return;
   }
 
-  box.innerHTML = comptes
-    .map((c) => `
-      <div data-compte-id="${c.id}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:13px;">
+    box.innerHTML = comptes
+    .map(
+      (c) => `
+      <div data-compte-id="${c.id}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e5e7eb;">
         <div>
           <strong>UID / Compte :</strong> <code>${c.id}</code>
-          • Réf. : <code>${c.dossierRef || "—"}</code>
+          • Réf. : <code>${c.dossierRef || "-"}</code>
           • État : <strong>${c.actif ? "Actif" : "Inactif"}</strong>
         </div>
-        <button type="button" class="btn-supprimer-compte" style="padding:6px 11px;border:none;border-radius:7px;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;font-size:12px;">
-          Supprimer le compte
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-reset-mdp" style="padding:6px 11px;background:#0f172a;color:#fff;border:none;border-radius:6px;cursor:pointer;">
+            Réinitialiser mot de passe
+          </button>
+          <button type="button" class="btn-supprimer-compte" style="padding:6px 11px;">
+            Supprimer le compte
+          </button>
+        </div>
       </div>
-    `)
+    `
+    )
     .join("");
 
   box.querySelectorAll("[data-compte-id]").forEach((row) => {
     const compteId = row.getAttribute("data-compte-id");
     const compte = comptes.find((x) => x.id === compteId);
+
+    row.querySelector(".btn-reset-mdp")?.addEventListener("click", async () => {
+      const autoPass = "RDM-" + Math.floor(1000 + Math.random() * 9000);
+      const nouveauMdp = window.prompt(
+        `Nouveau mot de passe pour ${compte?.nomComplet || compteId} :`,
+        autoPass
+      );
+      if (!nouveauMdp || !nouveauMdp.trim()) return;
+      const mdpFinal = nouveauMdp.trim();
+
+      try {
+        await setDoc(
+          doc(db, "partnerAccounts", compteId),
+          {
+            password: mdpFinal,
+            passwordResetAt: serverTimestamp(),
+            passwordResetBy: auth.currentUser?.email || ""
+          },
+          { merge: true }
+        );
+        await setDoc(
+          doc(db, "partenaires_comptes", compteId),
+          {
+            key: compteId,
+            nomComplet: compte?.nomComplet || "",
+            password: mdpFinal,
+            dossierRef: compte?.dossierRef || "",
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        if (typeof journaliserAudit === "function") {
+          await journaliserAudit(auth.currentUser?.uid, "reset_partner_password", {
+            compteId,
+            dossierRef: compte?.dossierRef || ""
+          });
+        }
+        window.alert(`Nouveau mot de passe enregistré : ${mdpFinal}\nTransmets-le au partenaire.`);
+        await rafraichirAdmin(true);
+      } catch (err) {
+        setEtatAdmin(`Erreur réinitialisation MDP : ${err?.code || err?.message || String(err)}`, true);
+      }
+    });
+
     row.querySelector(".btn-supprimer-compte")?.addEventListener("click", async () => {
       if (!window.confirm(`Supprimer définitivement le compte partenaire ${compteId} ?`)) return;
       try {
         await deleteDoc(doc(db, "partnerAccounts", compteId));
         nettoyerLocalStorageParNom("", compte?.dossierRef || "");
-        await journaliserAudit(auth.currentUser?.uid, "delete_partner_account", compteId, {
+        await journaliserAudit(auth.currentUser?.uid, "delete_partner_account", {
+          compteId,
           dossierRef: compte?.dossierRef || ""
         });
         await rafraichirAdmin(true);
@@ -544,6 +596,7 @@ function rendreComptes(comptes) {
     });
   });
 }
+
 
 function rendreListe(dossiers, filtreTexte = "") {
   const liste = document.getElementById("listePartenairesV1");
