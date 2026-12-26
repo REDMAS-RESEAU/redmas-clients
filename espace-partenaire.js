@@ -324,30 +324,38 @@
         saveDossier(d);
         setSession(key);
         renderDashboard(host, key, "Compte créé. Saisissez votre code matricule ci-dessous pour déverrouiller les dépôts.");
-      } else {
-        let acc = getAccountByName(nomComplet);
-        if (!acc && typeof window.REDMAS_FIRESTORE_FETCH_ACCOUNT === "function") {
-          acc = await window.REDMAS_FIRESTORE_FETCH_ACCOUNT(key, nomComplet).catch(() => null);
-          if (acc) saveAccount(acc);
-        }
-        if (!acc) {
-          renderAuth(host, "register", "Aucun compte trouvé à ce nom. Créez d'abord votre compte.", true);
-          return;
-        }
-        if (acc.password !== password && typeof window.REDMAS_FIRESTORE_FETCH_ACCOUNT === "function") {
-          const remoteAcc = await window.REDMAS_FIRESTORE_FETCH_ACCOUNT(key, nomComplet).catch(() => null);
+        } else {
+          let acc = getAccountByName(nomComplet);
+          let remoteAcc = null;
+          if (typeof window.REDMAS_FIRESTORE_FETCH_ACCOUNT === "function") {
+            remoteAcc = await window.REDMAS_FIRESTORE_FETCH_ACCOUNT(key, nomComplet).catch(() => null);
+          }
           if (remoteAcc && remoteAcc.password) {
+            acc = Object.assign({}, acc || {}, remoteAcc, { key: acc?.key || key });
+            saveAccount(acc);
+          } else if (!acc && remoteAcc) {
             acc = remoteAcc;
             saveAccount(acc);
           }
-        }
-        if (acc.password !== password) {
+          if (!acc) {
+            renderAuth(host, "register", "Aucun compte trouvé à ce nom. Créez d'abord votre compte.", true);
+            return;
+          }
+                  if (remoteAcc && remoteAcc.password) {
+          if (String(remoteAcc.password).trim() !== String(password).trim()) {
+            renderAuth(host, "login", remoteAcc.forcePasswordSync === true
+              ? "Votre mot de passe a été réinitialisé par l'admin. Utilisez le nouveau mot de passe."
+              : "Mot de passe incorrect. Vérifiez avec l'admin.", true);
+            return;
+          }
+        } else if (String(acc.password || "").trim() !== String(password || "").trim()) {
           renderAuth(host, "login", "Mot de passe incorrect. Vérifiez avec l'admin.", true);
           return;
         }
-        setSession(acc.key);
-        renderDashboard(host, acc.key);
-      }
+
+          setSession(acc.key);
+          renderDashboard(host, acc.key);
+        }
     });
   }
 
