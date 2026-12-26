@@ -314,28 +314,38 @@
           renderAuth(host, "login", "Ce nom possède déjà un compte. Connectez-vous.", true);
           return;
         }
-        saveAccount({ key, nomComplet, password, createdAt: new Date().toISOString().slice(0, 10) });
+                saveAccount({ key, nomComplet, password, createdAt: new Date().toISOString().slice(0, 10) });
         if (typeof window.REDMAS_FIRESTORE_SAVE_ACCOUNT === "function") {
-          window.REDMAS_FIRESTORE_SAVE_ACCOUNT({ key, nomComplet, dossierRef: "" }).catch(() => {});
+          window.REDMAS_FIRESTORE_SAVE_ACCOUNT({ key, nomComplet, password, dossierRef: "" }).catch(() => {});
         }
         const d = getDossier(key, nomComplet.toUpperCase());
         saveDossier(d);
         setSession(key);
         renderDashboard(host, key, "Compte créé. Saisissez votre code matricule ci-dessous pour déverrouiller les dépôts.");
       } else {
-        const acc = getAccountByName(nomComplet);
+        let acc = getAccountByName(nomComplet);
+        if (!acc && typeof window.REDMAS_FIRESTORE_FETCH_ACCOUNT === "function") {
+          acc = await window.REDMAS_FIRESTORE_FETCH_ACCOUNT(key, nomComplet).catch(() => null);
+          if (acc) saveAccount(acc);
+        }
         if (!acc) {
           renderAuth(host, "register", "Aucun compte trouvé à ce nom. Créez d'abord votre compte.", true);
           return;
         }
+        if (acc.password !== password && typeof window.REDMAS_FIRESTORE_FETCH_ACCOUNT === "function") {
+          const remoteAcc = await window.REDMAS_FIRESTORE_FETCH_ACCOUNT(key, nomComplet).catch(() => null);
+          if (remoteAcc && remoteAcc.password) {
+            acc = remoteAcc;
+            saveAccount(acc);
+          }
+        }
         if (acc.password !== password) {
-          renderAuth(host, "login", "Mot de passe incorrect. Vérifiez avec l'œil 👁️.", true);
+          renderAuth(host, "login", "Mot de passe incorrect. Vérifiez avec l'admin.", true);
           return;
         }
         setSession(acc.key);
         renderDashboard(host, acc.key);
       }
-    });
   }
 
   function renderDashboard(host, accountKey, feedbackMsg = "", isError = false, remoteSyncDone = false) {
