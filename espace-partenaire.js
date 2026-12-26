@@ -298,7 +298,7 @@
       toggleBtn.textContent = hidden ? "🙈" : "👁️";
     });
 
-    host.querySelector("#rmAuthForm")?.addEventListener("submit", (e) => {
+    host.querySelector("#rmAuthForm")?.addEventListener("submit", async (e) => { 
       e.preventDefault();
       const nomComplet = host.querySelector("#rmAuthName").value.trim().replace(/\s+/g, " ");
       const key = normNameKey(nomComplet);
