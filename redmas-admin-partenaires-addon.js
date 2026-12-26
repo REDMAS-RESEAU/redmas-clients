@@ -550,12 +550,15 @@ function rendreComptes(comptes) {
       const mdpFinal = nouveauMdp.trim();
 
       try {
-        await setDoc(
+                await setDoc(
           doc(db, "partnerAccounts", compteId),
           {
             password: mdpFinal,
             passwordResetAt: serverTimestamp(),
-            passwordResetBy: auth.currentUser?.email || ""
+            passwordUpdatedAt: serverTimestamp(),
+            passwordResetBy: auth.currentUser?.email || "",
+            forcePasswordSync: true,
+            passwordVersion: Date.now()
           },
           { merge: true }
         );
@@ -566,10 +569,14 @@ function rendreComptes(comptes) {
             nomComplet: compte?.nomComplet || "",
             password: mdpFinal,
             dossierRef: compte?.dossierRef || "",
-            updatedAt: serverTimestamp()
+            updatedAt: serverTimestamp(),
+            passwordUpdatedAt: serverTimestamp(),
+            forcePasswordSync: true,
+            passwordVersion: Date.now()
           },
           { merge: true }
         );
+
         await journaliserAudit(auth.currentUser?.uid, "reset_partner_password", compteId, {
           dossierRef: compte?.dossierRef || ""
         });
