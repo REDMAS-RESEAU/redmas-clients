@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f233d" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>REDMAS — Vérification des Dossiers</title>
   <style>
     :root {
@@ -35,7 +38,7 @@
     header p { margin: 5px 0 0; font-size: 0.9rem; opacity: 0.9; }
 
     .container {
-      max-width: 740px;
+      max-width: 720px;
       margin: 24px auto;
       padding: 0 16px;
     }
@@ -73,11 +76,6 @@
     h2 { margin-top: 0; font-size: 1.15rem; color: var(--primary); }
 
     .form-group { margin-bottom: 14px; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-    }
     label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
     input, select, textarea {
       width: 100%;
@@ -123,86 +121,12 @@
       padding: 6px 14px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.85rem;
-      margin: 6px 0;
+      font-size: 0.9rem;
+      margin: 8px 0;
     }
     .badge-retenu { background: var(--success-bg); color: var(--success-text); }
     .badge-non-retenu { background: var(--danger-bg); color: var(--danger-text); }
     .badge-etude { background: var(--pending-bg); color: var(--pending-text); }
-
-    .validation-box {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 10px;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-    }
-    .validation-box h4 {
-      margin: 0 0 10px;
-      color: var(--primary);
-      font-size: 1rem;
-    }
-    .recap-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .recap-item {
-      background: #fff;
-      border: 1px solid #dcfce7;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-    }
-    .recap-item span {
-      display: block;
-      color: var(--muted);
-      font-size: 0.78rem;
-      margin-bottom: 2px;
-    }
-    .admin-note-box {
-      background: #fff;
-      border-left: 4px solid var(--primary);
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      margin-bottom: 14px;
-    }
-    .choice-buttons {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .btn-accept {
-      flex: 1;
-      min-width: 180px;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-accept:hover { background: var(--primary-light); }
-    .btn-refuse {
-      flex: 1;
-      min-width: 180px;
-      padding: 12px;
-      border: 1px solid #fca5a5;
-      border-radius: 8px;
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .choice-status {
-      margin-top: 10px;
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
 
     .dossier-item {
       border: 1px solid var(--border);
@@ -220,11 +144,6 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .dossier-meta {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
     .action-row {
       display: flex;
       gap: 8px;
@@ -241,7 +160,6 @@
     .btn-retenu { background: var(--success-bg); color: var(--success-text); }
     .btn-non-retenu { background: var(--danger-bg); color: var(--danger-text); }
     .btn-etude { background: var(--pending-bg); color: var(--pending-text); }
-    .btn-edit { background: #e0e7ff; color: #1e3a8a; }
     .btn-del { background: #f3f4f6; color: #374151; }
 
     .hidden { display: none; }
@@ -249,7 +167,7 @@
     .info-msg { color: #166534; font-size: 0.9rem; margin-top: 10px; }
     .back-link {
       display: inline-block;
-      margin-top: 10px;
+      margin-top: 14px;
       color: var(--primary);
       text-decoration: none;
       font-weight: 600;
@@ -295,41 +213,9 @@
       <h3 id="resNom" style="margin: 6px 0;"></h3>
       <div id="resBadge"></div>
       <p id="resMessage" style="margin: 10px 0 0; font-size: 0.95rem; line-height: 1.45;"></p>
-
-      <!-- Bloc de validation affiché uniquement lorsque le dossier est RETENU -->
-      <div id="validationBox" class="validation-box hidden">
-        <h4>Récapitulatif et décision du demandeur</h4>
-        <div class="recap-grid">
-          <div class="recap-item">
-            <span>Équipement demandé</span>
-            <strong id="resEquipement">-</strong>
-          </div>
-          <div class="recap-item">
-            <span>Prix total du contrat</span>
-            <strong id="resPrixTotal">-</strong>
-          </div>
-          <div class="recap-item">
-            <span>Pré-échéance par semaine</span>
-            <strong id="resEcheanceHebdo">-</strong>
-          </div>
-        </div>
-
-        <div id="resNoteAdmin" class="admin-note-box"></div>
-
-        <div id="choiceButtons" class="choice-buttons">
-          <button type="button" class="btn-accept" onclick="enregistrerDecisionClient('ACCEPTE')">
-            J'accepte et je continue
-          </button>
-          <button type="button" class="btn-refuse" onclick="enregistrerDecisionClient('REFUSE')">
-            Je ne souhaite pas continuer
-          </button>
-        </div>
-
-        <div id="choiceStatus" class="choice-status"></div>
-      </div>
     </div>
 
-    <a href="https://TON-LIEN-PLATEFORME-PAIEMENT.web.app" class="back-link">← Retour vers l'espace principal REDMAS</a>
+    <a href="index.html" class="back-link">← Retour vers l'espace principal REDMAS</a>
   </div>
 
   <!-- ================= VUE ADMINISTRATION ================= -->
@@ -351,56 +237,37 @@
     <div id="adminDashboard" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h2 style="margin:0;">Enregistrer / Mettre à jour un dossier</h2>
+          <h2 style="margin:0;">Enregistrer un dossier déposé</h2>
           <button class="btn btn-secondary" onclick="logoutAdmin()">Déconnexion</button>
         </div>
 
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="newNumero">Numéro du dossier (unique)</label>
-            <input type="text" id="newNumero" placeholder="Ex : DOS-2026-001" />
-          </div>
-
-          <div class="form-group">
-            <label for="newNom">Nom et Prénoms du demandeur</label>
-            <input type="text" id="newNom" placeholder="Ex : KOFFI Jean" />
-          </div>
-
-          <div class="form-group">
-            <label for="newPin">Code secret remis au demandeur</label>
-            <input type="text" id="newPin" placeholder="Ex : 4829" />
-          </div>
-
-          <div class="form-group">
-            <label for="newStatut">Statut du dossier</label>
-            <select id="newStatut">
-              <option value="EN_ETUDE">En cours d'étude</option>
-              <option value="RETENU">Retenu</option>
-              <option value="NON_RETENU">Non retenu</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="newEquipement">Équipement / article demandé</label>
-            <input type="text" id="newEquipement" placeholder="Ex : Machine à coudre industrielle" />
-          </div>
-
-          <div class="form-group">
-            <label for="newPrixTotal">Prix total du contrat</label>
-            <input type="text" id="newPrixTotal" placeholder="Ex : 450 000 FCFA" />
-          </div>
-
-          <div class="form-group">
-            <label for="newEcheanceHebdo">Pré-échéance par semaine</label>
-            <input type="text" id="newEcheanceHebdo" placeholder="Ex : 12 500 FCFA / sem." />
-          </div>
+        <div class="form-group">
+          <label for="newNumero">Numéro du dossier (unique)</label>
+          <input type="text" id="newNumero" placeholder="Ex : DOS-2026-001" />
         </div>
 
         <div class="form-group">
-          <label for="newNote">Message de l'administration affiché au demandeur</label>
-          <textarea id="newNote" rows="2" placeholder="Ex : Votre dossier est retenu. Confirmez si vous souhaitez poursuivre avec les conditions ci-dessus."></textarea>
+          <label for="newNom">Nom et Prénoms du demandeur</label>
+          <input type="text" id="newNom" placeholder="Ex : KOFFI Jean" />
+        </div>
+
+        <div class="form-group">
+          <label for="newPin">Code secret remis au demandeur</label>
+          <input type="text" id="newPin" placeholder="Ex : 4829" />
+        </div>
+
+        <div class="form-group">
+          <label for="newStatut">Statut initial</label>
+          <select id="newStatut">
+            <option value="EN_ETUDE">En cours d'étude</option>
+            <option value="RETENU">Retenu</option>
+            <option value="NON_RETENU">Non retenu</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="newNote">Note / Consigne affichée au demandeur (optionnel)</label>
+          <textarea id="newNote" rows="2" placeholder="Ex : Veuillez passer au bureau d'Ifangni avec votre pièce d'identité."></textarea>
         </div>
 
         <button class="btn" onclick="ajouterDossier()">Enregistrer le dossier en ligne</button>
@@ -418,20 +285,20 @@
   </div>
 </div>
 
-<!-- Firebase SDK (Compat v10) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
   const firebaseConfig = {
-    apiKey: "TON_API_KEY",
-    authDomain: "TON_PROJET.firebaseapp.com",
-    projectId: "TON_PROJET",
-    storageBucket: "TON_PROJET.appspot.com",
-    messagingSenderId: "TON_SENDER_ID",
-    appId: "TON_APP_ID"
-  };
+  apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
+  authDomain: "le-client.firebaseapp.com",
+  projectId: "le-client",
+  storageBucket: "le-client.firebasestorage.app",
+  messagingSenderId: "1075520004944",
+  appId: "1:1075520004944:web:46f84532b6860255d88255",
+  measurementId: "G-WCDPBZM3VD"
+};
 
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
@@ -439,7 +306,6 @@
 
   const COLLECTION_NAME = "dossiers_selection";
   let allDossiers = [];
-  let currentClientDossier = null;
 
   function switchTab(tab) {
     document.getElementById('clientSection').classList.toggle('hidden', tab !== 'client');
@@ -448,36 +314,14 @@
     document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
   }
 
-  function renderDecisionState(decisionClient) {
-    const choiceButtons = document.getElementById('choiceButtons');
-    const choiceStatus = document.getElementById('choiceStatus');
-
-    if (decisionClient === "ACCEPTE") {
-      choiceButtons.classList.add('hidden');
-      choiceStatus.style.color = "#166534";
-      choiceStatus.textContent = "Choix enregistré : vous avez ACCEPTÉ ce dossier. L'administration REDMAS va préparer la suite.";
-    } else if (decisionClient === "REFUSE") {
-      choiceButtons.classList.add('hidden');
-      choiceStatus.style.color = "#991b1b";
-      choiceStatus.textContent = "Choix enregistré : vous avez choisi de NE PAS CONTINUER ce dossier.";
-    } else {
-      choiceButtons.classList.remove('hidden');
-      choiceStatus.style.color = "#92400e";
-      choiceStatus.textContent = "En attente de votre décision : acceptez ou arrêtez ce dossier.";
-    }
-  }
-
   async function verifierDossier() {
     const numero = document.getElementById('searchNumero').value.trim().toUpperCase();
     const pin = document.getElementById('searchPin').value.trim();
     const errDiv = document.getElementById('clientError');
     const resBox = document.getElementById('resultBox');
-    const validationBox = document.getElementById('validationBox');
 
     errDiv.textContent = "";
     resBox.style.display = "none";
-    validationBox.classList.add('hidden');
-    currentClientDossier = null;
 
     if (!numero || !pin) {
       errDiv.textContent = "Veuillez renseigner votre numéro de dossier et votre code secret.";
@@ -498,8 +342,6 @@
         return;
       }
 
-      currentClientDossier = { ...data, numero };
-
       document.getElementById('resNumero').textContent = numero;
       document.getElementById('resNom').textContent = data.nom;
 
@@ -508,16 +350,7 @@
 
       if (data.statut === "RETENU") {
         badgeDiv.innerHTML = '<span class="badge badge-retenu">DOSSIER RETENU</span>';
-        msgP.textContent = "Votre dossier a été confirmé par REDMAS. Consultez les détails ci-dessous pour décider de la suite.";
-
-        document.getElementById('resEquipement').textContent = data.equipement || "Non précisé";
-        document.getElementById('resPrixTotal').textContent = data.prixTotal || "Non précisé";
-        document.getElementById('resEcheanceHebdo').textContent = data.echeanceHebdo || "Non précisée";
-        document.getElementById('resNoteAdmin').textContent =
-          data.note || "Félicitations, votre dossier est retenu. Veuillez confirmer si vous souhaitez continuer.";
-
-        renderDecisionState(data.decisionClient || "EN_ATTENTE");
-        validationBox.classList.remove('hidden');
+        msgP.textContent = data.note || "Félicitations, votre dossier a été retenu par REDMAS. Veuillez vous rapprocher du bureau pour la suite.";
       } else if (data.statut === "NON_RETENU") {
         badgeDiv.innerHTML = '<span class="badge badge-non-retenu">DOSSIER NON RETENU</span>';
         msgP.textContent = data.note || "Votre dossier n'a pas été retenu pour cette vague. Merci pour votre confiance envers REDMAS.";
@@ -529,28 +362,6 @@
       resBox.style.display = "block";
     } catch (e) {
       errDiv.textContent = "Erreur lors de la vérification : " + e.message;
-    }
-  }
-
-  async function enregistrerDecisionClient(decision) {
-    if (!currentClientDossier) return;
-
-    const labelAction = decision === "ACCEPTE"
-      ? "Confirmer l'acceptation de ce dossier et des conditions affichées ?"
-      : "Confirmer que vous ne souhaitez pas continuer ce dossier ?";
-
-    if (!confirm(labelAction)) return;
-
-    try {
-      await db.collection(COLLECTION_NAME).doc(currentClientDossier.numero).update({
-        decisionClient: decision,
-        dateDecisionClient: firebase.firestore.FieldValue.serverTimestamp()
-      });
-
-      currentClientDossier.decisionClient = decision;
-      renderDecisionState(decision);
-    } catch (e) {
-      alert("Erreur lors de l'enregistrement de votre choix : " + e.message);
     }
   }
 
@@ -587,9 +398,6 @@
     const nom = document.getElementById('newNom').value.trim();
     const pin = document.getElementById('newPin').value.trim();
     const statut = document.getElementById('newStatut').value;
-    const equipement = document.getElementById('newEquipement').value.trim();
-    const prixTotal = document.getElementById('newPrixTotal').value.trim();
-    const echeanceHebdo = document.getElementById('newEcheanceHebdo').value.trim();
     const note = document.getElementById('newNote').value.trim();
     const msgDiv = document.getElementById('adminSaveMsg');
 
@@ -599,26 +407,18 @@
     }
 
     try {
-      const existing = allDossiers.find(d => d.numero === numero);
       await db.collection(COLLECTION_NAME).doc(numero).set({
         numero,
         nom,
         pin,
         statut,
-        equipement,
-        prixTotal,
-        echeanceHebdo,
         note,
-        decisionClient: existing ? (existing.decisionClient || "EN_ATTENTE") : "EN_ATTENTE",
         dateMaj: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
+      });
 
       document.getElementById('newNumero').value = "";
       document.getElementById('newNom').value = "";
       document.getElementById('newPin').value = "";
-      document.getElementById('newEquipement').value = "";
-      document.getElementById('newPrixTotal').value = "";
-      document.getElementById('newEcheanceHebdo').value = "";
       document.getElementById('newNote').value = "";
       msgDiv.textContent = "Dossier " + numero + " enregistré avec succès.";
       setTimeout(() => msgDiv.textContent = "", 4000);
@@ -650,29 +450,19 @@
       if (d.statut === "RETENU") { badgeClass = "badge-retenu"; badgeLabel = "Retenu"; }
       if (d.statut === "NON_RETENU") { badgeClass = "badge-non-retenu"; badgeLabel = "Non retenu"; }
 
-      let decisionText = "En attente";
-      if (d.decisionClient === "ACCEPTE") decisionText = "Accepté par le client";
-      if (d.decisionClient === "REFUSE") decisionText = "Refusé / Arrêté par le client";
-
       return `
         <div class="dossier-item">
           <div class="dossier-header">
             <div>
               <strong>${d.numero}</strong> — ${d.nom}<br>
-              <small style="color:#6b7280;">Code PIN : <strong>${d.pin}</strong> • Décision client : <strong>${decisionText}</strong></small>
+              <small style="color:#6b7280;">Code PIN : <strong>${d.pin}</strong></small>
             </div>
             <span class="badge ${badgeClass}">${badgeLabel}</span>
-          </div>
-          <div class="dossier-meta">
-            Équipement : <strong>${d.equipement || "-"}</strong> •
-            Total : <strong>${d.prixTotal || "-"}</strong> •
-            Pré-échéance : <strong>${d.echeanceHebdo || "-"}</strong>
           </div>
           <div class="action-row">
             <button class="mini-btn btn-retenu" onclick="changerStatut('${d.numero}', 'RETENU')">Marquer Retenu</button>
             <button class="mini-btn btn-non-retenu" onclick="changerStatut('${d.numero}', 'NON_RETENU')">Marquer Non retenu</button>
             <button class="mini-btn btn-etude" onclick="changerStatut('${d.numero}', 'EN_ETUDE')">En étude</button>
-            <button class="mini-btn btn-edit" onclick="remplirFormulaireEdition('${d.numero}')">Modifier détails</button>
             <button class="mini-btn btn-del" onclick="supprimerDossier('${d.numero}')">Supprimer</button>
           </div>
         </div>
@@ -680,25 +470,10 @@
     }).join('');
   }
 
-  function remplirFormulaireEdition(numero) {
-    const d = allDossiers.find(item => item.numero === numero);
-    if (!d) return;
-
-    document.getElementById('newNumero').value = d.numero || "";
-    document.getElementById('newNom').value = d.nom || "";
-    document.getElementById('newPin').value = d.pin || "";
-    document.getElementById('newStatut').value = d.statut || "EN_ETUDE";
-    document.getElementById('newEquipement').value = d.equipement || "";
-    document.getElementById('newPrixTotal').value = d.prixTotal || "";
-    document.getElementById('newEcheanceHebdo').value = d.echeanceHebdo || "";
-    document.getElementById('newNote').value = d.note || "";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   function filtrerDossiers() {
     const q = document.getElementById('filterInput').value.toLowerCase();
     const filtres = allDossiers.filter(d =>
-      (d.nom || "").toLowerCase().includes(q) || (d.numero || "").toLowerCase().includes(q)
+      d.nom.toLowerCase().includes(q) || d.numero.toLowerCase().includes(q)
     );
     afficherListeDossiers(filtres);
   }
@@ -723,6 +498,16 @@
     }
   }
 </script>
-
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then((reg) => console.log("SW REDMAS enregistré :", reg.scope))
+        .catch((err) => console.error("Erreur SW REDMAS :", err));
+    });
+  }
+</script>
 </body>
 </html>
+                                                                                                 </html>
+                                                                                                   
