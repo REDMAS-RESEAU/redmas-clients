@@ -399,6 +399,11 @@
             <label for="newEcheanceHebdo">Pré-échéance par semaine</label>
             <input type="text" id="newEcheanceHebdo" placeholder="Ex : 12 500 FCFA / sem." />
           </div>
+                    <div class="form-group">
+            <label for="newDuree">Durée du contrat</label>
+            <input type="text" id="newDuree" placeholder="Ex : 40 semaines / 1 an" />
+                    </div>
+          
         </div>
 
         <div class="form-group">
@@ -516,6 +521,7 @@
         document.getElementById('resEquipement').textContent = data.equipement || "Non précisé";
         document.getElementById('resPrixTotal').textContent = data.prixTotal || "Non précisé";
         document.getElementById('resEcheanceHebdo').textContent = data.echeanceHebdo || "Non précisée";
+        document.getElementById('resDuree').textContent = data.duree || "Non précisée";
         document.getElementById('resNoteAdmin').textContent =
           data.note || "Félicitations, votre dossier a été retenu par REDMAS. Veuillez vous rapprocher du bureau pour la suite.";
 
