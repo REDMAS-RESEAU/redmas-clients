@@ -315,6 +315,10 @@
             <span>Pré-échéance par semaine</span>
             <strong id="resEcheanceHebdo">Non précisée</strong>
           </div>
+          <div class="recap-item">
+            <span>Durée du contrat</span>
+            <strong id="resDuree">Non précisée</strong>
+          </div>
         </div>
 
         <div id="resNoteAdmin" class="admin-note-box"></div>
@@ -399,11 +403,11 @@
             <label for="newEcheanceHebdo">Pré-échéance par semaine</label>
             <input type="text" id="newEcheanceHebdo" placeholder="Ex : 12 500 FCFA / sem." />
           </div>
-                    <div class="form-group">
+
+          <div class="form-group">
             <label for="newDuree">Durée du contrat</label>
             <input type="text" id="newDuree" placeholder="Ex : 40 semaines / 1 an" />
-                    </div>
-          
+          </div>
         </div>
 
         <div class="form-group">
@@ -678,7 +682,8 @@
           <div class="dossier-meta">
             Équipement : <strong>${d.equipement || "-"}</strong> •
             Total : <strong>${d.prixTotal || "-"}</strong> •
-            Pré-échéance : <strong>${d.echeanceHebdo || "-"}</strong>
+            Pré-échéance : <strong>${d.echeanceHebdo || "-"}</strong> •
+            Durée : <strong>${d.duree || "-"}</strong>
           </div>
           <div class="action-row">
             <button class="mini-btn btn-retenu" onclick="changerStatut('${d.numero}', 'RETENU')">Marquer Retenu</button>
@@ -703,6 +708,7 @@
     document.getElementById('newEquipement').value = d.equipement || "";
     document.getElementById('newPrixTotal').value = d.prixTotal || "";
     document.getElementById('newEcheanceHebdo').value = d.echeanceHebdo || "";
+    document.getElementById('newDuree').value = d.duree || "";
     document.getElementById('newNote').value = d.note || "";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
