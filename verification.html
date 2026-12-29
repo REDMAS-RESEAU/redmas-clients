@@ -599,6 +599,7 @@
     const equipement = document.getElementById('newEquipement').value.trim();
     const prixTotal = document.getElementById('newPrixTotal').value.trim();
     const echeanceHebdo = document.getElementById('newEcheanceHebdo').value.trim();
+    const duree = document.getElementById('newDuree').value.trim();
     const note = document.getElementById('newNote').value.trim();
     const msgDiv = document.getElementById('adminSaveMsg');
 
@@ -617,6 +618,7 @@
         equipement,
         prixTotal,
         echeanceHebdo,
+        duree,
         note,
         decisionClient: existing ? (existing.decisionClient || "EN_ATTENTE") : "EN_ATTENTE",
         dateMaj: firebase.firestore.FieldValue.serverTimestamp()
@@ -628,6 +630,7 @@
       document.getElementById('newEquipement').value = "";
       document.getElementById('newPrixTotal').value = "";
       document.getElementById('newEcheanceHebdo').value = "";
+      document.getElementById('newDuree').value = "";
       document.getElementById('newNote').value = "";
       msgDiv.textContent = "Dossier " + numero + " enregistré avec succès.";
       setTimeout(() => msgDiv.textContent = "", 4000);
