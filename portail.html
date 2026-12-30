@@ -1,0 +1,495 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REDMAS — Accueil | La solution pour l'emploi et l'autonomie</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Google Fonts : Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        redmas: {
+                            navy: '#002157',
+                            dark: '#001B44',
+                            orange: '#FF6B00',
+                            amber: '#F57C00',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Styles personnalisés pour reproduire fidèlement la maquette REDMAS */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #002157;
+            overflow-x: hidden;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #cdebfa 0%, #73c3f5 46%, #3197e3 100%);
+            position: relative;
+        }
+
+        .card-navy {
+            background: linear-gradient(135deg, #003580 0%, #001B44 100%);
+            box-shadow: 0 10px 24px -6px rgba(0, 27, 68, 0.38);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+        .card-navy:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 30px -6px rgba(0, 27, 68, 0.48);
+        }
+
+        .card-orange {
+            background: linear-gradient(135deg, #FF8C00 0%, #F57C00 55%, #FF5500 100%);
+            box-shadow: 0 10px 24px -6px rgba(255, 107, 0, 0.42);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+        .card-orange:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 30px -6px rgba(255, 107, 0, 0.52);
+        }
+
+        /* Info-bulle matricule RDM2026001 */
+        .tooltip-box {
+            opacity: 0;
+            transform: translateY(6px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .group:hover .tooltip-box,
+        .group:focus-within .tooltip-box {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- 1. BANDEAU SUPÉRIEUR (TOP BAR) -->
+    <div class="bg-[#001B44] text-white text-xs sm:text-sm py-2 px-4 border-b border-white/10">
+        <div class="max-w-[1380px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-2 lg:gap-4">
+            <!-- Numéros de téléphone -->
+            <div class="flex items-center flex-wrap justify-center gap-x-2 gap-y-1">
+                <svg class="w-4 h-4 text-[#FFB800] shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                </svg>
+                <a href="tel:0169108343" class="hover:text-[#FFB800] transition font-semibold">01 69 10 83 43</a>
+                <span class="text-white/40">|</span>
+                <a href="tel:0196159768" class="hover:text-[#FFB800] transition font-semibold">01 96 15 97 68</a>
+                <span class="text-white/40">|</span>
+                <a href="tel:0197074361" class="hover:text-[#FFB800] transition font-semibold">01 97 07 43 61</a>
+                <span class="text-white/40">|</span>
+                <a href="tel:0154260050" class="hover:text-[#FFB800] transition font-semibold">01 54 26 00 50</a>
+            </div>
+
+            <!-- Email & Bureau d'Ifangni -->
+            <div class="flex items-center flex-wrap justify-center gap-x-4 gap-y-1">
+                <a href="mailto:redmassolutions@gmail.com" class="flex items-center gap-1.5 hover:text-[#FFB800] transition font-semibold">
+                    <svg class="w-4 h-4 text-[#FFB800] shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                    </svg>
+                    redmassolutions@gmail.com
+                </a>
+                <span class="hidden sm:inline text-white/40">|</span>
+                <a href="index.html#contact" class="flex items-center gap-1.5 hover:text-[#FFB800] transition font-semibold">
+                    <svg class="w-4 h-4 text-[#FFB800] shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                    </svg>
+                    Bureau d'Ifangni
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. EN-TÊTE PRINCIPAL (LOGO + SLOGAN + 5 BOUTONS DE NAVIGATION) -->
+    <header class="bg-white relative z-30 shadow-sm">
+        <div class="max-w-[1380px] mx-auto px-3 sm:px-6 py-2.5 flex flex-col xl:flex-row items-center justify-between gap-3">
+            <!-- Logo REDMAS & Texte -->
+            <a href="index.html" class="flex items-center gap-3 shrink-0 group">
+                <div class="flex flex-col items-center leading-none">
+                    <svg class="w-12 h-12 sm:w-14 sm:h-14 transition-transform group-hover:scale-105" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <circle cx="53" cy="55" r="34" stroke="#FF6B00" stroke-width="5.5" stroke-dasharray="185 35" transform="rotate(-15 53 55)"/>
+                        <circle cx="53" cy="55" r="25" stroke="#FF6B00" stroke-width="5" stroke-dasharray="135 28" transform="rotate(-15 53 55)"/>
+                        <circle cx="53" cy="55" r="16" stroke="#FF6B00" stroke-width="4.5" stroke-dasharray="85 20" transform="rotate(-15 53 55)"/>
+                        <circle cx="53" cy="55" r="7.5" fill="#FF6B00"/>
+                        <path d="M53 55 L26 20 M26 20 L49 16 L34 39 Z" fill="#FF6B00" stroke="#FF6B00" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="text-sm sm:text-base font-black tracking-tight text-[#002157] -mt-1">REDMAS</span>
+                </div>
+
+                <div class="h-11 w-[3px] bg-[#FF6B00] rounded-full hidden sm:block"></div>
+                <p class="text-xs sm:text-sm font-extrabold text-[#002157] leading-snug max-w-[260px] sm:max-w-[295px]">
+                    Réseau d'espaces de développment<br>face à la solution chômage de masse
+                </p>
+            </a>
+
+            <!-- 5 Boutons dans la barre de navigation -->
+            <nav aria-label="Navigation principale REDMAS" class="flex items-center flex-wrap justify-center gap-1.5 sm:gap-2">
+                <!-- 1. Accueil (actif orange) -->
+                <a href="index.html" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-2xl bg-gradient-to-b from-[#FF8500] to-[#F57C00] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-orange-500/30 hover:brightness-105 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    Accueil
+                </a>
+                <!-- 2. Ambassadeurs -->
+                <a href="index.html#ambassadeur" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-2xl bg-gradient-to-b from-[#003580] to-[#001B44] text-white font-extrabold text-xs sm:text-sm shadow-md hover:brightness-110 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    Ambassadeurs
+                </a>
+                <!-- 3. Partenaires -->
+                <a href="index.html#partenaire" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-2xl bg-gradient-to-b from-[#003580] to-[#001B44] text-white font-extrabold text-xs sm:text-sm shadow-md hover:brightness-110 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.22 19.85c-.18.18-.5.21-.71 0a.504.504 0 010-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.19.2-.51.19-.71 0a.504.504 0 010-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 010-.71l3.39-3.39-1.42-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.504.504 0 010-.71L9.52 8.4l1.87 1.86c.95.95 2.59.94 3.54 0 .98-.98.98-2.56 0-3.54l-1.86-1.86.28-.28c.78-.78 2.05-.78 2.83 0l4.24 4.24c.78.78.78 2.05 0 2.83l-8.2 8.2z"/></svg>
+                    Partenaires
+                </a>
+                <!-- 4. Voir mon dossier -->
+                <a href="index.html#dossier" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-2xl bg-gradient-to-b from-[#003580] to-[#001B44] text-white font-extrabold text-xs sm:text-sm shadow-md hover:brightness-110 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                    <span class="leading-tight">Voir mon<br class="hidden sm:inline"> dossier</span>
+                </a>
+                <!-- 5. Espace Clients -->
+                <a href="index.html#client" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-2xl bg-gradient-to-b from-[#003580] to-[#001B44] text-white font-extrabold text-xs sm:text-sm shadow-md hover:brightness-110 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span class="leading-tight">Espace<br class="hidden sm:inline"> Clients</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 3. SECTION HÉRO (HERO BANNER) -->
+    <section class="hero-bg relative pt-7 pb-24 sm:pt-10 sm:pb-28 lg:pb-32 overflow-hidden">
+        <!-- Décorations lumineuses -->
+        <div class="absolute top-0 right-1/3 w-96 h-96 bg-white/35 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-8 left-1/4 w-[28rem] h-40 bg-[#FF6B00]/25 blur-2xl pointer-events-none"></div>
+
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center">
+                
+                <!-- Colonne Gauche : Textes Héro -->
+                <div class="lg:col-span-5 text-center lg:text-left">
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#002157] tracking-tight">
+                        Bienvenue sur
+                    </h2>
+                    <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] font-black text-[#FF6B00] tracking-tight leading-none my-1 drop-shadow-sm">
+                        REDMAS
+                    </h1>
+                    <div class="inline-block mt-1.5">
+                        <p class="text-lg sm:text-xl md:text-2xl font-extrabold italic text-[#002157]">
+                            La solution pour l'emploi et l'autonomie
+                        </p>
+                        <!-- Trait courbe orange -->
+                        <svg class="w-full h-3.5 text-[#FF6B00]" viewBox="0 0 320 16" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                            <path d="M2 12C85 2 195 2 318 10" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <p class="mt-3 text-base sm:text-lg font-bold text-[#002157] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        Un réseau à vocation économique et sociale pour vous aider à développer vos activités, améliorer vos revenus et vivre mieux.
+                    </p>
+                </div>
+
+                <!-- Colonne Droite : Illustration SVG Ambassadrice, Bâtiment REDMAS d'Ifangni & Équipements -->
+                <div class="lg:col-span-7 flex justify-center lg:justify-end">
+                    <div class="w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl border-2 border-white/75 bg-gradient-to-b from-[#b6e4ff] to-[#6ec2f5] relative">
+                        <svg viewBox="0 0 860 390" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ambassadrice REDMAS devant le bureau d'Ifangni avec moto, réfrigérateur, machine à coudre et groupe électrogène">
+                            <!-- Ciel & palmiers -->
+                            <defs>
+                                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#c9ecff"/>
+                                    <stop offset="100%" stop-color="#5cb4ee"/>
+                                </linearGradient>
+                                <linearGradient id="buildingGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#f3c999"/>
+                                    <stop offset="100%" stop-color="#d89d65"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="860" height="390" fill="url(#skyGrad)"/>
+                            <!-- Sol / route -->
+                            <path d="M0 325 Q430 305 860 325 L860 390 L0 390 Z" fill="#e5ecf2"/>
+
+                            <!-- Bâtiment REDMAS d'Ifangni -->
+                            <g transform="translate(415, 38)">
+                                <rect x="0" y="75" width="420" height="235" rx="6" fill="url(#buildingGrad)" stroke="#b57a47" stroke-width="2"/>
+                                <!-- Enseigne blanche REDMAS -->
+                                <rect x="125" y="12" width="285" height="82" rx="8" fill="#ffffff" stroke="#002157" stroke-width="3"/>
+                                <circle cx="174" cy="53" r="24" stroke="#FF6B00" stroke-width="4" fill="none"/>
+                                <circle cx="174" cy="53" r="14" stroke="#FF6B00" stroke-width="3.5" fill="none"/>
+                                <circle cx="174" cy="53" r="5" fill="#FF6B00"/>
+                                <path d="M174 53 L156 30 L172 28 Z" fill="#FF6B00"/>
+                                <text x="212" y="65" font-family="Inter, sans-serif" font-weight="900" font-size="38" fill="#002157">REDMAS</text>
+                                <!-- Fenêtres et entrée du bureau -->
+                                <rect x="35" y="125" width="82" height="65" rx="4" fill="#1e3a5f" stroke="#fff" stroke-width="3"/>
+                                <rect x="145" y="125" width="82" height="65" rx="4" fill="#1e3a5f" stroke="#fff" stroke-width="3"/>
+                                <rect x="255" y="125" width="82" height="65" rx="4" fill="#1e3a5f" stroke="#fff" stroke-width="3"/>
+                                <rect x="35" y="215" width="130" height="95" rx="4" fill="#002157"/>
+                            </g>
+
+                            <!-- Palmiers stylisés -->
+                            <g stroke="#2d7a46" stroke-width="6" fill="none" stroke-linecap="round">
+                                <path d="M402 270 Q395 190 412 135"/>
+                                <path d="M845 270 Q852 195 836 140"/>
+                            </g>
+                            <g fill="#2e8b57">
+                                <ellipse cx="412" cy="134" rx="34" ry="10" transform="rotate(-22 412 134)"/>
+                                <ellipse cx="412" cy="134" rx="34" ry="10" transform="rotate(24 412 134)"/>
+                                <ellipse cx="836" cy="138" rx="34" ry="10" transform="rotate(-24 836 138)"/>
+                                <ellipse cx="836" cy="138" rx="34" ry="10" transform="rotate(22 836 138)"/>
+                            </g>
+
+                            <!-- Moto bleue (Bajaj style) -->
+                            <g transform="translate(470, 215)">
+                                <circle cx="38" cy="108" r="32" fill="#1e293b" stroke="#94a3b8" stroke-width="6"/>
+                                <circle cx="158" cy="108" r="32" fill="#1e293b" stroke="#94a3b8" stroke-width="6"/>
+                                <path d="M38 108 L78 52 L138 52 L158 108 M78 52 L106 96 L158 108" stroke="#0f172a" stroke-width="7" fill="none"/>
+                                <path d="M58 58 Q98 30 148 56 L132 82 L64 78 Z" fill="#0d5bd6"/>
+                                <rect x="112" y="24" width="28" height="12" rx="4" fill="#FF6B00"/>
+                            </g>
+
+                            <!-- Réfrigérateur -->
+                            <g transform="translate(652, 130)">
+                                <rect x="0" y="0" width="96" height="218" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+                                <line x1="0" y1="68" x2="96" y2="68" stroke="#64748b" stroke-width="3"/>
+                                <rect x="78" y="34" width="6" height="22" rx="2" fill="#94a3b8"/>
+                                <rect x="78" y="86" width="6" height="44" rx="2" fill="#94a3b8"/>
+                            </g>
+
+                            <!-- Machine à coudre -->
+                            <g transform="translate(572, 272)">
+                                <rect x="0" y="46" width="112" height="18" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+                                <path d="M18 46 L18 14 Q18 2 34 2 L84 2 L84 28 L66 28 L66 16 L36 16 L36 46 Z" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+                                <circle cx="88" cy="24" r="10" fill="#FF6B00"/>
+                            </g>
+
+                            <!-- Groupe électrogène -->
+                            <g transform="translate(756, 258)">
+                                <rect x="0" y="10" width="96" height="82" rx="8" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+                                <rect x="12" y="24" width="54" height="48" rx="4" fill="#1e293b"/>
+                                <circle cx="80" cy="48" r="8" fill="#facc15"/>
+                                <rect x="8" y="92" width="16" height="10" rx="2" fill="#0f172a"/>
+                                <rect x="72" y="92" width="16" height="10" rx="2" fill="#0f172a"/>
+                            </g>
+
+                            Ambassadrice REDMAS (avec polo blanc & col orange) -->
+                            <g transform="translate(150, 52)">
+                                <!-- Bras gauche accueillant -->
+                                <path d="M88 188 Q20 218 -48 202" stroke="#7c4a2d" stroke-width="22" stroke-linecap="round" fill="none"/>
+                                <ellipse cx="-54" cy="200" rx="18" ry="11" fill="#7c4a2d"/>
+                                <!-- Bras droit -->
+                                <path d="M192 188 Q232 238 225 325" stroke="#7c4a2d" stroke-width="22" stroke-linecap="round" fill="none"/>
+                                <!-- Buste polo REDMAS -->
+                                <path d="M72 175 Q140 155 208 175 L228 338 L52 338 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                                <!-- Col orange -->
+                                <path d="M106 164 L140 205 L174 164 L158 152 L140 172 L122 152 Z" fill="#FF6B00"/>
+                                <!-- Logo sur le polo -->
+                                <circle cx="174" cy="228" r="14" stroke="#FF6B00" stroke-width="3" fill="none"/>
+                                <circle cx="174" cy="228" r="5" fill="#FF6B00"/>
+                                <text x="155" y="256" font-family="Inter, sans-serif" font-weight="900" font-size="13" fill="#002157">REDMAS</text>
+                                <!-- Cou & tête -->
+                                <rect x="122" y="128" width="36" height="36" rx="12" fill="#7c4a2d"/>
+                                <ellipse cx="140" cy="88" rx="46" ry="56" fill="#7c4a2d"/>
+                                <!-- Cheveux tressés -->
+                                <path d="M88 92 Q86 24 140 20 Q194 24 192 92 Q196 142 185 182 L172 178 Q178 135 174 96 L106 96 Q102 135 108 178 L95 182 Q84 142 88 92 Z" fill="#18181b"/>
+                                <!-- Yeux & sourire -->
+                                <circle cx="123" cy="84" r="5" fill="#0f172a"/>
+                                <circle cx="157" cy="84" r="5" fill="#0f172a"/>
+                                <path d="M122 110 Q140 127 158 110" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vagues courbes orange et blanche en bas du Hero -->
+        <div class="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none">
+            <svg viewBox="0 0 1440 84" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-14 sm:h-20 block">
+                <path d="M0 12C340 72 880 80 1440 26V84H0V12Z" fill="#FF6B00"/>
+                <path d="M0 36C400 84 950 76 1440 38V84H0V36Z" fill="#FFFFFF"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- 4. 5 CARTES D'ACTION HORIZONTALES (ALTERNANCE BLEU MARINE & ORANGE VIF) -->
+    <section class="relative z-20 -mt-14 sm:-mt-20 px-3 sm:px-6 lg:px-8 max-w-[1400px] mx-auto w-full">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            
+            <!-- 1. Accueil (Bleu marine) -> index.html -->
+            <a href="index.html" class="card-navy rounded-2xl p-4 text-white flex items-center justify-between gap-2.5 border-2 border-white/95">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12.22 19.85c-.18.18-.5.21-.71 0l-3.39-3.39 1.41-1.41 3.39 3.39c.19.2.51.19.71 0l3.39-3.39 1.41 1.41-3.39 3.39c.18.18.5.21.71 0l3.39-3.39 1.42 1.41-3.39 3.39zM10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-extrabold text-base sm:text-lg leading-tight truncate">Accueil</h3>
+                        <p class="text-[11px] text-blue-100 font-medium leading-tight mt-0.5">Retour à la page d'accueil</p>
+                    </div>
+                </div>
+                <span class="w-7 h-7 rounded-full bg-white text-[#002157] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </span>
+            </a>
+
+            <!-- 2. Ambassadeurs (Orange vif) -> index.html#ambassadeur -->
+            <a href="index.html#ambassadeur" class="card-orange rounded-2xl p-4 text-white flex items-center justify-between gap-2.5 border-2 border-white/95">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-extrabold text-base sm:text-lg leading-tight truncate">Ambassadeurs</h3>
+                        <p class="text-[11px] text-orange-100 font-medium leading-tight mt-0.5">Devenir ambassadeur</p>
+                    </div>
+                </div>
+                <span class="w-7 h-7 rounded-full bg-white text-[#FF6B00] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </span>
+            </a>
+
+            <!-- 3. Partenaires (Bleu marine) -> index.html#partenaire -->
+            <a href="index.html#partenaire" class="card-navy rounded-2xl p-4 text-white flex items-center justify-between gap-2.5 border-2 border-white/95">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12.22 19.85c-.18.18-.5.21-.71 0l-3.39-3.39 1.41-1.41 3.39 3.39c.19.2.51.19.71 0l3.39-3.39 1.41 1.41-3.39 3.39c.18.18.5.21.71 0l3.39-3.39 1.42 1.41-3.39 3.39zM16 11l3-3-3-3-3 3 3 3zM8 11l3-3-3-3-3 3 3 3z"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-extrabold text-base sm:text-lg leading-tight truncate">Partenaires</h3>
+                        <p class="text-[11px] text-blue-100 font-medium leading-tight mt-0.5">Investir ensemble</p>
+                    </div>
+                </div>
+                <span class="w-7 h-7 rounded-full bg-white text-[#002157] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </span>
+            </a>
+
+            <!-- 4. Voir mon dossier (Orange vif) -> index.html#dossier + info-bulle matricule -->
+            <div class="relative group">
+                <div class="tooltip-box absolute -top-12 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap bg-[#001B44] text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow-xl border border-[#FF6B00]/60">
+                    Ex. matricule : <span class="text-[#FFB800] font-extrabold">RDM2026001</span>
+                </div>
+                <a href="index.html#dossier" title="Exemple de matricule : RDM2026001" class="card-orange rounded-2xl p-4 text-white flex items-center justify-between gap-2.5 border-2 border-white/95 h-full">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-extrabold text-base sm:text-lg leading-tight">Voir mon<br>dossier</h3>
+                            <p class="text-[11px] text-orange-100 font-medium leading-tight mt-0.5">Suivre votre dossier</p>
+                        </div>
+                    </div>
+                    <span class="w-7 h-7 rounded-full bg-white text-[#FF6B00] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </span>
+                </a>
+            </div>
+
+            <!-- 5. Espace Clients (Bleu marine) -> index.html#client -->
+            <a href="index.html#client" class="card-navy rounded-2xl p-4 text-white flex items-center justify-between gap-2.5 border-2 border-white/95 sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-extrabold text-base sm:text-lg leading-tight">Espace<br>Clients</h3>
+                        <p class="text-[11px] text-blue-100 font-medium leading-tight mt-0.5">Gérer votre espace</p>
+                    </div>
+                </div>
+                <span class="w-7 h-7 rounded-full bg-white text-[#002157] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </span>
+            </a>
+        </div>
+    </section>
+        <!-- 5. BANDEAU DES 4 PILIERS -->
+    <section class="bg-[#f8fafc] py-9 sm:py-11 px-4 sm:px-6 lg:px-8 mt-3">
+        <div class="max-w-[1380px] mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 items-center lg:divide-x lg:divide-slate-300">
+                <div class="flex items-center justify-center gap-3.5 px-4">
+                    <svg class="w-10 h-10 text-[#002157] shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/>
+                        <rect x="4" y="18" width="3" height="4" rx="0.5"/><rect x="9" y="15" width="3" height="7" rx="0.5"/><rect x="14" y="13" width="3" height="9" rx="0.5"/>
+                    </svg>
+                    <span class="font-extrabold text-[#002157] text-sm sm:text-base leading-tight">Développement<br>économique</span>
+                </div>
+                <div class="flex items-center justify-center gap-3.5 px-4">
+                    <svg class="w-10 h-10 text-[#002157] shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                    <span class="font-extrabold text-[#002157] text-sm sm:text-base leading-tight">Impact social</span>
+                </div>
+                <div class="flex items-center justify-center gap-3.5 px-4">
+                    <svg class="w-10 h-10 text-[#002157] shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+                    </svg>
+                    <span class="font-extrabold text-[#002157] text-sm sm:text-base leading-tight">Qualité &amp;<br>Fiabilité</span>
+                </div>
+                <div class="flex items-center justify-center gap-3.5 px-4">
+                    <svg class="w-10 h-10 text-[#002157] shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/>
+                    </svg>
+                    <span class="font-extrabold text-[#002157] text-sm sm:text-base leading-tight">Autonomie<br>financière</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. PIED DE PAGE (FOOTER BANNER) -->
+    <footer class="mt-auto relative bg-[#001B44] text-white overflow-hidden">
+        <div class="w-full overflow-hidden leading-none bg-[#f8fafc] -mb-1">
+            <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-10 sm:h-14 block">
+                <path d="M0 0C360 65 920 10 1440 42V60H0V0Z" fill="#FF6B00"/>
+                <path d="M0 24C420 72 960 18 1440 50V60H0V24Z" fill="#001B44"/>
+            </svg>
+        </div>
+
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 relative z-10">
+            <p class="text-xl sm:text-2xl lg:text-3xl font-extrabold italic text-center md:text-left tracking-tight">
+                <span class="text-[#FF6B00]">REDMAS,</span> ensemble construisons un avenir meilleur !
+            </p>
+            <a href="index.html" class="px-6 py-3 rounded-full bg-[#FF6B00] hover:bg-[#e55f00] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-orange-500/30 flex items-center gap-2 transition shrink-0">
+                En savoir plus
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+
+        <!-- Bloc d'aide repliable (masqué par défaut) pour index.html -->
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pb-5">
+            <details class="bg-[#001330]/80 border border-white/10 rounded-xl text-xs text-slate-300">
+                <summary class="cursor-pointer px-4 py-2.5 font-semibold text-blue-200 hover:text-white select-none">
+                    Aide technique (masquée par défaut) : script de redirection à coller dans index.html avant &lt;/body&gt;
+                </summary>
+                <div class="px-4 pb-4 pt-2 space-y-2 border-t border-white/10">
+                    <p>Ce script ouvre automatiquement l'espace correspondant sans toucher à Firebase ni à vos données existantes :</p>
+                    <pre class="bg-slate-950 text-emerald-300 p-3 rounded-lg overflow-x-auto text-[11px] leading-relaxed"><code>&lt;script&gt;
+  window.addEventListener("DOMContentLoaded", function () {
+    const hash = window.location.hash;
+    const map = {
+      "#ambassadeur": ["btnAmbassadeur", "ambassadeur"],
+      "#partenaire": ["btnPartenaire", "partenaire"],
+      "#dossier": ["btnDossier", "dossier"],
+      "#client": ["btnClient", "client"]
+    };
+    const cible = map[hash];
+    if (!cible) return;
+    const el = document.getElementById(cible[0]) || document.querySelector('[data-espace="' + cible[1] + '"]');
+    if (el) el.click();
+  });
+&lt;/script&gt;</code></pre>
+                </div>
+            </details>
+        </div>
+    </footer>
+</body>
+</html>
+```
