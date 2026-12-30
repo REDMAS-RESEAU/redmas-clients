@@ -628,13 +628,17 @@
           return;
         }
       }
-      const cur = getDossier(accountKey, acc.nomComplet.toUpperCase());
+      const user = typeof auth !== "undefined" ? auth.currentUser : null;
+      const safeKey = user ? user.uid : accountKey;
+      const cur = getDossier(safeKey, acc.nomComplet.toUpperCase());
+      cur.ownerUid = user ? user.uid : "";
       cur.matriculeDebloque = code;
       cur.statutActuel = "Partenariat actif — Dépôts déverrouillés";
       cur.preuveStatut = cur.depotConfirme ? "Dépôt réussi" : "En attente de dépôt";
       saveDossier(cur);
-      renderDashboard(host, accountKey, `Code ${code} validé. Les coordonnées de dépôt sont maintenant affichées.`);
+      renderDashboard(host, safeKey, `Code ${code} validé. Les coordonnées de dépôt sont maintenant affichées.`);
     });
+
 
     const fcfaIn = host.querySelector("#rmCalcFcfa");
     const usdtIn = host.querySelector("#rmCalcUsdt");
