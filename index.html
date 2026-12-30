@@ -13,41 +13,40 @@
 <style>
 /* Bannière REDMAS sur grand écran (ordinateur / tablette) */
 .hero-redmas-banner {
+.hero-redmas-banner {
   position: relative;
   overflow: hidden;
+  min-height: 440px;
+  background-color: #0b2447;
+  background-image:
+    linear-gradient(
+      90deg,
+      #0b2447 0%,
+      #0b2447 58%,
+      rgba(11, 36, 71, 0.55) 76%,
+      rgba(11, 36, 71, 0.15) 100%
+    ),
+    url("./banniere-piliers.png");
+  background-size: 100% 100%, cover;
+  background-position: left center, 82% center;
+  background-repeat: no-repeat, no-repeat;
 }
 
-@media (min-width: 768px) {
-  .hero-redmas-banner {
-    min-height: 440px;
-    background-color: #0b2447;
-    background-image:
-      linear-gradient(
-        90deg,
-        #0b2447 0%,
-        #0b2447 52%,
-        rgba(11, 36, 71, 0.55) 66%,
-        rgba(11, 36, 71, 0.05) 100%
-      ),
-      url("./banniere-piliers.png");
-    background-size: 100% 100%, contain;
-    background-position: left center, right center;
-    background-repeat: no-repeat, no-repeat;
-  }
-
-  .hero-redmas-banner::before {
-    display: none;
-  }
-
-  .hero-redmas-banner .hero-content {
-    max-width: 56%;
-  }
+.hero-redmas-banner::before {
+  display: none;
 }
 
 .hero-redmas-banner > * {
   position: relative;
   z-index: 1;
 }
+
+@media (min-width: 768px) {
+  .hero-redmas-banner .hero-content {
+    max-width: 56%;
+  }
+}
+
 
 :root {
   --navy: #0b2447;
