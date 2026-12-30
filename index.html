@@ -464,36 +464,49 @@
         </div>
     </footer>
     <script>
-      (function () {
-        function ouvrirEspaceDepuisHash() {
-          const hash = window.location.hash;
-          const map = {
-            "#ambassadeur": ["btnAmbassadeur", "ambassadeur"],
-            "#partenaire": ["btnPartenaire", "partenaire"],
-            "#dossier": ["btnDossier", "dossier"],
-            "#client": ["btnClient", "client"]
-          };
-          const cible = map[hash];
-          if (!cible) return;
-          const el =
-            document.getElementById(cible[0]) ||
-            document.querySelector('[data-espace="' + cible[1] + '"]');
-          if (el) el.click();
-        }
+(function () {
+  window.addEventListener("error", function (err) {
+    console.warn("Erreur JS détectée :", err.message);
+  });
 
-        window.addEventListener("DOMContentLoaded", ouvrirEspaceDepuisHash);
-        window.addEventListener("hashchange", ouvrirEspaceDepuisHash);
+  function ouvrirEspaceDepuisHash() {
+    const hash = window.location.hash;
+    const map = {
+      "#ambassadeur": ["btnAmbassadeur", "ambassadeur"],
+      "#partenaire": ["btnPartenaire", "partenaire"],
+      "#dossier": ["btnDossier", "dossier"],
+      "#client": ["btnClient", "client"]
+    };
+    const cible = map[hash];
+    if (!cible) return;
+    const el =
+      document.getElementById(cible[0]) ||
+      document.querySelector('[data-espace="' + cible[1] + '"]');
+    if (el) el.click();
+  }
 
-        document.addEventListener("click", function (e) {
-          const el = e.target.closest("[data-href], [data-target]");
-          if (!el) return;
-          const url = el.getAttribute("data-href") || el.getAttribute("data-target");
-          if (url) {
-            window.location.href = url;
-          }
-        });
-      })();
-    </script>
+  window.addEventListener("DOMContentLoaded", ouvrirEspaceDepuisHash);
+  window.addEventListener("hashchange", ouvrirEspaceDepuisHash);
+
+  document.addEventListener("click", function (e) {
+    const el = e.target.closest("a, button, [data-href], [data-target], [data-espace]");
+    if (!el) return;
+
+    const url = el.getAttribute("data-href") || el.getAttribute("data-target");
+    if (url) {
+      e.preventDefault();
+      window.location.href = url;
+      return;
+    }
+
+    const espace = el.getAttribute("data-espace");
+    if (espace && !el.getAttribute("onclick")) {
+      window.location.hash = "#" + espace;
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
 
