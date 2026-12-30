@@ -19,12 +19,27 @@
 
 @media (min-width: 768px) {
   .hero-redmas-banner {
-    min-height: 420px;
-    background-image: url("./banniere-piliers.jpg") !important;
-    background-size: cover !important;
-    background-position: right center !important;
-    background-repeat: no-repeat !important;
+    min-height: 440px;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(11, 36, 71, 0.96) 0%,
+        rgba(11, 36, 71, 0.85) 48%,
+        rgba(11, 36, 71, 0.10) 72%,
+        rgba(11, 36, 71, 0.0) 100%
+      ),
+      url("./banniere-piliers.png") right center / cover no-repeat !important;
   }
+
+  .hero-redmas-banner::before {
+    display: none;
+  }
+
+  .hero-redmas-banner .hero-content {
+    max-width: 56%;
+  }
+}
+
       .hero-redmas-banner::before {
     content: "";
     position: absolute;
