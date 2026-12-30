@@ -567,16 +567,59 @@
     }
   }
 
-  auth.onAuthStateChanged((user) => {
-    if (user) {
-      document.getElementById('adminLoginCard').classList.add('hidden');
-      document.getElementById('adminDashboard').classList.remove('hidden');
-      chargerDossiers();
-    } else {
-      document.getElementById('adminLoginCard').classList.remove('hidden');
-      document.getElementById('adminDashboard').classList.add('hidden');
+  async function verifierAdminAdmis(user) {
+  if (!user) return { admis: false, role: null };
+
+  try {
+    // Option A : document Firestore nommé par UID (recommandé)
+    const docSnap = await db.collection("admins").doc(user.uid).get();
+    if (docSnap.exists) {
+      const data = docSnap.data();
+      if (data && data.actif === true) {
+        return { admis: true, role: data.role || "admin" };
+      }
     }
-  });
+    return { admis: false, role: null };
+  } catch (e) {
+    return { admis: false, role: null };
+  }
+}
+
+auth.onAuthStateChanged(async (user) => {
+  const loginCard = document.getElementById("adminLoginCard");
+  const dashboard = document.getElementById("adminDashboard");
+  const errDiv = document.getElementById("adminLoginError");
+
+  if (!user) {
+    dashboard.classList.add("hidden");
+    loginCard.classList.remove("hidden");
+    return;
+  }
+
+  const check = await verifierAdminAdmis(user);
+
+  if (!check.admis) {
+    if (errDiv) {
+      errDiv.textContent = "Compte non admis dans l'espace administration.";
+    }
+    dashboard.classList.add("hidden");
+    loginCard.classList.remove("hidden");
+    await auth.signOut();
+    return;
+  }
+
+  // Si tu veux réserver la liste/gestion des dossiers à l'admin principal :
+  const blocDossiers = document.getElementById("blocGestionDossiers");
+  if (blocDossiers) {
+    const estPrincipal = check.role === "admin_principal";
+    blocDossiers.classList.toggle("hidden", !estPrincipal);
+  }
+
+  if (errDiv) errDiv.textContent = "";
+  loginCard.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  chargerDossiers();
+});
 
   async function loginAdmin() {
     const email = document.getElementById('adminEmail').value.trim();
