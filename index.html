@@ -9,8 +9,41 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>REDMAS | Plateforme officielle</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  
+
 <style>
+  /* Bannière REDMAS sur grand écran (ordinateur / tablette) */
+.hero-redmas-banner {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 992px) {
+  .hero-redmas-banner {
+    min-height: 420px;
+    background-image: url("./redmas-header.jpg");
+    background-size: cover;
+    background-position: right center;
+    background-repeat: no-repeat;
+  }
+
+  .hero-redmas-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(11, 36, 71, 0.94) 0%,
+      rgba(11, 36, 71, 0.78) 52%,
+      rgba(11, 36, 71, 0.08) 100%
+    );
+    pointer-events: none;
+  }
+
+  .hero-redmas-banner > * {
+    position: relative;
+    z-index: 1;
+  }
+  }
 :root {
   --navy: #0b2447;
   --navy2: #14437a;
