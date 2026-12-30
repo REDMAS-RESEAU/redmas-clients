@@ -584,42 +584,51 @@
     return { admis: false, role: null };
   }
 }
-
+let verificationEnCours = false;
+let dernierUidVerifie = null;
+  
 auth.onAuthStateChanged(async (user) => {
   const loginCard = document.getElementById("adminLoginCard");
   const dashboard = document.getElementById("adminDashboard");
   const errDiv = document.getElementById("adminLoginError");
 
   if (!user) {
+    dernierUidVerifie = null;
     dashboard.classList.add("hidden");
     loginCard.classList.remove("hidden");
     return;
   }
+  if (verificationEnCours || dernierUidVerifie === user.uid) return;
+  verificationEnCours = true;
 
-  const check = await verifierAdminAdmis(user);
-
-  if (!check.admis) {
-    if (errDiv) {
-      errDiv.textContent = "Compte non admis dans l'espace administration.";
+  try {
+    const check = await verifierAdminAdmis(user);
+    if (!check.admis) {
+      if (errDiv) errDiv.textContent = "Compte non admis dans l'espace administration.";
+      dashboard.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+      await auth.signOut();
+      return;
     }
-    dashboard.classList.add("hidden");
-    loginCard.classList.remove("hidden");
-    await auth.signOut();
-    return;
-  }
 
-  // Si tu veux réserver la liste/gestion des dossiers à l'admin principal :
-  const blocDossiers = document.getElementById("blocGestionDossiers");
-  if (blocDossiers) {
-    const estPrincipal = check.role === "admin_principal";
-    blocDossiers.classList.toggle("hidden", !estPrincipal);
-  }
+    dernierUidVerifie = user.uid;
+    if (errDiv) errDiv.textContent = "";
+    loginCard.classList.add("hidden");
+    dashboard.classList.remove("hidden");
 
-  if (errDiv) errDiv.textContent = "";
-  loginCard.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-  chargerDossiers();
+    const blocDossiers = document.getElementById("blocGestionDossiers");
+    if (blocDossiers) {
+      blocDossiers.classList.toggle("hidden", check.role !== "admin_principal");
+    }
+
+    if (typeof chargerDossiers === "function") {
+      chargerDossiers();
+    }
+  } finally {
+    verificationEnCours = false;
+  }
 });
+
 
   async function loginAdmin() {
     const email = document.getElementById('adminEmail').value.trim();
