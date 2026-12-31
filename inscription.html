@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REDMAS — Formulaire de pré-inscription</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7fb;
+            color: #002157;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-3 sm:px-6">
+
+    <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+        
+        <!-- En-tête REDMAS -->
+        <div class="bg-[#002157] text-white p-6 sm:p-8 text-center relative">
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#FF6B00]">REDMAS</h1>
+            <p class="text-sm sm:text-base font-semibold mt-1 text-blue-100">
+                Réseau d'espaces de développement face à la solution chômage de masse
+            </p>
+            <div class="inline-block mt-4 px-4 py-1.5 rounded-full bg-[#FF6B00] text-white text-xs sm:text-sm font-bold">
+                FORMULAIRE DE PRÉ-INSCRIPTION EN LIGNE
+            </div>
+        </div>
+
+        <!-- Formulaire -->
+        <form id="redmasForm" class="p-5 sm:p-8 space-y-6">
+
+            <!-- 1. Type de demande -->
+            <div>
+                <h2 class="text-lg font-extrabold text-[#002157] border-b-2 border-[#FF6B00] pb-1 mb-3">
+                    1. Type de demande *
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="flex items-center gap-2 p-3 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-[#FF6B00]">
+                        <input type="radio" name="typeDemande" value="Client" checked class="accent-[#FF6B00] w-4 h-4">
+                        <span class="font-bold text-sm">Client (Équipement)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-[#FF6B00]">
+                        <input type="radio" name="typeDemande" value="Ambassadeur" class="accent-[#FF6B00] w-4 h-4">
+                        <span class="font-bold text-sm">Ambassadeur</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-[#FF6B00]">
+                        <input type="radio" name="typeDemande" value="Partenaire" class="accent-[#FF6B00] w-4 h-4">
+                        <span class="font-bold text-sm">Partenaire</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 2. Informations personnelles -->
+            <div>
+                <h2 class="text-lg font-extrabold text-[#002157] border-b-2 border-[#FF6B00] pb-1 mb-3">
+                    2. Informations du preneur *
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Nom *</label>
+                        <input type="text" id="nom" required placeholder="Ex: DJEGUEDE" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Prénom(s) *</label>
+                        <input type="text" id="prenom" required placeholder="Ex: Laurent" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Téléphone (WhatsApp) *</label>
+                        <input type="tel" id="telephone" required placeholder="Ex: 01 69 10 83 43" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Ville / Quartier de résidence *</label>
+                        <input type="text" id="ville" required placeholder="Ex: Ifangni, Ita Soumba" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-bold mb-1">Numéro de la pièce (CIP / NPI) *</label>
+                        <input type="text" id="numeroPiece" required placeholder="Entrez le numéro de votre pièce" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Équipement souhaité (affiché si Client) -->
+            <div id="sectionEquipement">
+                <h2 class="text-lg font-extrabold text-[#002157] border-b-2 border-[#FF6B00] pb-1 mb-3">
+                    3. Équipement souhaité
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer">
+                        <input type="radio" name="equipement" value="Moto" checked class="accent-[#FF6B00] w-4 h-4">
+                        <span class="font-semibold text-sm">Moto</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer">
+                        <input type="radio" name="equipement" value="Machine à coudre" class="accent-[#FF6B00] w-4 h-4">
+                        <span class="font-semibold text-sm">Machine à coudre</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer">
+                        <input type="radio" name="equipement" value="Moulin à condiments" class="accent-[#FF6B00] w-4 h-4">
+                        <span class="font-semibold text-sm">Moulin à condiments</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer">
+                        <input type="radio" name="equipement" value="Congélateur" class="accent-[#FF6B00] w-4 h-4">
+                        <span class="font-semibold text-sm">Congélateur</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer sm:col-span-2">
+                        <input type="radio" name="equipement" value="Autre" id="radioAutre" class="accent-[#FF6B00] w-4 h-4">
+                        <span class="font-semibold text-sm">Autre (à préciser ci-dessous)</span>
+                    </label>
+                </div>
+
+                <!-- Champ libre pour "Autre" -->
+                <div id="blocAutreEquipement" class="mt-2">
+                    <label class="block text-sm font-bold mb-1 text-[#002157]">
+                        Si vous avez choisi « Autre », écrivez l'équipement souhaité :
+                    </label>
+                    <input type="text" id="autreEquipement" placeholder="Ex: Groupe électrogène, ordinateur, frigo..." class="w-full p-3 border-2 border-[#FF6B00]/50 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                </div>
+
+                <div class="mt-4">
+                    <label class="block text-sm font-bold mb-1">Activité principale actuelle</label>
+                    <input type="text" id="activite" placeholder="Ex: Conducteur de moto, couturière, commerçante..." class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                </div>
+            </div>
+
+            <!-- 4. Les deux témoins -->
+            <div>
+                <h2 class="text-lg font-extrabold text-[#002157] border-b-2 border-[#FF6B00] pb-1 mb-3">
+                    4. Informations des deux (02) témoins *
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                        <p class="font-extrabold text-sm text-[#FF6B00]">Témoin 1</p>
+                        <input type="text" id="temoin1Nom" required placeholder="Nom & Prénom(s)" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm">
+                        <input type="tel" id="temoin1Tel" required placeholder="Téléphone" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                        <p class="font-extrabold text-sm text-[#FF6B00]">Témoin 2</p>
+                        <input type="text" id="temoin2Nom" required placeholder="Nom & Prénom(s)" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm">
+                        <input type="tel" id="temoin2Tel" required placeholder="Téléphone" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Pièces à fournir (Liste de contrôle) -->
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5">
+                <h2 class="text-base sm:text-lg font-extrabold text-[#002157] mb-3">
+                    5. Pièces à préparer pour votre passage au bureau
+                </h2>
+                <ul class="space-y-2 text-sm text-[#002157]">
+                    <li class="flex items-start gap-2">
+                        <input type="checkbox" required class="mt-1 accent-[#FF6B00] w-4 h-4">
+                        <span><strong>Vue d'ensemble</strong> (photo prise avec vos deux témoins au siège)</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <input type="checkbox" required class="mt-1 accent-[#FF6B00] w-4 h-4">
+                        <span><strong>Quatre (04) photos d'identité</strong> pour le preneur</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <input type="checkbox" required class="mt-1 accent-[#FF6B00] w-4 h-4">
+                        <span>Photocopie du <strong>CIP</strong> et de l'<strong>acte de naissance</strong> pour le preneur</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <input type="checkbox" required class="mt-1 accent-[#FF6B00] w-4 h-4">
+                        <span>Photocopies du <strong>CIP (ou autre carte valide)</strong> des deux témoins</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 6. Rappel important (Cartable + Frais le jour J) -->
+            <div class="bg-orange-50 border-l-4 border-[#FF6B00] p-4 sm:p-5 rounded-r-2xl">
+                <h3 class="font-extrabold text-[#002157] text-sm sm:text-base mb-1">
+                    📌 Information importante avant de vous déplacer au siège
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    Dès que votre dossier en ligne sera étudié et jugé recevable, vous devrez 
+                    <strong>préparer tous les documents originaux et photocopies dans un cartable</strong> 
+                    et nous les apporter au bureau d'Ifangni (Nouveau marché, vers Ita Soumba — lundis, jeudis et vendredis).
+                </p>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed mt-2">
+                    <strong>Frais de dossier et cautions :</strong> les montants exacts ainsi que tous les détails 
+                    vous seront communiqués directement au bureau. <strong>Le règlement complet (frais de dossier, 
+                    cautions, etc.) s'effectue uniquement le jour J</strong>, lorsque votre équipement est prêt pour la remise.
+                </p>
+            </div>
+
+            <!-- Engagement final -->
+            <label class="flex items-start gap-3 text-xs sm:text-sm font-semibold text-[#002157] cursor-pointer">
+                <input type="checkbox" required class="mt-1 accent-[#002157] w-4 h-4">
+                <span>
+                    Je certifie que les informations fournies sont exactes et j'accepte de me présenter au siège REDMAS 
+                    avec mes deux témoins et mon dossier complet dans un cartable.
+                </span>
+            </label>
+
+            <!-- Bouton Envoyer -->
+            <button type="submit" class="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#e55f00] text-white font-extrabold text-base sm:text-lg shadow-lg transition transform active:scale-[0.99]">
+                ENVOYER MA PRÉ-INSCRIPTION
+            </button>
+
+            <!-- Message de confirmation -->
+            <div id="confirmationMsg" class="hidden p-5 rounded-2xl bg-green-50 border-2 border-green-500 text-green-900 text-sm text-center font-semibold">
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById("redmasForm");
+        const confirmationMsg = document.getElementById("confirmationMsg");
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const nom = document.getElementById("nom").value.trim();
+            const prenom = document.getElementById("prenom").value.trim();
+            const equipementChoisi = document.querySelector('input[name="equipement"]:checked').value;
+            const autre = document.getElementById("autreEquipement").value.trim();
+            const equipementFinal = (equipementChoisi === "Autre" && autre) ? autre : equipementChoisi;
+
+            // Générer un numéro de dossier temporaire
+            const numeroDossier = "RED-2026-" + Math.floor(1000 + Math.random() * 9000);
+
+            confirmationMsg.innerHTML = `
+                <p class="text-lg font-extrabold mb-1">✅ Pré-inscription enregistrée !</p>
+                <p>Merci <strong>${prenom} ${nom}</strong>. Votre demande pour <strong>${equipementFinal}</strong> a bien été notée.</p>
+                <p class="mt-2">Numéro de dossier : <span class="bg-white px-2 py-1 rounded border border-green-400 font-extrabold">${numeroDossier}</span></p>
+                <p class="mt-2 text-xs text-green-800">
+                    Dès validation de votre demande, préparez tous les originaux dans un cartable et présentez-vous au bureau d'Ifangni avec vos deux témoins.
+                </p>
+            `;
+            confirmationMsg.classList.remove("hidden");
+            confirmationMsg.scrollIntoView({ behavior: "smooth" });
+        });
+    </script>
+
+</body>
+</html>
