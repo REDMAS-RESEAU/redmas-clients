@@ -243,3 +243,35 @@ document.addEventListener("DOMContentLoaded", () => {
     if (user) chargerCompteConnecte(user);
   });
 });
+window.REDMAS_FIRESTORE_CHECK_CANDIDATURE = async function (key, nomComplet) {
+  const cibleKey = String(key || "").trim().toUpperCase();
+  const cibleNom = String(nomComplet || "").trim().toLowerCase();
+
+  for (const nomCol of ["partenaires", "partnerApplications"]) {
+    try {
+      const snap = await getDocs(collection(db, nomCol));
+      for (const docSnap of snap.docs) {
+        const data = docSnap.data() || {};
+        const nomDoc = String(data.nom || data.nomComplet || data.candidat || "").trim().toLowerCase();
+        const keyDoc = String(data.cle || data.key || nomDoc)
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^A-Z0-9]+/gi, "_")
+          .replace(/^_+|_+$/g, "")
+          .toUpperCase();
+
+        if ((cibleKey && keyDoc === cibleKey) || (cibleNom && nomDoc === cibleNom)) {
+          return {
+            id: docSnap.id,
+            collection: nomCol,
+            dossierRef: data.dossierRef || docSnap.id
+          };
+        }
+      }
+    } catch (err) {
+      console.warn("Vérification candidature ignorée sur", nomCol, ":", err?.code || err);
+    }
+  }
+  return null;
+};
+
