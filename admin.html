@@ -1361,6 +1361,31 @@ function gpRenderStats() {
     <span class="gp-stat">Refusées : ${counts["Refusée"]}</span>
   `;
 }
+  async function chargerPreinscriptionsClients() {
+  const zone = document.getElementById("listePreinscriptionsClients");
+  if (!zone) return;
+
+  zone.textContent = "Chargement...";
+  try {
+    const snap = await getDocs(collection(db, "preinscriptions_clients"));
+    if (snap.empty) {
+      zone.textContent = "Aucune préinscription enregistrée.";
+      return;
+    }
+
+    let html = "<ul>";
+    snap.forEach((docSnap) => {
+      const d = docSnap.data() || {};
+      const nom = `${d.prenom || ""} ${d.nom || ""}`.trim() || docSnap.id;
+      html += `<li><strong>${nom}</strong> — Tél : ${d.telephone || "-"} — Dossier : ${d.numeroDossier || docSnap.id} — Équipement : ${d.equipement || "-"} (${d.statut || "Nouveau"})</li>`;
+    });
+    html += "</ul>";
+    zone.innerHTML = html;
+  } catch (err) {
+    zone.textContent = "Erreur de lecture : " + (err?.message || err);
+  }
+}
+
 async function upsertValidatedPartnerFromCandidature(candidatureId, data = {}, decisionNote = "") {
   if (!candidatureId) return;
 
