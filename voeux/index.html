@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meilleurs Vœux 2027 — Olamidé</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold-light: #fff6c9;
+      --gold-mid: #e6b84c;
+      --gold-dark: #8c5f14;
+      --ivory: #fdf8ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a2433;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--ivory);
+      user-select: none;
+    }
+
+    #scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Écran d'ouverture classique */
+    #intro {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, rgba(28, 36, 48, 0.55), rgba(10, 14, 20, 0.88));
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+      padding: 24px;
+    }
+
+    #intro.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #intro h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      letter-spacing: 0.14em;
+      background: linear-gradient(180deg, #fff9d6 0%, #f0c254 45%, #a8741a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      margin-bottom: 12px;
+    }
+
+    #intro p {
+      font-size: clamp(1.15rem, 2.3vw, 1.55rem);
+      font-style: italic;
+      color: #f5ebd4;
+      max-width: 560px;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .btn-gold {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #2b1d05;
+      background: linear-gradient(180deg, #fff3b0 0%, #e4b443 50%, #b5821f 100%);
+      border: 1px solid #fff2b8;
+      border-radius: 999px;
+      padding: 14px 34px;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(230, 184, 76, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 28px rgba(240, 194, 84, 0.55);
+    }
+
+    /* Message de vœux final */
+    #message {
+      position: absolute;
+      left: 50%;
+      bottom: 12%;
+      transform: translateX(-50%) translateY(20px);
+      text-align: center;
+      z-index: 10;
+      width: min(92vw, 820px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s ease, transform 1.4s ease;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.6);
+    }
+
+    #message.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #message .signature {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.3rem, 3.2vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #fff8d1 0%, #f1c357 55%, #c18d28 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+
+    #message .wishes {
+      font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+      font-style: italic;
+      color: #fffaf0;
+      line-height: 1.5;
+    }
+
+    /* Contrôles discrets */
+    #controls {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 15;
+      background: rgba(15, 20, 28, 0.58);
+      border: 1px solid rgba(230, 184, 76, 0.38);
+      border-radius: 999px;
+      padding: 6px 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: none;
+      color: #f7e4b2;
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      padding: 4px 8px;
+      transition: color 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      color: #ffffff;
+    }
+
+    #volume {
+      width: 72px;
+      accent-color: #e6b84c;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="scene">
+    <canvas id="canvas"></canvas>
+
+    <div id="controls">
+      <button class="ctrl-btn" id="replayBtn" title="Rejouer">Rejouer</button>
+      <button class="ctrl-btn" id="soundBtn" title="Couper ou activer le son">Son : Activé</button>
+      <input id="volume" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Volume" />
+    </div>
+
+    <div id="message">
+      <div class="signature">Olamidé vous souhaite...</div>
+      <div class="wishes">
+        une merveilleuse année 2027, remplie de joie, de paix, de santé,<br />
+        d'amour sincère et de bonheur pour vous et tous vos proches.
+      </div>
+    </div>
+
+    <div id="intro">
+      <h1>2027</h1>
+      <p>Un instant d'or et de fleurs de joie préparé pour les personnes les plus chères.</p>
+      <button class="btn-gold" id="startBtn">Ouvrir les vœux 2027</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const intro = document.getElementById('intro');
+    const startBtn = document.getElementById('startBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const volumeSlider = document.getElementById('volume');
+    const messageEl = document.getElementById('message');
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let groundY = H * 0.78;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      groundY = H * 0.78;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      generateTrees();
+    }
+
+    // --- Audio (Web Audio API : Timbale classique + cloche dorée + harpe) ---
+    let audioCtx = null;
+    let masterGain = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = parseFloat(volumeSlider.value);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playImpactSound(intensity = 1) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      // Coup de timbale profond
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(115 * intensity, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.95 * intensity, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.95);
+
+      // Résonance métallique d'or
+      const chime = audioCtx.createOscillator();
+      const chimeGain = audioCtx.createGain();
+      chime.type = 'sine';
+      chime.frequency.setValueAtTime(520 + Math.random() * 90, now);
+      chime.frequency.exponentialRampToValueAtTime(480, now + 1.1);
+      chimeGain.gain.setValueAtTime(0.001, now);
+      chimeGain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+      chime.connect(chimeGain);
+      chimeGain.connect(masterGain);
+      chime.start(now);
+      chime.stop(now + 1.35);
+
+      // Bruit sourd de terre
+      const bufferSize = audioCtx.sampleRate * 0.35;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 320;
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.45 * intensity, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(masterGain);
+      noise.start(now);
+    }
+
+    function playHarpMelody() {
+      if (!soundEnabled || !audioCtx) return;
+      const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, i) => {
+        const start = audioCtx.currentTime + i * 0.22;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.18, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 1.8);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(start);
+        osc.stop(start + 1.85);
+      });
+    }
+
+    // --- Paysage terrestre & arbres ---
+    let trees = [];
+    function generateTrees() {
+      trees = [];
+      const count = Math.max(10, Math.floor(W / 110));
+      for (let i = 0; i < count; i++) {
+        const x = (i / (count - 1)) * W + (Math.random() - 0.5) * 40;
+        const type = Math.random() > 0.4 ? 'oak' : 'cypress';
+        const scale = 0.72 + Math.random() * 0.65;
+        const layer = Math.random() > 0.45 ? 1 : 0; // 0 = arrière-plan, 1 = premier plan
+        trees.push({
+          x,
+          y: groundY + (layer === 1 ? 6 : -6) + (Math.random() - 0.5) * 6,
+          type,
+          scale,
+          layer,
+          phase: Math.random() * Math.PI * 2,
+          shake: 0
+        });
+      }
+      trees.sort((a, b) => a.layer - b.layer);
+    }
+
+    // --- Particules : poussière de terre, étincelles d'or, ondes de choc, fleurs de joie ---
+    let sparks = [];
+    let dust = [];
+    let shockwaves = [];
+    let flowers = [];
+
+    function spawnImpact(x, y, strength = 1) {
+      // Onde de choc
+      shockwaves.push({
+        x, y,
+        r: 12,
+        maxR: (130 + 60 * strength),
+        alpha: 0.9
+      });
+
+      // Étincelles d'or
+      for (let i = 0; i < 38 * strength; i++) {
+        const angle = -Math.PI * Math.random();
+        const speed = 140 + Math.random() * 340 * strength;
+        sparks.push({
+          x, y: y - 4,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 60,
+          life: 0.7 + Math.random() * 0.7,
+          maxLife: 1.4,
+          size: 2 + Math.random() * 3.5,
+          color: Math.random() > 0.3 ? '#ffe58a' : '#ffffff'
+        });
+      }
+
+      // Nuages de poussière de terre
+      for (let i = 0; i < 22 * strength; i++) {
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        dust.push({
+          x: x + (Math.random() - 0.5) * 50,
+          y: y - 2,
+          vx: dir * (40 + Math.random() * 140 * strength),
+          vy: -25 - Math.random() * 65,
+          r: 14 + Math.random() * 26,
+          alpha: 0.55,
+          life: 0.9 + Math.random() * 0.7
+        });
+      }
+
+      // Faire frémir les arbres
+      trees.forEach(t => {
+        const dist = Math.abs(t.x - x);
+        const falloff = Math.max(0.2, 1 - dist / (W * 0.75));
+        t.shake = Math.max(t.shake, 14 * strength * falloff);
+      });
+    }
+
+    function createFlower(burst = false) {
+      const palette = ['#ff7a9e', '#ffd97d', '#fff6e8', '#f4a261', '#ff9ebb', '#e9c46a'];
+      return {
+        x: burst ? W * 0.5 + (Math.random() - 0.5) * 140 : Math.random() * W,
+        y: burst ? H * 0.42 + (Math.random() - 0.5) * 80 : -30 - Math.random() * 60,
+        vx: burst ? (Math.random() - 0.5) * 260 : (Math.random() - 0.5) * 45,
+        vy: burst ? -80 - Math.random() * 180 : 45 + Math.random() * 55,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 3.2,
+        size: 7 + Math.random() * 9,
+        petals: 5 + Math.floor(Math.random() * 2),
+        color: palette[Math.floor(Math.random() * palette.length)],
+        sway: Math.random() * Math.PI * 2,
+        alpha: 0.95
+      };
+    }
+
+    // --- Chiffres en or 2, 0, 2, 7 ---
+    const chars = ['2', '0', '2', '7'];
+    let digits = [];
+    let phase = 'idle'; // idle | falling | vibration | gather | celebrate
+    let phaseTime = 0;
+    let screenShake = 0;
+    let flashAlpha = 0;
+    let flowerTimer = 0;
+    let lastTime = performance.now();
+
+    function resetAnimation() {
+      sparks = [];
+      dust = [];
+      shockwaves = [];
+      flowers = [];
+      screenShake = 0;
+      flashAlpha = 0;
+      phase = 'falling';
+      phaseTime = 0;
+      messageEl.classList.remove('visible');
+
+      const fontSize = Math.min(W * 0.21, H * 0.28, 220);
+      const spacing = fontSize * 0.78;
+      const startX = W / 2 - spacing * 1.5;
+
+      digits = chars.map((ch, i) => ({
+        char: ch,
+        index: i,
+        dropX: W * (0.2 + i * 0.2),
+        targetX: startX + i * spacing,
+        x: W * (0.2 + i * 0.2),
+        y: -fontSize * 1.4,
+        vy: 0,
+        targetY: groundY - fontSize * 0.08,
+        centerY: H * 0.44,
+        size: fontSize,
+        delay: i * 0.68,
+        started: false,
+        landed: false,
+        bounceCount: 0,
+        rot: (Math.random() - 0.5) * 0.16,
+        scaleX: 1,
+        scaleY: 1
+      }));
+    }
+
+    function drawSkyAndLand(time) {
+      // Ciel de crépuscule doré classique
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+      sky.addColorStop(0, '#182438');
+      sky.addColorStop(0.45, '#3b4a62');
+      sky.addColorStop(0.78, '#b97e56');
+      sky.addColorStop(1, '#f3ca82');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, groundY + 40);
+
+      // Halo solaire à l'horizon
+      const sunX = W * 0.5;
+      const sunY = groundY - H * 0.03;
+      const sun = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, W * 0.42);
+      sun.addColorStop(0, 'rgba(255, 245, 200, 0.72)');
+      sun.addColorStop(0.35, 'rgba(244, 193, 106, 0.28)');
+      sun.addColorStop(1, 'rgba(244, 193, 106, 0)');
+      ctx.fillStyle = sun;
+      ctx.fillRect(0, 0, W, groundY + 40);
+
+      // Montagnes lointaines
+      ctx.fillStyle = '#363b4c';
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      for (let x = 0; x <= W; x += 60) {
+        const mh = Math.sin(x * 0.0045 + 1.2) * 38 + Math.cos(x * 0.011) * 18 + 52;
+        ctx.lineTo(x, groundY - mh);
+      }
+      ctx.lineTo(W, groundY + 30);
+      ctx.lineTo(0, groundY + 30);
+      ctx.closePath();
+      ctx.fill();
+
+      // Colline intermédiaire verdoyante
+      ctx.fillStyle = '#2d402c';
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      for (let x = 0; x <= W; x += 45) {
+        const hh = Math.sin(x * 0.006 + 3.1) * 18 + Math.cos(x * 0.014) * 9 + 18;
+        ctx.lineTo(x, groundY - hh);
+      }
+      ctx.lineTo(W, groundY + 30);
+      ctx.lineTo(0, groundY + 30);
+      ctx.closePath();
+      ctx.fill();
+
+      // Arbres d'arrière-plan
+      drawTreesLayer(0, time);
+
+      // Sol : vraie terre et herbe sombre
+      const earth = ctx.createLinearGradient(0, groundY - 4, 0, H);
+      earth.addColorStop(0, '#3a4a2a');
+      earth.addColorStop(0.14, '#4e3924');
+      earth.addColorStop(0.5, '#332315');
+      earth.addColorStop(1, '#18100a');
+      ctx.fillStyle = earth;
+      ctx.fillRect(0, groundY, W, H - groundY);
+
+      // Ligne d'herbe lumineuse
+      ctx.strokeStyle = 'rgba(220, 190, 110, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(W, groundY);
+      ctx.stroke();
+
+      // Arbres de premier plan
+      drawTreesLayer(1, time);
+    }
+
+    function drawTreesLayer(layer, time) {
+      for (const t of trees) {
+        if (t.layer !== layer) continue;
+        const sway = Math.sin(time * 1.1 + t.phase) * 3.5 + Math.sin(time * 28) * t.shake;
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        ctx.rotate(sway * 0.012);
+        ctx.scale(t.scale, t.scale);
+
+        // Tronc
+        ctx.fillStyle = layer === 1 ? '#2b1c12' : '#241c17';
+        ctx.fillRect(-5, -48, 10, 52);
+
+        if (t.type === 'oak') {
+          ctx.fillStyle = layer === 1 ? '#1f3620' : '#253827';
+          ctx.beginPath();
+          ctx.arc(0, -68, 32, 0, Math.PI * 2);
+          ctx.arc(-22, -55, 22, 0, Math.PI * 2);
+          ctx.arc(22, -54, 21, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Touche de lumière dorée du crépuscule
+          ctx.fillStyle = 'rgba(240, 195, 110, 0.14)';
+          ctx.beginPath();
+          ctx.arc(0, -76, 26, Math.PI, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Cyprès classique
+          ctx.fillStyle = layer === 1 ? '#1a2f1c' : '#223325';
+          ctx.beginPath();
+          ctx.moveTo(0, -118);
+          ctx.quadraticCurveTo(22, -62, 16, -24);
+          ctx.lineTo(-16, -24);
+          ctx.quadraticCurveTo(-22, -62, 0, -118);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawGoldDigit(d, time) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      ctx.scale(d.scaleX, d.scaleY);
+
+      ctx.font = `900 ${d.size}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      // Ombre 3D en relief bronze
+      ctx.fillStyle = '#5c3b08';
+      for (let i = 1; i <= 7; i++) {
+        ctx.fillText(d.char, i * 1.1, i * 1.2);
+      }
+
+      // Dégradé or massif brossé
+      const grad = ctx.createLinearGradient(0, -d.size * 0.85, 0, 8);
+      grad.addColorStop(0, '#fff9d9');
+      grad.addColorStop(0.28, '#f5cc63');
+      grad.addColorStop(0.55, '#c68d21');
+      grad.addColorStop(0.82, '#ffeb99');
+      grad.addColorStop(1, '#8c5d11');
+
+      ctx.shadowColor = 'rgba(255, 210, 90, 0.45)';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = grad;
+      ctx.fillText(d.char, 0, 0);
+
+      // Liseré lumineux
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 248, 210, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.strokeText(d.char, 0, 0);
+
+      // Reflet mobile doux
+      const shine = (Math.sin(time * 2.2 + d.index) + 1) * 0.5;
+      ctx.fillStyle = `rgba(255,255,255,${0.12 + shine * 0.14})`;
+      ctx.fillText(d.char, 0, -1);
+
+      ctx.restore();
+    }
+
+    function drawFlower(f) {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.globalAlpha = f.alpha;
+
+      for (let i = 0; i < f.petals; i++) {
+        ctx.rotate((Math.PI * 2) / f.petals);
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.ellipse(0, -f.size * 0.62, f.size * 0.36, f.size * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cœur doré
+      ctx.fillStyle = '#ffe17d';
+      ctx.beginPath();
+      ctx.arc(0, 0, f.size * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function update(dt, nowSec) {
+      // Atténuation de la secousse de la caméra et des arbres
+      screenShake = Math.max(0, screenShake - dt * 28);
+      flashAlpha = Math.max(0, flashAlpha - dt * 1.4);
+      trees.forEach(t => {
+        t.shake = Math.max(0, t.shake - dt * 16);
+      });
+
+      if (phase === 'falling') {
+        phaseTime += dt;
+        let allLanded = true;
+        digits.forEach(d => {
+          if (phaseTime >= d.delay) {
+            d.started = true;
+            if (!d.landed) {
+              d.vy += 1750 * dt; // Gravité puissante
+              d.y += d.vy * dt;
+              if (d.y >= d.targetY) {
+                d.y = d.targetY;
+                if (d.bounceCount === 0) {
+                  d.bounceCount = 1;
+                  d.vy = -260;
+                  d.scaleX = 1.18;
+                  d.scaleY = 0.84;
+                  screenShake = Math.max(screenShake, 16);
+                  spawnImpact(d.x, groundY, 1.15);
+                  playImpactSound(0.95 + d.index * 0.08);
+                } else {
+                  d.landed = true;
+                  d.vy = 0;
+                  d.rot = 0;
+                  spawnImpact(d.x, groundY, 0.45);
+                }
+              }
+            }
+          }
+          // Retour élastique de la forme
+          d.scaleX += (1 - d.scaleX) * Math.min(1, dt * 10);
+          d.scaleY += (1 - d.scaleY) * Math.min(1, dt * 10);
+          if (!d.landed) allLanded = false;
+        });
+
+        if (allLanded) {
+          phase = 'vibration';
+          phaseTime = 0;
+        }
+      } else if (phase === 'vibration') {
+        phaseTime += dt;
+        screenShake = 5.5;
+        digits.forEach(d => {
+          d.x = d.dropX + (Math.random() - 0.5) * 8;
+          d.y = d.targetY + (Math.random() - 0.5) * 6;
+        });
+        if (phaseTime > 0.75) {
+          phase = 'gather';
+          phaseTime = 0;
+          flashAlpha = 0.55;
+          playHarpMelody();
+          for (let i = 0; i < 65; i++) {
+            flowers.push(createFlower(true));
+          }
+        }
+      } else if (phase === 'gather') {
+        phaseTime += dt;
+        const p = Math.min(1, phaseTime / 1.15);
+        const ease = 1 - Math.pow(1 - p, 3);
+        digits.forEach(d => {
+          d.x = d.dropX + (d.targetX - d.dropX) * ease;
+          d.y = d.targetY + (d.centerY - d.targetY) * ease;
+        });
+        if (p >= 1) {
+          phase = 'celebrate';
+          phaseTime = 0;
+          messageEl.classList.add('visible');
+        }
+      } else if (phase === 'celebrate') {
+        phaseTime += dt;
+        // Douce lévitation dorée
+        digits.forEach(d => {
+          d.x = d.targetX;
+          d.y = d.centerY + Math.sin(nowSec * 1.8 + d.index * 0.5) * 7;
+        });
+        // Pluie continue de fleurs de joie
+        flowerTimer += dt;
+        if (flowerTimer > 0.14 && flowers.length < 95) {
+          flowerTimer = 0;
+          flowers.push(createFlower(false));
+        }
+      }
+
+      // Mise à jour des ondes de choc
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 6);
+        sw.alpha -= dt * 1.3;
+        if (sw.alpha <= 0) shockwaves.splice(i, 1);
+      }
+
+      // Étincelles
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.vy += 420 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.life -= dt;
+        if (s.life <= 0) sparks.splice(i, 1);
+      }
+
+      // Poussière de terre
+      for (let i = dust.length - 1; i >= 0; i--) {
+        const p = dust[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.r += dt * 18;
+        p.alpha -= dt * 0.45;
+        p.life -= dt;
+        if (p.life <= 0 || p.alpha <= 0) dust.splice(i, 1);
+      }
+
+      // Fleurs de joie
+      for (let i = flowers.length - 1; i >= 0; i--) {
+        const f = flowers[i];
+        f.vy += (phase === 'gather' ? 180 : 12) * dt;
+        f.vy = Math.min(f.vy, 95);
+        f.x += (f.vx + Math.sin(nowSec * 1.8 + f.sway) * 24) * dt;
+        f.y += f.vy * dt;
+        f.rot += f.vRot * dt;
+        if (f.y > H + 40) {
+          if (phase === 'celebrate') {
+            f.y = -30;
+            f.x = Math.random() * W;
+            f.vy = 45 + Math.random() * 50;
+          } else {
+            flowers.splice(i, 1);
+          }
+        }
+      }
+    }
+
+    function render(time) {
+      const nowSec = time * 0.001;
+      const dt = Math.min(0.05, (time - lastTime) * 0.001);
+      lastTime = time;
+
+      update(dt, nowSec);
+
+      ctx.save();
+      if (screenShake > 0.2) {
+        ctx.translate(
+          (Math.random() - 0.5) * screenShake,
+          (Math.random() - 0.5) * screenShake
+        );
+      }
+
+      drawSkyAndLand(nowSec);
+
+      // Ondes de choc sur la terre
+      shockwaves.forEach(sw => {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 224, 130, ${Math.max(0, sw.alpha)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(sw.x, sw.y, sw.r, sw.r * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Poussière de terre
+      dust.forEach(p => {
+        ctx.fillStyle = `rgba(110, 82, 54, ${Math.max(0, p.alpha)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Chiffres en or
+      digits.forEach(d => {
+        if (d.started) drawGoldDigit(d, nowSec);
+      });
+
+      // Étincelles
+      sparks.forEach(s => {
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Fleurs de joie
+      flowers.forEach(drawFlower);
+
+      // Flash doré lors de la réunion
+      if (flashAlpha > 0.01) {
+        ctx.fillStyle = `rgba(255, 240, 190, ${flashAlpha})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.restore();
+      requestAnimationFrame(render);
+    }
+
+    // --- Événements ---
+    startBtn.addEventListener('click', () => {
+      initAudio();
+      intro.classList.add('hidden');
+      resetAnimation();
+    });
+
+    replayBtn.addEventListener('click', () => {
+      initAudio();
+      intro.classList.add('hidden');
+      resetAnimation();
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? 'Son : Activé' : 'Son : Coupé';
+      if (masterGain) {
+        masterGain.gain.value = soundEnabled ? parseFloat(volumeSlider.value) : 0;
+      }
+    });
+
+    volumeSlider.addEventListener('input', () => {
+      if (masterGain && soundEnabled) {
+        masterGain.gain.value = parseFloat(volumeSlider.value);
+      }
+    });
+
+    window.addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>q
