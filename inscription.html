@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>REDMAS — Formulaire de pré-inscription</title>
+    <title>REDMAS — Pré-inscription Client (Équipement)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -25,38 +25,17 @@
                 Réseau d'espaces de développement face à la solution chômage de masse
             </p>
             <div class="inline-block mt-4 px-4 py-1.5 rounded-full bg-[#FF6B00] text-white text-xs sm:text-sm font-bold">
-                FORMULAIRE DE PRÉ-INSCRIPTION EN LIGNE
+                PRÉ-INSCRIPTION CLIENT — DEMANDE D'ÉQUIPEMENT
             </div>
         </div>
 
         <!-- Formulaire -->
         <form id="redmasForm" class="p-5 sm:p-8 space-y-6">
 
-            <!-- 1. Type de demande -->
+            <!-- 1. Informations personnelles -->
             <div>
                 <h2 class="text-lg font-extrabold text-[#002157] border-b-2 border-[#FF6B00] pb-1 mb-3">
-                    1. Type de demande *
-                </h2>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <label class="flex items-center gap-2 p-3 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-[#FF6B00]">
-                        <input type="radio" name="typeDemande" value="Client" checked class="accent-[#FF6B00] w-4 h-4">
-                        <span class="font-bold text-sm">Client (Équipement)</span>
-                    </label>
-                    <label class="flex items-center gap-2 p-3 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-[#FF6B00]">
-                        <input type="radio" name="typeDemande" value="Ambassadeur" class="accent-[#FF6B00] w-4 h-4">
-                        <span class="font-bold text-sm">Ambassadeur</span>
-                    </label>
-                    <label class="flex items-center gap-2 p-3 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-[#FF6B00]">
-                        <input type="radio" name="typeDemande" value="Partenaire" class="accent-[#FF6B00] w-4 h-4">
-                        <span class="font-bold text-sm">Partenaire</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- 2. Informations personnelles -->
-            <div>
-                <h2 class="text-lg font-extrabold text-[#002157] border-b-2 border-[#FF6B00] pb-1 mb-3">
-                    2. Informations du preneur *
+                    1. Informations du preneur *
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -82,10 +61,10 @@
                 </div>
             </div>
 
-            <!-- 3. Équipement souhaité (affiché si Client) -->
+            <!-- 2. Équipement souhaité -->
             <div id="sectionEquipement">
                 <h2 class="text-lg font-extrabold text-[#002157] border-b-2 border-[#FF6B00] pb-1 mb-3">
-                    3. Équipement souhaité
+                    2. Équipement souhaité *
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer">
@@ -124,10 +103,10 @@
                 </div>
             </div>
 
-            <!-- 4. Les deux témoins -->
+            <!-- 3. Les deux témoins -->
             <div>
                 <h2 class="text-lg font-extrabold text-[#002157] border-b-2 border-[#FF6B00] pb-1 mb-3">
-                    4. Informations des deux (02) témoins *
+                    3. Informations des deux (02) témoins *
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
@@ -143,10 +122,10 @@
                 </div>
             </div>
 
-            <!-- 5. Pièces à fournir (Liste de contrôle) -->
+            <!-- 4. Pièces à fournir (Liste de contrôle) -->
             <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5">
                 <h2 class="text-base sm:text-lg font-extrabold text-[#002157] mb-3">
-                    5. Pièces à préparer pour votre passage au bureau
+                    4. Pièces à préparer pour votre passage au bureau
                 </h2>
                 <ul class="space-y-2 text-sm text-[#002157]">
                     <li class="flex items-start gap-2">
@@ -168,7 +147,7 @@
                 </ul>
             </div>
 
-            <!-- 6. Rappel important (Cartable + Frais le jour J) -->
+            <!-- 5. Rappel important (Cartable + Frais le jour J) -->
             <div class="bg-orange-50 border-l-4 border-[#FF6B00] p-4 sm:p-5 rounded-r-2xl">
                 <h3 class="font-extrabold text-[#002157] text-sm sm:text-base mb-1">
                     📌 Information importante avant de vous déplacer au siège
