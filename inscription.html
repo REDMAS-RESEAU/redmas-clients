@@ -40,15 +40,15 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-bold mb-1">Nom *</label>
-                        <input type="text" id="nom" required placeholder="Ex: DJEGUEDE" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                        <input type="text" id="nom" required placeholder="Ex: COFFI" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
                     </div>
                     <div>
                         <label class="block text-sm font-bold mb-1">Prénom(s) *</label>
-                        <input type="text" id="prenom" required placeholder="Ex: Laurent" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                        <input type="text" id="prenom" required placeholder="Ex: Jean" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
                     </div>
                     <div>
                         <label class="block text-sm font-bold mb-1">Téléphone (WhatsApp) *</label>
-                        <input type="tel" id="telephone" required placeholder="Ex: 01 69 10 83 43" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
+                        <input type="tel" id="telephone" required placeholder="Ex: 01 69 11 88 43" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#FF6B00]">
                     </div>
                     <div>
                         <label class="block text-sm font-bold mb-1">Ville / Quartier de résidence *</label>
@@ -185,34 +185,96 @@
         </form>
     </div>
 
-    <script>
+        <!-- Connexion à Firebase Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // 1. COLLEZ ICI VOTRE CONFIGURATION FIREBASE
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
+  authDomain: "le-client.firebaseapp.com",
+  databaseURL: "https://le-client-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "le-client",
+  storageBucket: "le-client.firebasestorage.app",
+  messagingSenderId: "1075520004944",
+  appId: "1:1075520004944:web:46f84532b6860255d88255",
+  measurementId: "G-WCDPBZM3VD"
+};
+
+        // Initialisation de Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
         const form = document.getElementById("redmasForm");
         const confirmationMsg = document.getElementById("confirmationMsg");
+        const submitBtn = form.querySelector('button[type="submit"]');
 
-        form.addEventListener("submit", function (e) {
+        form.addEventListener("submit", async function (e) {
             e.preventDefault();
+
+            // Désactiver le bouton pendant l'envoi
+            submitBtn.disabled = true;
+            submitBtn.textContent = "ENVOI EN COURS...";
 
             const nom = document.getElementById("nom").value.trim();
             const prenom = document.getElementById("prenom").value.trim();
+            const telephone = document.getElementById("telephone").value.trim();
+            const ville = document.getElementById("ville").value.trim();
+            const numeroPiece = document.getElementById("numeroPiece").value.trim();
+            const activite = document.getElementById("activite").value.trim();
+
             const equipementChoisi = document.querySelector('input[name="equipement"]:checked').value;
             const autre = document.getElementById("autreEquipement").value.trim();
             const equipementFinal = (equipementChoisi === "Autre" && autre) ? autre : equipementChoisi;
 
-            // Générer un numéro de dossier temporaire
-            const numeroDossier = "RED-2026-" + Math.floor(1000 + Math.random() * 9000);
+            const temoin1Nom = document.getElementById("temoin1Nom").value.trim();
+            const temoin1Tel = document.getElementById("temoin1Tel").value.trim();
+            const temoin2Nom = document.getElementById("temoin2Nom").value.trim();
+            const temoin2Tel = document.getElementById("temoin2Tel").value.trim();
 
-            confirmationMsg.innerHTML = `
-                <p class="text-lg font-extrabold mb-1">✅ Pré-inscription enregistrée !</p>
-                <p>Merci <strong>${prenom} ${nom}</strong>. Votre demande pour <strong>${equipementFinal}</strong> a bien été notée.</p>
-                <p class="mt-2">Numéro de dossier : <span class="bg-white px-2 py-1 rounded border border-green-400 font-extrabold">${numeroDossier}</span></p>
-                <p class="mt-2 text-xs text-green-800">
-                    Dès validation de votre demande, préparez tous les originaux dans un cartable et présentez-vous au bureau d'Ifangni avec vos deux témoins.
-                </p>
-            `;
-            confirmationMsg.classList.remove("hidden");
-            confirmationMsg.scrollIntoView({ behavior: "smooth" });
+            const numeroDossier = "DOC2026015-" + Math.floor(1000 + Math.random() * 9000);
+
+            try {
+                // Enregistrement dans la collection "preinscriptions_clients"
+                await addDoc(collection(db, "preinscriptions_clients"), {
+                    numeroDossier: numeroDossier,
+                    nom: nom,
+                    prenom: prenom,
+                    telephone: telephone,
+                    ville: ville,
+                    numeroPiece: numeroPiece,
+                    equipement: equipementFinal,
+                    activite: activite,
+                    temoin1: { nom: temoin1Nom, telephone: temoin1Tel },
+                    temoin2: { nom: temoin2Nom, telephone: temoin2Tel },
+                    statut: "Nouveau",
+                    dateCreation: serverTimestamp()
+                });
+
+                confirmationMsg.innerHTML = `
+                    <p class="text-lg font-extrabold mb-1">✅ Pré-inscription enregistrée !</p>
+                    <p>Merci <strong>${prenom} ${nom}</strong>. Votre demande pour <strong>${equipementFinal}</strong> a bien été envoyée à REDMAS.</p>
+                    <p class="mt-2">Numéro de dossier : <span class="bg-white px-2 py-1 rounded border border-green-400 font-extrabold">${numeroDossier}</span></p>
+                    <p class="mt-2 text-xs text-green-800">
+                        Dès validation de votre demande, préparez tous les originaux dans un cartable et présentez-vous au bureau d'Ifangni avec vos deux témoins.
+                    </p>
+                `;
+                confirmationMsg.classList.remove("hidden");
+                form.reset();
+                confirmationMsg.scrollIntoView({ behavior: "smooth" });
+
+            } catch (error) {
+                console.error("Erreur Firebase :", error);
+                alert("Une erreur est survenue lors de l'envoi. Vérifiez votre connexion internet et réessayez.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "ENVOYER MA PRÉ-INSCRIPTION";
+            }
         });
     </script>
+
 
 </body>
 </html>
