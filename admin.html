@@ -1361,7 +1361,41 @@ function gpRenderStats() {
     <span class="gp-stat">Refusées : ${counts["Refusée"]}</span>
   `;
 }
-  async function chargerPreinscriptionsClients() {
+  function nettoyerNumeroWhatsApp(tel) {
+  let chiffres = String(tel || "").replace(/\D/g, "");
+  if (!chiffres) return "";
+  // Si le numéro béninois commence par 01 (10 chiffres), ajoute l'indicatif 229
+  if (chiffres.length === 10 && chiffres.startsWith("01")) {
+    chiffres = "229" + chiffres;
+  }
+  return chiffres;
+}
+
+function ouvrirWhatsAppPreinscription(nom, tel, dossier, equipement, statut) {
+  const numeroWa = nettoyerNumeroWhatsApp(tel);
+  if (!numeroWa) {
+    alert("Numéro WhatsApp introuvable pour ce dossier.");
+    return;
+  }
+
+  const motDePasse = prompt(`Mot de passe pour ${nom} (${dossier}) :`, "");
+  if (motDePasse === null) return;
+
+  const lignes = [
+    `Bonjour ${nom},`,
+    `Votre pré-inscription chez REDMAS est bien enregistrée.`,
+    `Numéro de dossier : ${dossier}`,
+    `Équipement : ${equipement}`,
+    `Statut : ${statut}`,
+    motDePasse.trim() ? `Mot de passe : ${motDePasse.trim()}` : `Mot de passe : (à définir)`,
+    `Allez dans l'espace "Voir mon dossier" sur la plateforme REDMAS pour vérifier l'état de votre dossier en attendant.`
+  ];
+
+  const texte = encodeURIComponent(lignes.join("\n"));
+  window.open(`https://wa.me/${numeroWa}?text=${texte}`, "_blank", "noopener");
+}
+
+async function chargerPreinscriptionsClients() {
   const zone = document.getElementById("listePreinscriptionsClients");
   if (!zone) return;
 
@@ -1373,14 +1407,39 @@ function gpRenderStats() {
       return;
     }
 
-    let html = "<ul>";
+    const ul = document.createElement("ul");
+
     snap.forEach((docSnap) => {
       const d = docSnap.data() || {};
       const nom = `${d.prenom || ""} ${d.nom || ""}`.trim() || docSnap.id;
-      html += `<li><strong>${nom}</strong> — Tél : ${d.telephone || "-"} — Dossier : ${d.numeroDossier || docSnap.id} — Équipement : ${d.equipement || "-"} (${d.statut || "Nouveau"})</li>`;
+      const tel = d.telephone || "";
+      const dossier = d.numeroDossier || docSnap.id;
+      const equipement = d.equipement || "-";
+      const statut = d.statut || "Nouveau";
+
+      const li = document.createElement("li");
+      li.style.marginBottom = "8px";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "WhatsApp";
+      btn.style.marginRight = "8px";
+      btn.style.padding = "2px 8px";
+      btn.style.cursor = "pointer";
+      btn.addEventListener("click", () => {
+        ouvrirWhatsAppPreinscription(nom, tel, dossier, equipement, statut);
+      });
+
+      const texteInfo = document.createElement("span");
+      texteInfo.innerHTML = `<strong>${nom}</strong> — Tél : ${tel || "-"} — Dossier : ${dossier} — Équipement : ${equipement} (${statut})`;
+
+      li.appendChild(btn);
+      li.appendChild(texteInfo);
+      ul.appendChild(li);
     });
-    html += "</ul>";
-    zone.innerHTML = html;
+
+    zone.innerHTML = "";
+    zone.appendChild(ul);
   } catch (err) {
     zone.textContent = "Erreur de lecture : " + (err?.message || err);
   }
