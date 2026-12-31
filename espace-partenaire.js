@@ -311,19 +311,38 @@
         return;
       }
 
-      if (activeTab === "register") {
-        if (getAccountByName(nomComplet)) {
-          renderAuth(host, "login", "Ce nom possède déjà un compte. Connectez-vous.", true);
-          return;
-        }
-        saveAccount({ key, nomComplet, password, createdAt: new Date().toISOString().slice(0, 10) });
-        if (typeof window.REDMAS_FIRESTORE_SAVE_ACCOUNT === "function") {
-          window.REDMAS_FIRESTORE_SAVE_ACCOUNT({ key, nomComplet, password, dossierRef: "" }).catch(() => {});
-        }
-        const d = getDossier(key, nomComplet.toUpperCase());
-        saveDossier(d);
-        setSession(key);
-        renderDashboard(host, key, "Compte créé. Saisissez votre code matricule ci-dessous pour déverrouiller les dépôts.");
+              if (activeTab === "register") {
+          if (getAccountByName(nomComplet)) {
+            renderAuth(host, "login", "Ce nom possède déjà un compte. Connectez-vous.", true);
+            return;
+          }
+
+          let dossierTrouve = null;
+          if (typeof window.REDMAS_FIRESTORE_CHECK_CANDIDATURE === "function") {
+            dossierTrouve = await window.REDMAS_FIRESTORE_CHECK_CANDIDATURE(key, nomComplet).catch(() => null);
+          }
+
+          if (!dossierTrouve) {
+            renderAuth(
+              host,
+              "register",
+              "Création de compte bloquée : vous devez d'abord remplir et envoyer le formulaire officiel de candidature partenaire avant de créer votre compte.",
+              true
+            );
+            return;
+          }
+
+          const dossierRef = dossierTrouve.dossierRef || dossierTrouve.id || "";
+
+          saveAccount({ key, nomComplet, password, dossierRef, createdAt: new Date().toISOString().slice(0, 10) });
+          if (typeof window.REDMAS_FIRESTORE_SAVE_ACCOUNT === "function") {
+            window.REDMAS_FIRESTORE_SAVE_ACCOUNT({ key, nomComplet, password, dossierRef }).catch(() => {});
+          }
+          const d = getDossier(key, nomComplet.toUpperCase());
+          d.dossierRef = dossierRef;
+          saveDossier(d);
+          setSession(key);
+          renderDashboard(host, key, "Compte créé. Saisissez votre code matricule ci-dessous pour déverrouiller les dépôts.");
         } else {
           let acc = getAccountByName(nomComplet);
           let remoteAcc = null;
