@@ -2291,115 +2291,94 @@ window.addEventListener("DOMContentLoaded", () => {
     À propos &amp; Mentions légales
   </a>
 </footer>
-  
-<!-- === BARRE FLOTTANTE REDMAS : MODE NOCTURNE + LANGUE === -->
+  <!-- === BARRE OUTILS REDMAS : LANGUE + NUIT/JOUR === -->
 <style>
   #redmas-tools-bar {
     position: fixed;
-    bottom: 95px;
-    left: 12px;
+    top: 118px;
+    right: 10px;
     z-index: 99999;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: #102b4e;
-    padding: 6px 10px;
-    border-radius: 30px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    border: 2px solid #f58220;
+    padding: 5px 8px;
+    border-radius: 24px;
+    border: 1.5px solid #f58220;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   }
-
   #redmas-theme-btn {
     background: #f58220;
-    color: #ffffff;
+    color: #fff;
     border: none;
-    border-radius: 20px;
-    padding: 6px 12px;
+    border-radius: 16px;
+    padding: 4px 10px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    white-space: nowrap;
   }
-
-  body.redmas-dark-mode {
-    background-color: #0b1622 !important;
-    color: #f1f5f9 !important;
-  }
-
-  body.redmas-dark-mode header,
-  body.redmas-dark-mode nav,
-  body.redmas-dark-mode section,
-  body.redmas-dark-mode footer,
-  body.redmas-dark-mode .card,
-  body.redmas-dark-mode div[class*="card"],
-  body.redmas-dark-mode div[class*="box"] {
-    background-color: #132336 !important;
-    color: #f1f5f9 !important;
-    border-color: #243b55 !important;
-  }
-
-  #google_translate_element select {
-    background: #ffffff;
+  #redmas-lang-select {
+    background: #fff;
     color: #102b4e;
     border: none;
-    border-radius: 15px;
+    border-radius: 16px;
     padding: 4px 8px;
     font-size: 12px;
     font-weight: 700;
-    outline: none;
   }
-
-  .goog-te-gadget {
-    font-size: 0 !important;
+  body.redmas-dark-mode { background-color: #0b1622 !important; color: #f1f5f9 !important; }
+  body.redmas-dark-mode section, body.redmas-dark-mode footer, body.redmas-dark-mode .card {
+    background-color: #132336 !important; color: #f1f5f9 !important;
   }
-
-  .goog-te-gadget span,
-  .goog-te-gadget > div {
-    display: inline !important;
-  }
-
-  .goog-logo-link,
-  .goog-te-gadget span:first-child {
-    display: none !important;
-  }
+  .goog-te-banner-frame, .skiptranslate { display: none !important; }
+  body { top: 0 !important; }
 </style>
 
-<div id="redmas-tools-bar" aria-label="Outils d'affichage">
-  <button id="redmas-theme-btn" type="button" onclick="toggleRedmasTheme()"🌙 Nuit</button>
-  <div id="google_translate_element"></div>
+<div id="redmas-tools-bar">
+  <button id="redmas-theme-btn" type="button" onclick="toggleRedmasTheme()">🌙 Nuit</button>
+  <select id="redmas-lang-select" aria-label="Choisir la langue" onchange="redmasChangeLang(this.value)">
+    <option value="fr">FR</option>
+    <option value="en">EN</option>
+    <option value="yo">Yorùbá</option>
+    <option value="ar">العربية</option>
+  </select>
 </div>
+<div id="google_translate_element" style="display:none;"></div>
 
 <script>
   (function () {
-    function applyRedmasTheme() {
-      var saved = null;
-      try { saved = localStorage.getItem('redmasTheme'); } catch (e) {}
-      var btn = document.getElementById('redmas-theme-btn');
-      var isDark = saved === 'dark';
+    function applyTheme() {
+      var isDark = false;
+      try { isDark = localStorage.getItem('redmasTheme') === 'dark'; } catch (e) {}
       document.body.classList.toggle('redmas-dark-mode', isDark);
-      if (btn) btn.innerHTML = isDark ? '☀️ Jour' : '🌙 Nuit';
+      var b = document.getElementById('redmas-theme-btn');
+      if (b) b.textContent = isDark ? '☀️ Jour' : '🌙 Nuit';
     }
-
     window.toggleRedmasTheme = function () {
       var isDark = document.body.classList.toggle('redmas-dark-mode');
       try { localStorage.setItem('redmasTheme', isDark ? 'dark' : 'light'); } catch (e) {}
-      var btn = document.getElementById('redmas-theme-btn');
-      if (btn) btn.innerHTML = isDark ? '☀️ Jour' : '🌙 Nuit';
+      var b = document.getElementById('redmas-theme-btn');
+      if (b) b.textContent = isDark ? '☀️ Jour' : '🌙 Nuit';
     };
-
-    applyRedmasTheme();
+    window.redmasChangeLang = function (lang) {
+      document.cookie = 'googtrans=/fr/' + lang + ';path=/';
+      document.cookie = 'googtrans=/fr/' + lang + ';domain=' + location.hostname + ';path=/';
+      var combo = document.querySelector('.goog-te-combo');
+      if (combo) {
+        combo.value = lang;
+        combo.dispatchEvent(new Event('change'));
+      } else {
+        location.reload();
+      }
+    };
+    applyTheme();
   })();
-
   function googleTranslateElementInit() {
-    new google.translate.TranslateElement({
-      pageLanguage: 'fr',
-      includedLanguages: 'fr,en,yo,es,ar',
-      autoDisplay: false
-    }, 'google_translate_element');
+    new google.translate.TranslateElement({ pageLanguage: 'fr', includedLanguages: 'fr,en,yo,ar', autoDisplay: false }, 'google_translate_element');
   }
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-<!-- === FIN BARRE FLOTTANTE REDMAS === -->
+<!-- === FIN BARRE OUTILS REDMAS === -->
 
 </body>
 </html>
