@@ -460,43 +460,60 @@
         });
       }
         </script>
-    <!-- === BARRE OUTILS REDMAS : LANGUE + NUIT/JOUR === -->
+<!-- === BARRE OUTILS REDMAS : PROPRE (LANGUE + NUIT/JOUR) === -->
 <style>
+  /* Masquer le bandeau et les pop-ups Google Translate */
+  .goog-te-banner-frame,
+  .goog-te-balloon-frame,
+  #goog-gt-tt,
+  .goog-te-spinner-pos,
+  iframe.skiptranslate {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body {
+    top: 0 !important;
+    position: static !important;
+  }
+
+  /* Barre propre en haut à droite, sans couper le texte */
   #redmas-tools-bar {
     position: fixed;
-    top: 118px;
+    top: 10px;
     right: 10px;
-    z-index: 99999;
+    z-index: 999999;
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: #102b4e;
-    padding: 5px 8px;
-    border-radius: 24px;
+    gap: 5px;
+    background: rgba(16, 43, 78, 0.96);
+    padding: 4px 7px;
+    border-radius: 20px;
     border: 1.5px solid #f58220;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
   }
   #redmas-theme-btn {
     background: #f58220;
-    color: #fff;
+    color: #ffffff;
     border: none;
-    border-radius: 16px;
-    padding: 4px 10px;
-    font-size: 12px;
+    border-radius: 14px;
+    padding: 4px 9px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
   }
   #redmas-lang-select {
-    background: #fff;
+    background: #ffffff;
     color: #102b4e;
     border: none;
-    border-radius: 16px;
-    padding: 4px 8px;
-    font-size: 12px;
+    border-radius: 14px;
+    padding: 4px 7px;
+    font-size: 11px;
     font-weight: 700;
     outline: none;
   }
+
+  /* Mode nuit doux */
   body.redmas-dark-mode {
     background-color: #0b1622 !important;
     color: #f1f5f9 !important;
@@ -507,15 +524,9 @@
     background-color: #132336 !important;
     color: #f1f5f9 !important;
   }
-  .goog-te-banner-frame {
-    display: none !important;
-  }
-  body {
-    top: 0 !important;
-  }
 </style>
 
-<div id="redmas-tools-bar" aria-label="Outils d'affichage">
+<div id="redmas-tools-bar" class="notranslate" translate="no" aria-label="Outils d'affichage">
   <button id="redmas-theme-btn" type="button" onclick="toggleRedmasTheme()"🌙 Nuit</button>
   <select id="redmas-lang-select" aria-label="Choisir la langue" onchange="redmasChangeLang(this.value)">
     <option value="fr">FR</option>
@@ -534,8 +545,8 @@
   (function () {
     function getSavedLang() {
       try {
-        var match = document.cookie.match(/(?:^|;\s*)googtrans=\/fr\/([^;]+)/);
-        if (match && match[1]) return decodeURIComponent(match[1]);
+        var m = document.cookie.match(/(?:^|;\s*)googtrans=\/fr\/([^;]+)/);
+        if (m && m[1]) return decodeURIComponent(m[1]);
       } catch (e) {}
       return 'fr';
     }
@@ -568,10 +579,9 @@
     };
 
     window.redmasChangeLang = function (lang) {
-      document.cookie = 'googtrans=/fr/' + lang + ';path=/';
-      if (location.hostname && location.hostname.indexOf('.') !== -1) {
-        document.cookie = 'googtrans=/fr/' + lang + ';domain=' + location.hostname + ';path=/';
-      }
+      var val = '/fr/' + lang;
+      document.cookie = 'googtrans=' + val + ';path=/';
+      document.cookie = 'googtrans=' + val + ';path=/;SameSite=Lax';
       var combo = document.querySelector('.goog-te-combo');
       if (combo) {
         combo.value = lang;
