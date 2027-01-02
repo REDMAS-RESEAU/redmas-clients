@@ -185,23 +185,21 @@
         </form>
     </div>
 
-        <!-- Connexion à Firebase Firestore -->
+    <!-- Connexion à Firebase Firestore -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // 1. COLLEZ ICI VOTRE CONFIGURATION FIREBASE
-        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
-  authDomain: "le-client.firebaseapp.com",
-  databaseURL: "https://le-client-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "le-client",
-  storageBucket: "le-client.firebasestorage.app",
-  messagingSenderId: "1075520004944",
-  appId: "1:1075520004944:web:46f84532b6860255d88255",
-  measurementId: "G-WCDPBZM3VD"
-};
+        const firebaseConfig = {
+            apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
+            authDomain: "le-client.firebaseapp.com",
+            databaseURL: "https://le-client-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "le-client",
+            storageBucket: "le-client.firebasestorage.app",
+            messagingSenderId: "1075520004944",
+            appId: "1:1075520004944:web:46f84532b6860255d88255",
+            measurementId: "G-WCDPBZM3VD"
+        };
 
         // Initialisation de Firebase
         const app = initializeApp(firebaseConfig);
@@ -237,7 +235,7 @@ const firebaseConfig = {
             const numeroDossier = "DOC2026015-" + Math.floor(1000 + Math.random() * 9000);
 
             try {
-                // Enregistrement dans la collection "preinscriptions_clients"
+                // 1. Enregistrement dans la collection "preinscriptions_clients"
                 await addDoc(collection(db, "preinscriptions_clients"), {
                     numeroDossier: numeroDossier,
                     nom: nom,
@@ -252,6 +250,24 @@ const firebaseConfig = {
                     statut: "Nouveau",
                     dateCreation: serverTimestamp()
                 });
+
+                // 2. Journalisation automatique dans "registre_audit"
+                try {
+                    await addDoc(collection(db, "registre_audit"), {
+                        dateCreation: serverTimestamp(),
+                        dateISO: new Date().toISOString(),
+                        dossier: numeroDossier,
+                        origine: "Préinscription",
+                        action: "Nouvelle pré-inscription (" + equipementFinal + ")",
+                        personne: prenom + " " + nom,
+                        montant: 0,
+                        modeRef: telephone + (ville ? " / " + ville : ""),
+                        retards: 0,
+                        validePar: "Formulaire Inscription"
+                    });
+                } catch (auditError) {
+                    console.warn("Écriture registre_audit ignorée :", auditError);
+                }
 
                 confirmationMsg.innerHTML = `
                     <p class="text-lg font-extrabold mb-1">✅ Pré-inscription enregistrée !</p>
