@@ -385,10 +385,28 @@ const firebaseConfig = {
       }
 
       try {
-        statusEl.textContent = "Connexion à Firestore (registre_audit)...";
-        const snap = await db.collection("registre_audit").orderBy("dateISO", "desc").limit(500).get();
-        allRows = snap.docs.map((doc) => doc.data());
-        statusEl.textContent = "Synchronisé avec Firestore (" + allRows.length + " entrées).";
+                statusEl.textContent = "Connexion à Firestore (adminAuditLogs)...";
+        const snap = await db.collection("adminAuditLogs").orderBy("dateCreation", "desc").limit(500).get();
+        allRows = snap.docs.map((doc) => {
+          const d = doc.data() || {};
+          const det = d.details || {};
+          const dateObj = d.dateCreation && d.dateCreation.toDate ? d.dateCreation.toDate() : null;
+          return {
+            dateISO: dateObj ? dateObj.toISOString() : "",
+            dossier: d.cibleId || doc.id,
+            origine: "Administrateur",
+            action: d.action || "Action admin",
+            personne: det.nouveauStatut || det.ancienStatut || "—",
+            montant: Number(det.paye || det.beneficeNetValide || 0),
+            modeRef: det.ancienStatut && det.nouveauStatut
+              ? det.ancienStatut + " → " + det.nouveauStatut
+              : (det.nouveauStatut || "Audit Firestore"),
+            retards: 0,
+            validePar: d.auteurUid || "Admin"
+          };
+        });
+        statusEl.textContent = "Synchronisé avec adminAuditLogs (" + allRows.length + " entrées).";
+
       } catch (err) {
         allRows = DEMO_ROWS;
         statusEl.textContent = "Lecture impossible (" + err.message + ") — affichage des données de test.";
