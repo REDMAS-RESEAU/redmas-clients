@@ -109,6 +109,19 @@
       margin-bottom: 6px;
     }
 
+    .auth-connected-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
     .summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -230,7 +243,7 @@
   </div>
 
   <div class="container no-print" id="authBox">
-    <div class="filters auth-grid">
+    <div class="filters auth-grid" id="authFormGrid">
       <div>
         <label for="authEmail">E-mail admin</label>
         <input type="email" id="authEmail" placeholder="admin@redmas.bj" autocomplete="username" />
@@ -241,9 +254,14 @@
       </div>
       <div class="actions">
         <button class="btn-orange" type="button" id="btnLogin">Connexion</button>
-        <button class="btn-light" type="button" id="btnLogout" style="display:none;">Déconnexion</button>
       </div>
     </div>
+
+    <div class="auth-connected-bar" id="authConnectedBar" style="display:none;">
+      <div class="status" id="authStatusConnected" style="margin:0;">Connecté</div>
+      <button class="btn-light" type="button" id="btnLogout">Déconnexion</button>
+    </div>
+
     <div class="status" id="authStatus">Non connecté</div>
   </div>
 
@@ -255,15 +273,16 @@
         <label for="filterOrigine">Origine / Espace</label>
         <select id="filterOrigine">
           <option value="">Tous</option>
+          <option value="Préinscription">Préinscription</option>
+          <option value="Client">Client</option>
+          <option value="Partenaire">Partenaire</option>
           <option value="Ambassadeur">Ambassadeur</option>
           <option value="Administrateur">Administrateur</option>
-          <option value="Partenaire">Partenaire</option>
-          <option value="Client">Client</option>
         </select>
       </div>
       <div>
         <label for="filterSearch">Dossier / Client / Réf.</label>
-        <input type="text" id="filterSearch" placeholder="Ex. RDM-001 ou Koffi" />
+        <input type="text" id="filterSearch" placeholder="Ex. RDM-001, TOUKOUROU ou Koffi" />
       </div>
       <div>
         <label for="filterDateFrom">Du</label>
@@ -321,6 +340,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script>
     const PENALITE_UNITAIRE = 500;
+    const REGISTRE_COLLECTION = "registre_audit";
+    const ADMIN_LOGS_COLLECTION = "adminAuditLogs";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
@@ -332,42 +353,6 @@
       appId: "1:1075520004944:web:46f84532b6860255d88255",
       measurementId: "G-WCDPBZM3VD"
     };
-
-    const DEMO_ROWS = [
-      {
-        dateISO: "2027-01-02T09:15",
-        dossier: "RDM-001",
-        origine: "Ambassadeur",
-        action: "Dépôt dossier (32 sem.)",
-        personne: "Koffi Paul",
-        montant: 30000,
-        modeRef: "MTN MoMo / TX-88412",
-        retards: 0,
-        validePar: "Ambassadeur Ifangni"
-      },
-      {
-        dateISO: "2027-01-02T11:30",
-        dossier: "RDM-001",
-        origine: "Administrateur",
-        action: "Validation dossier",
-        personne: "Koffi Paul",
-        montant: 0,
-        modeRef: "Visa Admin",
-        retards: 0,
-        validePar: "Admin REDMAS"
-      },
-      {
-        dateISO: "2027-01-02T14:05",
-        dossier: "RDM-002",
-        origine: "Partenaire",
-        action: "Paiement + retard",
-        personne: "Amina Bello",
-        montant: 2500,
-        modeRef: "KKiaPay / KP-9041",
-        retards: 1,
-        validePar: "Partenaire Caisse"
-      }
-    ];
 
     let allRows = [];
     let db = null;
@@ -381,6 +366,29 @@
     }
 
     const auth = initFirebase();
+
+    // Utilitaire réutilisable pour journaliser une action vers registre_audit
+    window.RegistreAudit = {
+      async log(entry = {}) {
+        try {
+          const now = new Date();
+          await db.collection(REGISTRE_COLLECTION).add({
+            dateCreation: firebase.firestore.FieldValue.serverTimestamp(),
+            dateISO: now.toISOString(),
+            dossier: entry.dossier || "—",
+            origine: entry.origine || "Client",
+            action: entry.action || "Action",
+            personne: entry.personne || "—",
+            montant: Number(entry.montant || 0),
+            modeRef: entry.modeRef || "—",
+            retards: Number(entry.retards || 0),
+            validePar: entry.validePar || (auth.currentUser ? auth.currentUser.email : "Système")
+          });
+        } catch (err) {
+          console.warn("Écriture registre_audit ignorée :", err.message);
+        }
+      }
+    };
 
     function formatDateFR(isoStr) {
       if (!isoStr) return "";
@@ -396,43 +404,101 @@
       return Number(n || 0).toLocaleString("fr-FR") + " F";
     }
 
+    function normalizeOrigine(raw) {
+      const val = String(raw || "").trim().toLowerCase();
+      if (val.includes("pre") || val.includes("pré")) return "Préinscription";
+      if (val.includes("client")) return "Client";
+      if (val.includes("parten")) return "Partenaire";
+      if (val.includes("ambass")) return "Ambassadeur";
+      if (val.includes("admin")) return "Administrateur";
+      return raw || "Administrateur";
+    }
+
+    function mapAdminLogDoc(doc) {
+      const d = doc.data() || {};
+      const det = d.details || {};
+      const dateObj = d.dateCreation && d.dateCreation.toDate ? d.dateCreation.toDate() : null;
+      return {
+        dateISO: dateObj ? dateObj.toISOString() : (d.dateISO || ""),
+        dossier: d.cibleId || d.dossier || doc.id,
+        origine: normalizeOrigine(d.origine || "Administrateur"),
+        action: d.action || "Action admin",
+        personne: d.personne || det.nouveauStatut || det.ancienStatut || "—",
+        montant: Number(d.montant || det.paye || det.beneficeNetValide || 0),
+        modeRef: d.modeRef || (det.ancienStatut && det.nouveauStatut
+          ? det.ancienStatut + " → " + det.nouveauStatut
+          : (det.nouveauStatut || "Audit Firestore")),
+        retards: Number(d.retards || 0),
+        validePar: d.validePar || d.auteurUid || "Admin"
+      };
+    }
+
+    function mapRegistreAuditDoc(doc) {
+      const d = doc.data() || {};
+      const dateObj = d.dateCreation && d.dateCreation.toDate ? d.dateCreation.toDate() : null;
+      return {
+        dateISO: dateObj ? dateObj.toISOString() : (d.dateISO || ""),
+        dossier: d.dossier || doc.id,
+        origine: normalizeOrigine(d.origine || "Client"),
+        action: d.action || "Action",
+        personne: d.personne || "—",
+        montant: Number(d.montant || 0),
+        modeRef: d.modeRef || "—",
+        retards: Number(d.retards || 0),
+        validePar: d.validePar || "Système"
+      };
+    }
+
     async function loadRegistre() {
       const statusEl = document.getElementById("sourceStatus");
       const user = auth.currentUser;
 
       if (!user) {
-        allRows = DEMO_ROWS;
-        statusEl.textContent = "Non connecté — connecte-toi avec ton compte admin pour lire adminAuditLogs.";
+        allRows = [];
+        statusEl.textContent = "Connexion admin requise.";
         renderTable();
         return;
       }
 
       try {
-        statusEl.textContent = "Connexion à Firestore (adminAuditLogs)...";
-        const snap = await db.collection("adminAuditLogs").orderBy("dateCreation", "desc").limit(500).get();
-        allRows = snap.docs.map((doc) => {
-          const d = doc.data() || {};
-          const det = d.details || {};
-          const dateObj = d.dateCreation && d.dateCreation.toDate ? d.dateCreation.toDate() : null;
-          return {
-            dateISO: dateObj ? dateObj.toISOString() : "",
-            dossier: d.cibleId || doc.id,
-            origine: "Administrateur",
-            action: d.action || "Action admin",
-            personne: det.nouveauStatut || det.ancienStatut || "—",
-            montant: Number(det.paye || det.beneficeNetValide || 0),
-            modeRef: det.ancienStatut && det.nouveauStatut
-              ? det.ancienStatut + " → " + det.nouveauStatut
-              : (det.nouveauStatut || "Audit Firestore"),
-            retards: 0,
-            validePar: d.auteurUid || "Admin"
-          };
-        });
-        statusEl.textContent = "Synchronisé avec adminAuditLogs (" + allRows.length + " entrées).";
+        statusEl.textContent = "Synchronisation avec Firestore...";
+
+        const adminSnap = await db
+          .collection(ADMIN_LOGS_COLLECTION)
+          .orderBy("dateCreation", "desc")
+          .limit(500)
+          .get();
+        const adminRows = adminSnap.docs.map(mapAdminLogDoc);
+
+        let auditRows = [];
+        try {
+          const auditSnap = await db
+            .collection(REGISTRE_COLLECTION)
+            .orderBy("dateCreation", "desc")
+            .limit(500)
+            .get();
+          auditRows = auditSnap.docs.map(mapRegistreAuditDoc);
+        } catch (auditErr) {
+          console.warn("Lecture registre_audit indisponible :", auditErr.message);
+        }
+
+        allRows = [...auditRows, ...adminRows].sort((a, b) =>
+          String(b.dateISO || "").localeCompare(String(a.dateISO || ""))
+        );
+
+        statusEl.textContent =
+          "Synchronisé : " +
+          adminRows.length +
+          " admin + " +
+          auditRows.length +
+          " autres espaces (" +
+          allRows.length +
+          " entrées).";
       } catch (err) {
-        allRows = DEMO_ROWS;
-        statusEl.textContent = "Lecture impossible (" + err.message + ") — affichage des données de test.";
+        allRows = [];
+        statusEl.textContent = "Accès refusé ou lecture impossible (" + err.message + ").";
       }
+
       renderTable();
     }
 
@@ -443,12 +509,14 @@
       const to = document.getElementById("filterDateTo").value;
 
       return allRows.filter((r) => {
-        if (origine && r.origine !== origine) return false;
+        if (origine && normalizeOrigine(r.origine) !== origine) return false;
         const day = (r.dateISO || "").slice(0, 10);
         if (from && day < from) return false;
         if (to && day > to) return false;
         if (search) {
-          const hay = [r.dossier, r.personne, r.action, r.modeRef, r.validePar].join(" ").toLowerCase();
+          const hay = [r.dossier, r.personne, r.action, r.modeRef, r.validePar, r.origine]
+            .join(" ")
+            .toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -522,17 +590,27 @@
       await auth.signOut();
     });
 
-    auth.onAuthStateChanged((user) => {
+    auth.onAuthStateChanged(async (user) => {
+      const authFormGrid = document.getElementById("authFormGrid");
+      const authConnectedBar = document.getElementById("authConnectedBar");
+      const authStatusConnected = document.getElementById("authStatusConnected");
       const authStatus = document.getElementById("authStatus");
-      const btnLogout = document.getElementById("btnLogout");
+
       if (user) {
-        authStatus.textContent = "Connecté : " + user.email;
-        btnLogout.style.display = "inline-block";
+        authFormGrid.style.display = "none";
+        authConnectedBar.style.display = "flex";
+        authStatusConnected.textContent = "Connecté : " + user.email;
+        authStatus.style.display = "none";
+        await loadRegistre();
       } else {
-        authStatus.textContent = "Non connecté (connecte-toi avec ton compte admin pour lire adminAuditLogs).";
-        btnLogout.style.display = "none";
+        authFormGrid.style.display = "";
+        authConnectedBar.style.display = "none";
+        authStatus.style.display = "";
+        authStatus.textContent = "Non connecté (connexion admin requise).";
+        allRows = [];
+        renderTable();
+        document.getElementById("sourceStatus").textContent = "Connexion admin requise.";
       }
-      loadRegistre();
     });
   </script>
 </body>
