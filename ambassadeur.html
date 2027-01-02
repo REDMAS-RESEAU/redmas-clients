@@ -1117,6 +1117,23 @@ Ensemble, facilitons l'accès aux équipements et développons les opportunités
         dateInscription: new Date().toISOString()
       };
       await setDoc(doc(db, COLLECTION_AMBASSADEURS, userCred.user.uid), profil);
+              try {
+          await setDoc(doc(db, "registre_audit", "amb_" + userCred.user.uid + "_" + Date.now()), {
+            dateCreation: new Date(),
+            dateISO: new Date().toISOString(),
+            dossier: codeAmbassadeur,
+            origine: "Ambassadeur",
+            action: "Inscription nouvel ambassadeur",
+            personne: nom || email,
+            montant: 0,
+            modeRef: telephone || email,
+            retards: 0,
+            validePar: "Espace Ambassadeur"
+          });
+        } catch (auditErr) {
+          console.warn("Écriture registre_audit ambassadeur ignorée :", auditErr);
+        }
+
       alertEl.textContent = "";
       afficherEspaceAmbassadeur(profil);
     } catch (err) {
