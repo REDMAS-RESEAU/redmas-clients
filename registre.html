@@ -480,7 +480,37 @@ const firebaseConfig = {
       document.getElementById(id).addEventListener("change", renderTable);
     });
 
-    loadRegistre();
+      const auth = firebase.auth();
+
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value;
+      const authStatus = document.getElementById("authStatus");
+      try {
+        authStatus.textContent = "Connexion en cours...";
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        authStatus.textContent = "Erreur connexion : " + err.message;
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await auth.signOut();
+    });
+
+    auth.onAuthStateChanged((user) => {
+      const authStatus = document.getElementById("authStatus");
+      const btnLogout = document.getElementById("btnLogout");
+      if (user) {
+        authStatus.textContent = "Connecté : " + user.email;
+        btnLogout.style.display = "inline-block";
+        loadRegistre();
+      } else {
+        authStatus.textContent = "Non connecté (connecte-toi avec ton compte admin pour lire adminAuditLogs).";
+        btnLogout.style.display = "none";
+      }
+    });
+
   </script>
 </body>
 </html>
