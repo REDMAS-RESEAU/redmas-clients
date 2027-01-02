@@ -671,7 +671,7 @@
           <input type="text" id="partAutreText" name="autrePrecision" maxlength="160" placeholder="Précisez si applicable..." />
         </div>
 
-            <!-- 03. PROPOSITION DE COLLABORATION -->
+    <!-- 03. PROPOSITION DE COLLABORATION -->
         <h3 class="section-title"><span class="section-num">03.</span> PROPOSITION DE COLLABORATION</h3>
         <div class="form-grid" style="margin-bottom: 20px;">
           <div class="field full">
@@ -888,7 +888,7 @@
       if (submitBtn) submitBtn.disabled = true;
 
       try {
-        await addDoc(collection(db, "partenaires"), {
+        const docRef = await addDoc(collection(db, "partenaires"), {
           nom,
           telephone,
           email,
@@ -919,6 +919,24 @@
           dateCreation: serverTimestamp(),
           dateMiseAJour: serverTimestamp()
         });
+
+        // Journalisation automatique dans "registre_audit"
+        try {
+          await addDoc(collection(db, "registre_audit"), {
+            dateCreation: serverTimestamp(),
+            dateISO: new Date().toISOString(),
+            dossier: docRef.id,
+            origine: "Partenaire",
+            action: "Candidature partenariat (" + typeResume + ")",
+            personne: nom,
+            montant: Number(montantEstime || 0),
+            modeRef: telephone + (pays ? " / " + pays : ""),
+            retards: 0,
+            validePar: "Formulaire Partenaire"
+          });
+        } catch (auditErr) {
+          console.warn("Écriture registre_audit partenaire ignorée :", auditErr);
+        }
 
         form.reset();
         if (dateInput) dateInput.valueAsDate = new Date();
