@@ -103,6 +103,12 @@
       font-size: 13px;
     }
 
+    .auth-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      align-items: end;
+      margin-bottom: 6px;
+    }
+
     .summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -155,7 +161,7 @@
     tbody tr:nth-child(even) { background: #f8fafc; }
 
     .status {
-      font-size: 11px;
+      font-size: 12px;
       margin-bottom: 10px;
       color: #334155;
     }
@@ -221,26 +227,28 @@
       <button class="btn-light" type="button" id="btnRefresh">Actualiser</button>
       <button class="btn-orange" type="button" id="btnPrint">Imprimer / PDF A4</button>
     </div>
-      <div class="container no-print" id="authBox" style="margin-bottom:10px;">
-    <div class="filters" style="grid-template-columns: 1fr 1fr auto auto; align-items:end;">
+  </div>
+
+  <div class="container no-print" id="authBox">
+    <div class="filters auth-grid">
       <div>
         <label for="authEmail">E-mail admin</label>
-        <input type="email" id="authEmail" placeholder="admin@redmas.bj" />
+        <input type="email" id="authEmail" placeholder="admin@redmas.bj" autocomplete="username" />
       </div>
       <div>
         <label for="authPass">Mot de passe</label>
-        <input type="password" id="authPass" placeholder="••••••••" />
+        <input type="password" id="authPass" placeholder="••••••••" autocomplete="current-password" />
       </div>
-      <button class="btn-orange" type="button" id="btnLogin">Connexion</button>
-      <button class="btn-light" type="button" id="btnLogout" style="display:none;">Déconnexion</button>
+      <div class="actions">
+        <button class="btn-orange" type="button" id="btnLogin">Connexion</button>
+        <button class="btn-light" type="button" id="btnLogout" style="display:none;">Déconnexion</button>
+      </div>
     </div>
     <div class="status" id="authStatus">Non connecté</div>
   </div>
 
-  </div>
-
   <div class="container">
-    <div class="status" id="sourceStatus">Chargement...</div>
+    <div class="status" id="sourceStatus">En attente de connexion admin...</div>
 
     <div class="filters">
       <div>
@@ -309,22 +317,21 @@
 
   <!-- Firebase SDK (compat pour simplicité sur Android/GitHub Pages) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script>
     const PENALITE_UNITAIRE = 500;
 
-    // Remplace par ta vraie configuration Firebase si tu veux lire Firestore en direct
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
-  authDomain: "le-client.firebaseapp.com",
-  databaseURL: "https://le-client-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "le-client",
-  storageBucket: "le-client.firebasestorage.app",
-  messagingSenderId: "1075520004944",
-  appId: "1:1075520004944:web:46f84532b6860255d88255",
-  measurementId: "G-WCDPBZM3VD"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyCc55xmBR48bA_BPLZDQMtK21K_rTDoeB8",
+      authDomain: "le-client.firebaseapp.com",
+      databaseURL: "https://le-client-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "le-client",
+      storageBucket: "le-client.firebasestorage.app",
+      messagingSenderId: "1075520004944",
+      appId: "1:1075520004944:web:46f84532b6860255d88255",
+      measurementId: "G-WCDPBZM3VD"
+    };
 
     const DEMO_ROWS = [
       {
@@ -365,15 +372,15 @@ const firebaseConfig = {
     let allRows = [];
     let db = null;
 
-    function initFirebaseIfConfigured() {
-      if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("VOTRE_")) {
-        return null;
-      }
+    function initFirebase() {
       if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
       }
-      return firebase.firestore();
+      db = firebase.firestore();
+      return firebase.auth();
     }
+
+    const auth = initFirebase();
 
     function formatDateFR(isoStr) {
       if (!isoStr) return "";
@@ -391,17 +398,17 @@ const firebaseConfig = {
 
     async function loadRegistre() {
       const statusEl = document.getElementById("sourceStatus");
-      db = initFirebaseIfConfigured();
+      const user = auth.currentUser;
 
-      if (!db) {
+      if (!user) {
         allRows = DEMO_ROWS;
-        statusEl.textContent = "Mode démonstration actif (ajoute ta config Firebase pour lire la collection registre_audit).";
+        statusEl.textContent = "Non connecté — connecte-toi avec ton compte admin pour lire adminAuditLogs.";
         renderTable();
         return;
       }
 
       try {
-                statusEl.textContent = "Connexion à Firestore (adminAuditLogs)...";
+        statusEl.textContent = "Connexion à Firestore (adminAuditLogs)...";
         const snap = await db.collection("adminAuditLogs").orderBy("dateCreation", "desc").limit(500).get();
         allRows = snap.docs.map((doc) => {
           const d = doc.data() || {};
@@ -422,7 +429,6 @@ const firebaseConfig = {
           };
         });
         statusEl.textContent = "Synchronisé avec adminAuditLogs (" + allRows.length + " entrées).";
-
       } catch (err) {
         allRows = DEMO_ROWS;
         statusEl.textContent = "Lecture impossible (" + err.message + ") — affichage des données de test.";
@@ -496,12 +502,14 @@ const firebaseConfig = {
       document.getElementById(id).addEventListener("change", renderTable);
     });
 
-      const auth = firebase.auth();
-
     document.getElementById("btnLogin").addEventListener("click", async () => {
       const email = document.getElementById("authEmail").value.trim();
       const pass = document.getElementById("authPass").value;
       const authStatus = document.getElementById("authStatus");
+      if (!email || !pass) {
+        authStatus.textContent = "Saisis l'e-mail admin et le mot de passe.";
+        return;
+      }
       try {
         authStatus.textContent = "Connexion en cours...";
         await auth.signInWithEmailAndPassword(email, pass);
@@ -520,13 +528,12 @@ const firebaseConfig = {
       if (user) {
         authStatus.textContent = "Connecté : " + user.email;
         btnLogout.style.display = "inline-block";
-        loadRegistre();
       } else {
         authStatus.textContent = "Non connecté (connecte-toi avec ton compte admin pour lire adminAuditLogs).";
         btnLogout.style.display = "none";
       }
+      loadRegistre();
     });
-
   </script>
 </body>
 </html>
