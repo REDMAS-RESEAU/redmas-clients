@@ -221,6 +221,22 @@
       <button class="btn-light" type="button" id="btnRefresh">Actualiser</button>
       <button class="btn-orange" type="button" id="btnPrint">Imprimer / PDF A4</button>
     </div>
+      <div class="container no-print" id="authBox" style="margin-bottom:10px;">
+    <div class="filters" style="grid-template-columns: 1fr 1fr auto auto; align-items:end;">
+      <div>
+        <label for="authEmail">E-mail admin</label>
+        <input type="email" id="authEmail" placeholder="admin@redmas.bj" />
+      </div>
+      <div>
+        <label for="authPass">Mot de passe</label>
+        <input type="password" id="authPass" placeholder="••••••••" />
+      </div>
+      <button class="btn-orange" type="button" id="btnLogin">Connexion</button>
+      <button class="btn-light" type="button" id="btnLogout" style="display:none;">Déconnexion</button>
+    </div>
+    <div class="status" id="authStatus">Non connecté</div>
+  </div>
+
   </div>
 
   <div class="container">
